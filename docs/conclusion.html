@@ -32,7 +32,14 @@
       <div class="cover-pattern" aria-hidden="true"></div>
     </header>
     <section class="content" aria-label="Conclusion">
-      <div id="conclusion-content" class="text-slot"></div>
+      <div id="conclusion-content" class="report">
+        <h2>What we learned about pickup</h2>
+        <p>Balancing the arm changed how we approached the rag. With the gripper working in a narrow arc in front of the robot, a small error in where the base stops can leave the cloth just beyond the jaws. Choosing the joint angles for pickup starts with choosing where to park.</p>
+
+        <h2>What we would test next</h2>
+        <p>One camera check we would add is to look at the rag just after the gripper closes. If the cloth stays on the ground as the arm lifts, the robot can try the grasp again before driving to the spill.</p>
+        <p>We are considering a YOLO11 model to identify the spill and the towel. For an initial test, we would photograph the same surface dry and wet from the robot's camera height, including a patch of glare in both views. That would help us tell whether the model was picking up liquid or a reflection. Tests with a real spill have to take place outside our lab.</p>
+      </div>
     </section>
   </main>
   <footer>

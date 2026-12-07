@@ -44,6 +44,27 @@ h1 { margin: 0; font-size: clamp(1.625rem, calc(.875rem + 3.6vw), 4rem); line-he
 .cover-pattern { position: absolute; z-index: 0; inset: 0 0 0 51%; opacity: .72; background-image: linear-gradient(90deg, #242e29, transparent 78%), repeating-linear-gradient(0deg, transparent 0 27px, #58675c 28px, transparent 29px), repeating-linear-gradient(90deg, transparent 0 27px, #58675c 28px, transparent 29px); }
 .content { margin: clamp(32px, 4.3vw, 64px) 0 clamp(46px, 6vw, 88px); }
 h2 { margin: 0 0 18px; font-size: clamp(23px, 2.4vw, 31px); font-weight: 650; line-height: 1.32; letter-spacing: -.048em; }
+.report { max-width: 72ch; font-size: clamp(1rem, calc(.95rem + .24vw), 1.125rem); line-height: 1.65; }
+.report h2 { margin-bottom: .45em; }
+.report h2:not(:first-child) { margin-top: 1.4em; }
+.report p, .report ul, .report ol { margin: 0 0 1em; }
+.report ul, .report ol { padding-inline-start: 1.5em; }
+.report li + li { margin-top: .45em; }
+.report > :last-child { margin-bottom: 0; }
+.report a { text-underline-offset: .18em; }
+.report code { font-size: .9em; overflow-wrap: anywhere; }
+.chassis-layout { margin: 1.25em 0; padding: 1em 1.15em; border-inline-start: 3px solid var(--accent); background: #efefea; }
+.chassis-layout figcaption { margin-bottom: .65em; color: var(--muted); font-size: .9em; }
+.chassis-layout dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr)); gap: .75em 1.1em; margin: 0; }
+.chassis-layout dt, .material-files dt { font-weight: 650; }
+.chassis-layout dd { margin: 0; }
+.team-roster li:empty { display: none; }
+.material-files { margin: 0 0 1.4em; }
+.material-files dt:not(:first-child) { margin-top: 1em; }
+.material-files dd { min-height: 2em; margin: .25em 0 0; padding-bottom: .5em; border-bottom: 1px solid var(--line); }
+.material-editor summary { width: fit-content; cursor: pointer; }
+.material-editor summary:focus-visible { outline: 3px solid #a43e19; outline-offset: 5px; }
+.material-editor ol { margin: .75em 0 0; }
 .text-slot, .video-slot { border: 1px dashed #b8bdb4; border-radius: 3px; }
 .text-slot { padding: clamp(21px, 3vw, 39px); min-height: 124px; }
 .video-slot { display: grid; place-items: center; max-width: 950px; margin-inline: auto; aspect-ratio: 16 / 9; background: #efefea; }

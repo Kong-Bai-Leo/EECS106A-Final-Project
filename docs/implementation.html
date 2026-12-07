@@ -32,7 +32,34 @@
       <div class="cover-pattern" aria-hidden="true"></div>
     </header>
     <section class="content" aria-label="Implementation details">
-      <div id="implementation-content" class="text-slot"></div>
+      <div id="implementation-content" class="report">
+        <h2>Hardware</h2>
+        <p>We use a TurtleBot3 Burger and a LeRobot SO-101 arm with a gripper. The base and arm each have their own lithium polymer (LiPo) battery. A Logitech USB camera gives us a view of the cloth and the wet area from the robot.</p>
+        <figure class="chassis-layout">
+          <figcaption>Hardware placement on the TurtleBot3</figcaption>
+          <dl>
+            <div><dt>Front</dt><dd>Anti-tip support</dd></div>
+            <div><dt>On the chassis</dt><dd>Arm and gripper</dd></div>
+            <div><dt>Rear</dt><dd>Mount and battery counterweight</dd></div>
+          </dl>
+        </figure>
+
+        <h2>ROS 2 interfaces</h2>
+        <p>We keep the base, camera and arm in separate ROS 2 Humble packages so we can start each device on its own.</p>
+        <ul>
+          <li>The ROBOTIS bringup package loads the Burger settings and starts the mobile base driver. <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/main/turtlebot/src/turtlebot3_bringup/launch/robot.launch.py">Base launch file</a></li>
+          <li>Our camera launch file starts <code>v4l2_camera_node</code> on <code>/dev/video0</code> for USB image capture. <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/main/cameras/src/usb_cam/launch/usb_cam.launch.py">Camera launch file</a></li>
+          <li>The follower bridge in our repository accepts joint targets on <code>joint_commands</code> and publishes measured joint positions on <code>joint_states_raw</code>. <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/main/arm/src/so101_ros2_bridge/so101_ros2_bridge/bridge/bridge.py">Arm bridge source</a></li>
+        </ul>
+
+        <h2>Planned cleaning sequence</h2>
+        <ol>
+          <li>Locate the spill and the rag in the camera image. Use the rag's position to line up the front of the robot for pickup.</li>
+          <li>Use a reference set of joint angles to lower the gripper onto the rag. Close the gripper and lift the cloth.</li>
+          <li>Tuck the arm and drive to the spill. Stop with the wet area within the arm's forward reach.</li>
+          <li>Lower the rag onto the surface and draw it across the spill, keeping the cloth in contact throughout the pass.</li>
+        </ol>
+      </div>
     </section>
   </main>
   <footer>
