@@ -1,0 +1,151 @@
+{
+ "n": 10,
+ "time": 1796700360.35,
+ "clock": "2026-12-07 19:26:00",
+ "stage": "approach the rag",
+ "kind": "spill_none",
+ "result": "FAILED",
+ "ok": false,
+ "outcome": "no spill",
+ "raw": "frames/0010_192600_approach_the_rag_spill_none_FAILED_raw.jpg",
+ "window": "frames/0010_192600_approach_the_rag_spill_none_FAILED_window.jpg",
+ "state": "measuring",
+ "next_step": "no rag in view: put the rag (and the spill) in front of the robot, then SPACE looks again",
+ "auto": false,
+ "holding_rag": false,
+ "odom": {
+  "x": 0.0,
+  "y": 0.0,
+  "yaw_deg": -11.34
+ },
+ "battery_v": 11.25,
+ "arm_deg": [
+  0.4,
+  -102.1,
+  95.6,
+  45.0,
+  -0.0,
+  -61.4
+ ],
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "rag": {
+  "detector": "SAM 2.1, point inside YOLOE's weak outline",
+  "name": "SAM",
+  "score": 0.9758,
+  "box_px": [
+   523.0,
+   47.0,
+   639.0,
+   150.0
+  ],
+  "outline_px": [
+   [
+    639,
+    47
+   ],
+   [
+    617,
+    60
+   ],
+   [
+    609,
+    61
+   ],
+   [
+    594,
+    82
+   ],
+   [
+    567,
+    93
+   ],
+   [
+    550,
+    103
+   ],
+   [
+    537,
+    115
+   ],
+   [
+    531,
+    128
+   ],
+   [
+    523,
+    133
+   ],
+   [
+    523,
+    138
+   ],
+   [
+    527,
+    141
+   ],
+   [
+    601,
+    145
+   ],
+   [
+    606,
+    147
+   ],
+   [
+    639,
+    150
+   ]
+  ]
+ },
+ "rag_floor": {
+  "grasp_m": [
+   0.804,
+   -0.3418
+  ],
+  "near_edge_fwd_m": 0.712,
+  "top_height_m": 0.0953,
+  "top_cut_by_picture": false,
+  "near_edge_below_picture": false
+ },
+ "spill_check": {
+  "age_s": 0.0104,
+  "found": false,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": [
+   {
+    "score": 0.2474,
+    "box_px": [
+     47.7483,
+     189.627,
+     238.989,
+     262.9414
+    ],
+    "ok": false,
+    "why_not": "unsure"
+   },
+   {
+    "score": 0.2301,
+    "box_px": [
+     127.9255,
+     222.8571,
+     141.5523,
+     233.1223
+    ],
+    "ok": false,
+    "why_not": "unsure"
+   }
+  ]
+ },
+ "spill_remembered_odom_m": [
+  0.2176,
+  -0.0332
+ ],
+ "spill_remembered_now_m": [
+  0.1399,
+  0.0102
+ ]
+}

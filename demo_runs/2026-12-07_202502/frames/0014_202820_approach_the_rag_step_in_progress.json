@@ -1,0 +1,254 @@
+{
+ "n": 14,
+ "time": 1796704100.01,
+ "clock": "2026-12-07 20:28:20",
+ "stage": "approach the rag",
+ "kind": "step",
+ "result": "in progress",
+ "ok": null,
+ "outcome": "measuring",
+ "raw": "frames/0014_202820_approach_the_rag_step_in_progress_raw.jpg",
+ "window": "frames/0014_202820_approach_the_rag_step_in_progress_window.jpg",
+ "state": "measuring",
+ "next_step": null,
+ "auto": true,
+ "holding_rag": false,
+ "odom": {
+  "x": -0.0,
+  "y": 0.0,
+  "yaw_deg": 22.5
+ },
+ "battery_v": 11.14,
+ "arm_deg": [
+  0.6,
+  -103.0,
+  95.5,
+  45.0,
+  0.2,
+  -61.5
+ ],
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "rag": {
+  "detector": "YOLOE (text prompt)",
+  "name": "blanket",
+  "score": 0.1339,
+  "box_px": [
+   406.0,
+   5.0,
+   640.0,
+   203.0
+  ],
+  "outline_px": [
+   [
+    639,
+    16
+   ],
+   [
+    629,
+    12
+   ],
+   [
+    603,
+    7
+   ],
+   [
+    599,
+    5
+   ],
+   [
+    566,
+    5
+   ],
+   [
+    501,
+    25
+   ],
+   [
+    463,
+    45
+   ],
+   [
+    441,
+    64
+   ],
+   [
+    430,
+    70
+   ],
+   [
+    424,
+    78
+   ],
+   [
+    418,
+    113
+   ],
+   [
+    413,
+    122
+   ],
+   [
+    406,
+    130
+   ],
+   [
+    406,
+    146
+   ],
+   [
+    410,
+    170
+   ],
+   [
+    415,
+    174
+   ],
+   [
+    444,
+    175
+   ],
+   [
+    453,
+    178
+   ],
+   [
+    481,
+    182
+   ],
+   [
+    493,
+    186
+   ],
+   [
+    531,
+    180
+   ],
+   [
+    543,
+    180
+   ],
+   [
+    552,
+    183
+   ],
+   [
+    564,
+    190
+   ],
+   [
+    577,
+    194
+   ],
+   [
+    622,
+    201
+   ],
+   [
+    639,
+    202
+   ]
+  ]
+ },
+ "rag_floor": {
+  "grasp_m": [
+   0.4771,
+   -0.1604
+  ],
+  "near_edge_fwd_m": 0.3823,
+  "top_height_m": 0.1105,
+  "top_cut_by_picture": false,
+  "near_edge_below_picture": false
+ },
+ "spill_check": {
+  "age_s": 0.0855,
+  "found": true,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": [
+   {
+    "score": 0.3453,
+    "box_px": [
+     36.3725,
+     132.4788,
+     102.9551,
+     149.3253
+    ],
+    "ok": true,
+    "why_not": ""
+   }
+  ],
+  "score": 0.3453,
+  "box_px": [
+   36.3725,
+   132.4788,
+   102.9551,
+   149.3253
+  ],
+  "outline_px": [
+   [
+    38,
+    138
+   ],
+   [
+    39,
+    141
+   ],
+   [
+    44,
+    142
+   ],
+   [
+    66,
+    142
+   ],
+   [
+    84,
+    146
+   ],
+   [
+    94,
+    146
+   ],
+   [
+    100,
+    141
+   ],
+   [
+    100,
+    139
+   ],
+   [
+    97,
+    138
+   ],
+   [
+    73,
+    138
+   ],
+   [
+    58,
+    136
+   ],
+   [
+    44,
+    136
+   ]
+  ],
+  "centre_m": [
+   0.6685,
+   0.2198
+  ],
+  "area_m2": 0.0042
+ },
+ "spill_remembered_odom_m": [
+  0.6075,
+  0.4895
+ ],
+ "spill_remembered_now_m": [
+  0.6685,
+  0.2198
+ ]
+}

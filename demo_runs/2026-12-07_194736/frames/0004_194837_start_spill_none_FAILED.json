@@ -1,0 +1,156 @@
+{
+ "n": 4,
+ "time": 1796701717.66,
+ "clock": "2026-12-07 19:48:37",
+ "stage": "start",
+ "kind": "spill_none",
+ "result": "FAILED",
+ "ok": false,
+ "outcome": "no spill",
+ "raw": "frames/0004_194837_start_spill_none_FAILED_raw.jpg",
+ "window": "frames/0004_194837_start_spill_none_FAILED_window.jpg",
+ "state": "checking the robot",
+ "next_step": "place the robot so it sees the rag and the spill, then SPACE starts (a: no more asking)",
+ "auto": false,
+ "holding_rag": false,
+ "odom": {
+  "x": 0.2657,
+  "y": -0.2354,
+  "yaw_deg": -31.17
+ },
+ "battery_v": 11.01,
+ "arm_deg": [
+  0.6,
+  -102.9,
+  95.4,
+  45.0,
+  0.2,
+  -61.5
+ ],
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "rag": {
+  "detector": "YOLOE (text prompt)",
+  "name": "blanket",
+  "score": 0.6943,
+  "box_px": [
+   466.0,
+   34.0,
+   640.0,
+   162.0
+  ],
+  "outline_px": [
+   [
+    639,
+    44
+   ],
+   [
+    635,
+    44
+   ],
+   [
+    625,
+    40
+   ],
+   [
+    604,
+    38
+   ],
+   [
+    588,
+    34
+   ],
+   [
+    563,
+    34
+   ],
+   [
+    542,
+    42
+   ],
+   [
+    520,
+    59
+   ],
+   [
+    503,
+    66
+   ],
+   [
+    490,
+    77
+   ],
+   [
+    480,
+    97
+   ],
+   [
+    466,
+    114
+   ],
+   [
+    466,
+    130
+   ],
+   [
+    473,
+    150
+   ],
+   [
+    482,
+    154
+   ],
+   [
+    500,
+    155
+   ],
+   [
+    508,
+    158
+   ],
+   [
+    585,
+    161
+   ],
+   [
+    598,
+    158
+   ],
+   [
+    639,
+    158
+   ]
+  ]
+ },
+ "rag_floor": {
+  "grasp_m": [
+   0.642,
+   -0.2437
+  ],
+  "near_edge_fwd_m": 0.5485,
+  "top_height_m": 0.1055,
+  "top_cut_by_picture": false,
+  "near_edge_below_picture": false
+ },
+ "spill_check": {
+  "age_s": 0.0194,
+  "found": false,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": [
+   {
+    "score": 0.3952,
+    "box_px": [
+     0.0807,
+     270.6165,
+     67.0979,
+     316.464
+    ],
+    "ok": false,
+    "why_not": "too small (4 cm2)"
+   }
+  ]
+ }
+}

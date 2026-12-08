@@ -1,0 +1,49 @@
+{
+ "n": 78,
+ "time": 1796704241.37,
+ "clock": "2026-12-07 20:30:41",
+ "stage": "drop the rag and rest",
+ "kind": "arm_wipe_3_rest",
+ "result": "SUCCESS",
+ "ok": true,
+ "outcome": "arm at rest, gripper closed, torque off",
+ "raw": "frames/0078_203041_drop_the_rag_and_rest_arm_wipe_3_rest_SUCCESS_raw.jpg",
+ "window": "frames/0078_203041_drop_the_rag_and_rest_arm_wipe_3_rest_SUCCESS_window.jpg",
+ "state": "lifting the open gripper out of the rag and folding the arm",
+ "next_step": null,
+ "auto": true,
+ "holding_rag": false,
+ "odom": {
+  "x": 0.4315,
+  "y": 0.2733,
+  "yaw_deg": 46.67
+ },
+ "battery_v": 11.14,
+ "arm_deg": [
+  0.7,
+  -102.1,
+  94.9,
+  44.9,
+  0.6,
+  -61.3
+ ],
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "spill_check": {
+  "age_s": 3.6464,
+  "found": false,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": []
+ },
+ "spill_remembered_odom_m": [
+  0.6359,
+  0.5051
+ ],
+ "spill_remembered_now_m": [
+  0.2289,
+  0.0103
+ ]
+}

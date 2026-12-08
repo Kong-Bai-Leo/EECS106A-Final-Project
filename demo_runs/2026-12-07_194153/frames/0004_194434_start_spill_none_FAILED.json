@@ -1,0 +1,147 @@
+{
+ "n": 4,
+ "time": 1796701474.49,
+ "clock": "2026-12-07 19:44:34",
+ "stage": "start",
+ "kind": "spill_none",
+ "result": "FAILED",
+ "ok": false,
+ "outcome": "no spill",
+ "raw": "frames/0004_194434_start_spill_none_FAILED_raw.jpg",
+ "window": "frames/0004_194434_start_spill_none_FAILED_window.jpg",
+ "state": "checking the robot",
+ "next_step": "place the robot so it sees the rag and the spill, then SPACE starts (a: no more asking)",
+ "auto": false,
+ "holding_rag": false,
+ "odom": {
+  "x": -0.0098,
+  "y": -0.0136,
+  "yaw_deg": -10.64
+ },
+ "battery_v": 11.08,
+ "arm_deg": [
+  0.6,
+  -102.4,
+  95.2,
+  45.0,
+  0.0,
+  -61.5
+ ],
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "rag": {
+  "detector": "YOLOE (text prompt)",
+  "name": "blanket",
+  "score": 0.1412,
+  "box_px": [
+   523.0,
+   58.0,
+   640.0,
+   180.0
+  ],
+  "outline_px": [
+   [
+    639,
+    58
+   ],
+   [
+    595,
+    77
+   ],
+   [
+    575,
+    89
+   ],
+   [
+    543,
+    103
+   ],
+   [
+    528,
+    112
+   ],
+   [
+    523,
+    118
+   ],
+   [
+    523,
+    151
+   ],
+   [
+    524,
+    158
+   ],
+   [
+    528,
+    166
+   ],
+   [
+    535,
+    170
+   ],
+   [
+    547,
+    171
+   ],
+   [
+    558,
+    174
+   ],
+   [
+    597,
+    175
+   ],
+   [
+    610,
+    178
+   ],
+   [
+    639,
+    179
+   ]
+  ]
+ },
+ "rag_floor": {
+  "grasp_m": [
+   0.5408,
+   -0.2307
+  ],
+  "near_edge_fwd_m": 0.4488,
+  "top_height_m": 0.08,
+  "top_cut_by_picture": false,
+  "near_edge_below_picture": false
+ },
+ "spill_check": {
+  "age_s": 0.0177,
+  "found": false,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": [
+   {
+    "score": 0.2938,
+    "box_px": [
+     519.3765,
+     44.117,
+     640.0829,
+     184.7214
+    ],
+    "ok": false,
+    "why_not": "unsure"
+   },
+   {
+    "score": 0.2517,
+    "box_px": [
+     154.3776,
+     133.4062,
+     333.7712,
+     154.1883
+    ],
+    "ok": false,
+    "why_not": "unsure"
+   }
+  ]
+ }
+}

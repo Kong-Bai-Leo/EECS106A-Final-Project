@@ -1,0 +1,75 @@
+{
+ "n": 7,
+ "time": 1796701502.55,
+ "clock": "2026-12-07 19:45:02",
+ "stage": "start",
+ "kind": "spill_fixed",
+ "result": "FAILED",
+ "ok": false,
+ "outcome": "no spill seen before the first go-ahead: looked for after the pick",
+ "raw": "frames/0007_194502_start_spill_fixed_FAILED_raw.jpg",
+ "window": "frames/0007_194502_start_spill_fixed_FAILED_window.jpg",
+ "state": "looking for the spill from the start (both rag and spill should be in view)",
+ "next_step": null,
+ "auto": true,
+ "holding_rag": false,
+ "odom": {
+  "x": -0.0097,
+  "y": -0.0137,
+  "yaw_deg": -21.43
+ },
+ "battery_v": 11.06,
+ "arm_deg": [
+  0.6,
+  -102.4,
+  95.2,
+  45.0,
+  0.0,
+  -61.5
+ ],
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "spill_check": {
+  "age_s": 0.1655,
+  "found": false,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": [
+   {
+    "score": 0.3437,
+    "box_px": [
+     401.9925,
+     43.1648,
+     639.9359,
+     179.963
+    ],
+    "ok": false,
+    "why_not": "reaches the horizon (not flat on the floor)"
+   },
+   {
+    "score": 0.2901,
+    "box_px": [
+     37.1628,
+     133.3875,
+     225.6263,
+     154.1825
+    ],
+    "ok": false,
+    "why_not": "unsure"
+   },
+   {
+    "score": 0.2402,
+    "box_px": [
+     347.1005,
+     99.0115,
+     419.8494,
+     110.8163
+    ],
+    "ok": false,
+    "why_not": "unsure"
+   }
+  ]
+ }
+}

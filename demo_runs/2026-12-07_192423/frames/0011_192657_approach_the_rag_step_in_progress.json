@@ -1,0 +1,172 @@
+{
+ "n": 11,
+ "time": 1796700417.69,
+ "clock": "2026-12-07 19:26:57",
+ "stage": "approach the rag",
+ "kind": "step",
+ "result": "in progress",
+ "ok": null,
+ "outcome": "measuring",
+ "raw": "frames/0011_192657_approach_the_rag_step_in_progress_raw.jpg",
+ "window": "frames/0011_192657_approach_the_rag_step_in_progress_window.jpg",
+ "state": "measuring",
+ "next_step": null,
+ "auto": true,
+ "holding_rag": false,
+ "odom": {
+  "x": 0.0,
+  "y": 0.0,
+  "yaw_deg": -13.05
+ },
+ "battery_v": 11.23,
+ "arm_deg": [
+  0.4,
+  -102.1,
+  95.6,
+  44.9,
+  -0.0,
+  -61.4
+ ],
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "rag": {
+  "detector": "YOLOE (text prompt)",
+  "name": "blanket",
+  "score": 0.2043,
+  "box_px": [
+   442.0,
+   48.0,
+   640.0,
+   159.0
+  ],
+  "outline_px": [
+   [
+    639,
+    51
+   ],
+   [
+    631,
+    48
+   ],
+   [
+    594,
+    48
+   ],
+   [
+    582,
+    52
+   ],
+   [
+    554,
+    66
+   ],
+   [
+    538,
+    79
+   ],
+   [
+    526,
+    85
+   ],
+   [
+    508,
+    104
+   ],
+   [
+    492,
+    112
+   ],
+   [
+    481,
+    113
+   ],
+   [
+    458,
+    121
+   ],
+   [
+    442,
+    131
+   ],
+   [
+    442,
+    137
+   ],
+   [
+    451,
+    146
+   ],
+   [
+    467,
+    149
+   ],
+   [
+    490,
+    149
+   ],
+   [
+    522,
+    152
+   ],
+   [
+    539,
+    151
+   ],
+   [
+    549,
+    153
+   ],
+   [
+    580,
+    155
+   ],
+   [
+    594,
+    158
+   ],
+   [
+    639,
+    157
+   ]
+  ]
+ },
+ "rag_floor": {
+  "grasp_m": [
+   0.7069,
+   -0.2554
+  ],
+  "near_edge_fwd_m": 0.6128,
+  "top_height_m": 0.0946,
+  "top_cut_by_picture": false,
+  "near_edge_below_picture": false
+ },
+ "spill_check": {
+  "age_s": 0.0954,
+  "found": false,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": [
+   {
+    "score": 0.3585,
+    "box_px": [
+     437.6334,
+     41.0244,
+     640.015,
+     165.7952
+    ],
+    "ok": false,
+    "why_not": "reaches the horizon (not flat on the floor)"
+   }
+  ]
+ },
+ "spill_remembered_odom_m": [
+  0.2176,
+  -0.0332
+ ],
+ "spill_remembered_now_m": [
+  0.1395,
+  0.0167
+ ]
+}

@@ -1,0 +1,148 @@
+{
+ "n": 2,
+ "time": 1796703912.0,
+ "clock": "2026-12-07 20:25:11",
+ "stage": "start",
+ "kind": "step",
+ "result": "in progress",
+ "ok": null,
+ "outcome": "checking the robot | NEXT: place the robot so it sees the rag and the spill, then SPACE starts (a: no more asking)",
+ "raw": "frames/0002_202511_start_step_in_progress_raw.jpg",
+ "window": "frames/0002_202511_start_step_in_progress_window.jpg",
+ "state": "checking the robot",
+ "next_step": "place the robot so it sees the rag and the spill, then SPACE starts (a: no more asking)",
+ "auto": false,
+ "holding_rag": false,
+ "odom": {
+  "x": 0.0,
+  "y": 0.0001,
+  "yaw_deg": 28.22
+ },
+ "battery_v": 11.17,
+ "arm_deg": [
+  0.6,
+  -103.0,
+  95.5,
+  45.0,
+  0.2,
+  -61.5
+ ],
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "rag": {
+  "detector": "YOLOE (text prompt)",
+  "name": "blanket",
+  "score": 0.2974,
+  "box_px": [
+   465.0,
+   46.0,
+   640.0,
+   171.0
+  ],
+  "outline_px": [
+   [
+    465,
+    133
+   ],
+   [
+    465,
+    149
+   ],
+   [
+    469,
+    153
+   ],
+   [
+    475,
+    155
+   ],
+   [
+    493,
+    158
+   ],
+   [
+    535,
+    158
+   ],
+   [
+    546,
+    156
+   ],
+   [
+    608,
+    169
+   ],
+   [
+    639,
+    169
+   ],
+   [
+    639,
+    49
+   ],
+   [
+    626,
+    46
+   ],
+   [
+    560,
+    46
+   ],
+   [
+    544,
+    48
+   ],
+   [
+    530,
+    52
+   ],
+   [
+    507,
+    65
+   ],
+   [
+    484,
+    85
+   ],
+   [
+    481,
+    90
+   ],
+   [
+    471,
+    124
+   ]
+  ]
+ },
+ "rag_floor": {
+  "grasp_m": [
+   0.6087,
+   -0.2318
+  ],
+  "near_edge_fwd_m": 0.5153,
+  "top_height_m": 0.0929,
+  "top_cut_by_picture": false,
+  "near_edge_below_picture": false
+ },
+ "spill_check": {
+  "age_s": 1.3377,
+  "found": false,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": [
+   {
+    "score": 0.3161,
+    "box_px": [
+     62.2865,
+     126.9566,
+     107.2389,
+     141.2739
+    ],
+    "ok": false,
+    "why_not": "unsure"
+   }
+  ]
+ }
+}

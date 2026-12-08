@@ -1,0 +1,206 @@
+{
+ "n": 3,
+ "time": 1796701712.93,
+ "clock": "2026-12-07 19:48:32",
+ "stage": "start",
+ "kind": "spill_seen",
+ "result": "SUCCESS",
+ "ok": true,
+ "outcome": "spill (0.33): 81 cm ahead, +10 cm left, 262 cm2",
+ "raw": "frames/0003_194832_start_spill_seen_SUCCESS_raw.jpg",
+ "window": "frames/0003_194832_start_spill_seen_SUCCESS_window.jpg",
+ "state": "checking the robot",
+ "next_step": "place the robot so it sees the rag and the spill, then SPACE starts (a: no more asking)",
+ "auto": false,
+ "holding_rag": false,
+ "odom": {
+  "x": 0.2657,
+  "y": -0.2354,
+  "yaw_deg": -31.17
+ },
+ "battery_v": 11.01,
+ "arm_deg": [
+  0.6,
+  -102.9,
+  95.4,
+  45.0,
+  0.2,
+  -61.5
+ ],
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "rag": {
+  "detector": "YOLOE (text prompt)",
+  "name": "blanket",
+  "score": 0.3557,
+  "box_px": [
+   561.0,
+   43.0,
+   640.0,
+   159.0
+  ],
+  "outline_px": [
+   [
+    639,
+    43
+   ],
+   [
+    628,
+    49
+   ],
+   [
+    621,
+    56
+   ],
+   [
+    596,
+    69
+   ],
+   [
+    588,
+    77
+   ],
+   [
+    576,
+    98
+   ],
+   [
+    561,
+    113
+   ],
+   [
+    561,
+    130
+   ],
+   [
+    565,
+    138
+   ],
+   [
+    566,
+    144
+   ],
+   [
+    571,
+    150
+   ],
+   [
+    604,
+    156
+   ],
+   [
+    639,
+    158
+   ]
+  ]
+ },
+ "rag_floor": {
+  "grasp_m": [
+   0.6803,
+   -0.3088
+  ],
+  "near_edge_fwd_m": 0.5892,
+  "top_height_m": 0.1007,
+  "top_cut_by_picture": false,
+  "near_edge_below_picture": false
+ },
+ "spill_check": {
+  "age_s": 0.0266,
+  "found": true,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": [
+   {
+    "score": 0.3264,
+    "box_px": [
+     130.9383,
+     123.188,
+     293.3601,
+     142.2238
+    ],
+    "ok": true,
+    "why_not": ""
+   }
+  ],
+  "score": 0.3264,
+  "box_px": [
+   130.9383,
+   123.188,
+   293.3601,
+   142.2238
+  ],
+  "outline_px": [
+   [
+    132,
+    134
+   ],
+   [
+    135,
+    136
+   ],
+   [
+    157,
+    137
+   ],
+   [
+    167,
+    139
+   ],
+   [
+    202,
+    140
+   ],
+   [
+    256,
+    137
+   ],
+   [
+    265,
+    135
+   ],
+   [
+    282,
+    135
+   ],
+   [
+    288,
+    134
+   ],
+   [
+    290,
+    132
+   ],
+   [
+    277,
+    130
+   ],
+   [
+    233,
+    128
+   ],
+   [
+    187,
+    128
+   ],
+   [
+    164,
+    130
+   ],
+   [
+    145,
+    129
+   ],
+   [
+    134,
+    132
+   ]
+  ],
+  "centre_m": [
+   0.8086,
+   0.101
+  ],
+  "area_m2": 0.0262
+ }
+}
