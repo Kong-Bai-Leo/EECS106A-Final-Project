@@ -1,0 +1,68 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R /ViewerPreferences << /PrintScaling /None >> >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [4 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 1364 >>
+stream
+q 0 g BT /F1 9 Tf 57.969 746.079 Td (Calibration checkerboard: 8 x 6 inner corners, 25 mm squares   \(ROS: --size 8x6 --square 0.025\)) Tj ET Q
+q 0 g BT /F1 8 Tf 57.969 729.071 Td (Print at 100% / Actual size. Check with a ruler: the board must be exactly 175 x 225 mm. Glue it flat on stiff cardboard.) Tj ET Q
+0 g
+57.969 644.031 70.866 70.866 re
+199.701 644.031 70.866 70.866 re
+341.433 644.031 70.866 70.866 re
+483.165 644.031 70.866 70.866 re
+128.835 573.165 70.866 70.866 re
+270.567 573.165 70.866 70.866 re
+412.299 573.165 70.866 70.866 re
+57.969 502.299 70.866 70.866 re
+199.701 502.299 70.866 70.866 re
+341.433 502.299 70.866 70.866 re
+483.165 502.299 70.866 70.866 re
+128.835 431.433 70.866 70.866 re
+270.567 431.433 70.866 70.866 re
+412.299 431.433 70.866 70.866 re
+57.969 360.567 70.866 70.866 re
+199.701 360.567 70.866 70.866 re
+341.433 360.567 70.866 70.866 re
+483.165 360.567 70.866 70.866 re
+128.835 289.701 70.866 70.866 re
+270.567 289.701 70.866 70.866 re
+412.299 289.701 70.866 70.866 re
+57.969 218.835 70.866 70.866 re
+199.701 218.835 70.866 70.866 re
+341.433 218.835 70.866 70.866 re
+483.165 218.835 70.866 70.866 re
+128.835 147.969 70.866 70.866 re
+270.567 147.969 70.866 70.866 re
+412.299 147.969 70.866 70.866 re
+57.969 77.102 70.866 70.866 re
+199.701 77.102 70.866 70.866 re
+341.433 77.102 70.866 70.866 re
+483.165 77.102 70.866 70.866 re
+f
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000015 00000 n 
+0000000109 00000 n 
+0000000166 00000 n 
+0000000263 00000 n 
+0000000389 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1805
+%%EOF
