@@ -34,9 +34,10 @@
     <section class="content" aria-labelledby="intro-heading">
       <h2 id="intro-heading">Introduction</h2>
       <div id="intro-content" class="report">
-        <p>Ember Robotics loaned us a TurtleBot3 Burger with a LeRobot SO-101 arm mounted on top. Our goal is to have the robot locate a spill and a rag, pick up the rag and carry it over to wipe up the liquid.</p>
-        <p>A rag can be in plain view and still be hard to pick up. The robot needs to spot an edge of the cloth and park where its gripper can reach it. Reaching a little farther with the arm can tip the whole robot forward.</p>
+        <p>Ember Robotics loaned us a TurtleBot3 Burger with a LeRobot SO-101 arm. We set out to give it a cleaning task. With a rag and a spill in view, could the robot pick up the rag, carry it across the floor and wipe the spill?</p>
+        <p>From a camera just above the floor, a rag looks very different as the robot gets closer. The base has to park where the gripper can reach the cloth without tipping the robot. Turning toward the rag also takes the spill out of view, so the robot has to remember where to return.</p>
         <p>A spilled drink in a shared kitchen is one use for a robot like this. The same problem comes up when a mobile robot retrieves a dropped tool. It has to turn a location in a camera image into a place where its gripper can actually reach the object.</p>
+        <p>In our recorded run, the robot picked up the rag on its first try, found the spill again and made four wiping passes. <a href="./results.html">See the run from the robot's camera.</a></p>
       </div>
     </section>
   </main>

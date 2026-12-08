@@ -37,10 +37,13 @@
         <p>Before we could work on a pickup motion, we had to keep the TurtleBot on its wheels. The arm is heavy enough to tip the base when it reaches out. We designed a rear mount so a battery could serve as a counterweight. A small nub at the front touches the ground if the chassis starts to pitch forward.</p>
 
         <h2>Working in front of the robot</h2>
-        <p>We limit the arm's base joint to a few degrees on either side of straight ahead. That keeps the rear counterweight opposite the extended arm. If the rag is off to one side, the TurtleBot has to turn before the gripper can reach it. We tuck the arm close to the chassis while driving.</p>
+        <p>For pickup, we turn the base until the rag lines up with a spot about 20 cm ahead of the camera. This lets the arm reach forward with the counterweight behind it. Once the rag is in the gripper, we lift it, swing the raised arm 90° to the side and fold it there. When we folded the arm in front, the hanging cloth could catch on the camera and pull free.</p>
+
+        <h2>Finding the spill again</h2>
+        <p>We use one forward-facing webcam. An operator starts the run with both targets in view. We save the spill's position and use the wheel encoders to keep track of it as the robot turns toward the rag. That lets us use the same camera for pickup and wiping. A fresh sighting of the spill corrects the estimate on the way back.</p>
 
         <h2>Cleaning criteria</h2>
-        <p>In our chosen test area, the robot needs to distinguish the rag from the spill, lift it without losing its grip and leave visibly less liquid after wiping. We are aiming for 99% reliability in the arm motions. For pickup, we would measure that by counting how often the cloth clears the surface in repeated attempts.</p>
+        <p>In our test area, the robot should distinguish the rag from the spill, carry it without dropping it and leave visibly less liquid after wiping. We set a 99% reliability target for arm motions. For pickup, the observable success criterion is that the cloth clears the floor and stays in the gripper during the drive. <a href="./results.html">Recorded results</a></p>
       </div>
     </section>
   </main>

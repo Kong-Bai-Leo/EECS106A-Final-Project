@@ -32,7 +32,37 @@
       <div class="cover-pattern" aria-hidden="true"></div>
     </header>
     <section class="content" aria-label="Results">
-      <div id="results-content" class="text-slot"></div>
+      <div id="results-content">
+        <div class="report">
+          <h2>One run on the TurtleBot</h2>
+          <p>On December 7, the robot picked up the rag on its first attempt, carried it to the spill and made four alternating wiping passes. It released the rag over the spill and folded the arm. About 2 minutes 21 seconds elapsed from the moment the controller saved the spill position to the end of the run. <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/679bb869e8894c861dac30ad02d29f6a0991b581/demo_runs/2026-12-07_202502/events.jsonl">Read the event log.</a></p>
+          <p><a href="./video.html#project-video">Watch the project video</a></p>
+        </div>
+
+        <div class="run-gallery" id="run-frames">
+          <figure>
+            <a href="./media/spill-localized.jpg"><img src="./media/spill-localized.jpg" width="640" height="679" alt="A small cyan outline marks the spill on the left. The rag is shaded red on the right."></a>
+            <figcaption><strong>Saving the spill position</strong> The camera placed the spill 67 cm ahead and 22 cm to the left. The robot saved that position before turning toward the rag.</figcaption>
+          </figure>
+          <figure>
+            <a href="./media/rag-lifted.jpg"><img src="./media/rag-lifted.jpg" width="640" height="679" alt="The gripper lifts the pale cloth above the wood-patterned floor."></a>
+            <figcaption><strong>Lifting the rag</strong> The jaws closed 5.1 cm above the floor. After the arm lifted and folded to the side, the camera saw that the rag had left its original spot.</figcaption>
+          </figure>
+          <figure>
+            <a href="./media/spill-reacquired.jpg"><img src="./media/spill-reacquired.jpg" width="640" height="679" alt="A cyan outline traces the puddle across the floor in front of the robot."></a>
+            <figcaption><strong>Finding the spill again</strong> The spill went out of view during pickup. The robot used wheel odometry to turn back. When the camera found the liquid again, it was 23 cm ahead and 3 cm to the right.</figcaption>
+          </figure>
+          <figure>
+            <a href="./media/fourth-wipe.jpg"><img src="./media/fourth-wipe.jpg" width="640" height="679" loading="lazy" alt="The rag fills the camera view during the fourth wiping pass."></a>
+            <figcaption><strong>Fourth wiping pass</strong> The arm swept the cloth back across the spill. Four seconds later the gripper opened and left the rag on the floor.</figcaption>
+          </figure>
+        </div>
+
+        <div class="report">
+          <h2>What the recording measures</h2>
+          <p>The log and images document one complete pickup, carry and wipe sequence. The rag covers the spill in the final frame, so we cannot tell how much liquid remained underneath. We would need repeated trials to estimate pickup reliability. <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/tree/679bb869e8894c861dac30ad02d29f6a0991b581/demo_runs/2026-12-07_202502/frames">View the original camera frames and labels.</a></p>
+        </div>
+      </div>
     </section>
   </main>
   <footer>
