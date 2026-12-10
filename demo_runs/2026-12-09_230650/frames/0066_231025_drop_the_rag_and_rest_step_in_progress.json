@@ -1,0 +1,49 @@
+{
+ "n": 66,
+ "time": 1796886625.04,
+ "clock": "2026-12-09 23:10:25",
+ "stage": "drop the rag and rest",
+ "kind": "step",
+ "result": "in progress",
+ "ok": null,
+ "outcome": "dropping the rag",
+ "raw": "frames/0066_231025_drop_the_rag_and_rest_step_in_progress_raw.jpg",
+ "window": "frames/0066_231025_drop_the_rag_and_rest_step_in_progress_window.jpg",
+ "state": "dropping the rag",
+ "next_step": null,
+ "auto": true,
+ "holding_rag": true,
+ "odom": {
+  "x": 0.4681,
+  "y": -0.1042,
+  "yaw_deg": 16.72
+ },
+ "battery_v": 11.47,
+ "arm_deg": [
+  0.5,
+  66.2,
+  -5.3,
+  43.7,
+  1.5,
+  -65.1
+ ],
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "spill_check": {
+  "age_s": 2.3287,
+  "found": false,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": []
+ },
+ "spill_remembered_odom_m": [
+  0.748,
+  -0.0385
+ ],
+ "spill_remembered_now_m": [
+  0.207,
+  -0.0176
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "n": 88,
+ "time": 1796884392.73,
+ "clock": "2026-12-09 22:33:12",
+ "stage": "drop the rag and rest",
+ "kind": "stopped",
+ "result": "FAILED",
+ "ok": false,
+ "outcome": "STOPPED (q). Wheels stopped; the arm holds where it is.",
+ "raw": "frames/0088_223312_drop_the_rag_and_rest_stopped_FAILED_raw.jpg",
+ "window": "frames/0088_223312_drop_the_rag_and_rest_stopped_FAILED_window.jpg",
+ "state": "STOPPED (q). Wheels stopped; the arm holds where it is.",
+ "next_step": null,
+ "auto": true,
+ "holding_rag": true,
+ "odom": {
+  "x": 0.0679,
+  "y": 0.1269,
+  "yaw_deg": 174.52
+ },
+ "battery_v": 11.71,
+ "arm_deg": [
+  -9.5,
+  56.1,
+  4.3,
+  43.6,
+  1.5,
+  -15.3
+ ],
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "spill_check": {
+  "age_s": 0.1082,
+  "found": false,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": []
+ },
+ "spill_remembered_odom_m": [
+  -0.2186,
+  0.1222
+ ],
+ "spill_remembered_now_m": [
+  0.2048,
+  0.032
+ ]
+}

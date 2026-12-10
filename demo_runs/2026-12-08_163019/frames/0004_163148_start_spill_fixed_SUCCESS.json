@@ -1,0 +1,345 @@
+{
+ "n": 4,
+ "time": 1796776308.57,
+ "clock": "2026-12-08 16:31:48",
+ "stage": "start",
+ "kind": "spill_fixed",
+ "result": "SUCCESS",
+ "ok": true,
+ "outcome": "spill position fixed (last sighting before the go-ahead): 26 cm ahead, +9 cm left",
+ "raw": "frames/0004_163148_start_spill_fixed_SUCCESS_raw.jpg",
+ "window": "frames/0004_163148_start_spill_fixed_SUCCESS_window.jpg",
+ "state": "place the robot so it sees the rag and the spill, then SPACE starts (a: no more asking)",
+ "next_step": null,
+ "auto": true,
+ "holding_rag": false,
+ "odom": {
+  "x": 0.0,
+  "y": -0.0,
+  "yaw_deg": -70.43
+ },
+ "battery_v": 11.58,
+ "arm_deg": [
+  0.7,
+  -89.5,
+  95.6,
+  67.3,
+  0.6,
+  -61.5
+ ],
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "rag": {
+  "detector": "YOLOE (text prompt)",
+  "name": "blanket",
+  "score": 0.1184,
+  "box_px": [
+   369.0,
+   88.0,
+   640.0,
+   290.0
+  ],
+  "outline_px": [
+   [
+    434,
+    88
+   ],
+   [
+    433,
+    94
+   ],
+   [
+    430,
+    98
+   ],
+   [
+    441,
+    99
+   ],
+   [
+    445,
+    97
+   ],
+   [
+    520,
+    137
+   ],
+   [
+    520,
+    142
+   ],
+   [
+    514,
+    155
+   ],
+   [
+    500,
+    176
+   ],
+   [
+    478,
+    192
+   ],
+   [
+    438,
+    203
+   ],
+   [
+    423,
+    204
+   ],
+   [
+    414,
+    207
+   ],
+   [
+    408,
+    207
+   ],
+   [
+    403,
+    204
+   ],
+   [
+    400,
+    204
+   ],
+   [
+    387,
+    196
+   ],
+   [
+    373,
+    197
+   ],
+   [
+    369,
+    201
+   ],
+   [
+    369,
+    208
+   ],
+   [
+    377,
+    227
+   ],
+   [
+    384,
+    235
+   ],
+   [
+    397,
+    242
+   ],
+   [
+    426,
+    253
+   ],
+   [
+    470,
+    266
+   ],
+   [
+    488,
+    268
+   ],
+   [
+    515,
+    274
+   ],
+   [
+    535,
+    276
+   ],
+   [
+    540,
+    278
+   ],
+   [
+    572,
+    280
+   ],
+   [
+    639,
+    289
+   ],
+   [
+    639,
+    88
+   ],
+   [
+    625,
+    88
+   ],
+   [
+    618,
+    92
+   ],
+   [
+    597,
+    97
+   ],
+   [
+    584,
+    104
+   ],
+   [
+    569,
+    105
+   ],
+   [
+    562,
+    109
+   ],
+   [
+    559,
+    109
+   ],
+   [
+    530,
+    128
+   ],
+   [
+    521,
+    138
+   ],
+   [
+    446,
+    98
+   ],
+   [
+    444,
+    88
+   ]
+  ]
+ },
+ "rag_floor": {
+  "grasp_m": [
+   0.2938,
+   -0.0929
+  ],
+  "near_edge_fwd_m": 0.1984,
+  "top_height_m": 0.0556,
+  "top_cut_by_picture": false,
+  "near_edge_below_picture": false
+ },
+ "spill_check": {
+  "age_s": 2.4261,
+  "found": true,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": [
+   {
+    "score": 0.4733,
+    "box_px": [
+     0.7949,
+     208.1113,
+     131.4015,
+     252.1445
+    ],
+    "ok": true,
+    "why_not": ""
+   },
+   {
+    "score": 0.3043,
+    "box_px": [
+     1.3926,
+     181.8864,
+     638.3073,
+     478.3606
+    ],
+    "ok": false,
+    "why_not": "unsure"
+   }
+  ],
+  "score": 0.4733,
+  "box_px": [
+   0.7949,
+   208.1113,
+   131.4015,
+   252.1445
+  ],
+  "outline_px": [
+   [
+    0,
+    245
+   ],
+   [
+    35,
+    243
+   ],
+   [
+    40,
+    244
+   ],
+   [
+    103,
+    238
+   ],
+   [
+    123,
+    233
+   ],
+   [
+    127,
+    230
+   ],
+   [
+    128,
+    227
+   ],
+   [
+    126,
+    224
+   ],
+   [
+    111,
+    219
+   ],
+   [
+    107,
+    220
+   ],
+   [
+    66,
+    217
+   ],
+   [
+    58,
+    218
+   ],
+   [
+    32,
+    213
+   ],
+   [
+    11,
+    213
+   ],
+   [
+    7,
+    215
+   ],
+   [
+    0,
+    215
+   ]
+  ],
+  "centre_m": [
+   0.2575,
+   0.0928
+  ],
+  "area_m2": 0.0021
+ },
+ "spill_remembered_odom_m": [
+  0.2005,
+  -0.2869
+ ],
+ "spill_remembered_now_m": [
+  0.2575,
+  0.0928
+ ]
+}

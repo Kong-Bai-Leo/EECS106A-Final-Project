@@ -1,0 +1,249 @@
+{
+ "n": 1,
+ "time": 1796886059.95,
+ "clock": "2026-12-09 23:00:59",
+ "stage": "start",
+ "kind": "spill_seen",
+ "result": "SUCCESS",
+ "ok": true,
+ "outcome": "spill (0.45): 38 cm ahead, +7 cm left, 48 cm2",
+ "raw": "frames/0001_230059_start_spill_seen_SUCCESS_raw.jpg",
+ "window": "frames/0001_230059_start_spill_seen_SUCCESS_window.jpg",
+ "state": "waiting for the first detections",
+ "next_step": null,
+ "auto": false,
+ "holding_rag": false,
+ "odom": {
+  "x": -0.0,
+  "y": -0.0,
+  "yaw_deg": -11.42
+ },
+ "battery_v": 11.58,
+ "arm_deg": [
+  0.4,
+  -102.4,
+  94.9,
+  44.9,
+  0.1,
+  -61.4
+ ],
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "rag": {
+  "detector": "SAM 2.1, point inside YOLOE's weak outline",
+  "name": "SAM",
+  "score": 0.9837,
+  "box_px": [
+   524.0,
+   59.0,
+   639.0,
+   221.0
+  ],
+  "outline_px": [
+   [
+    639,
+    59
+   ],
+   [
+    623,
+    66
+   ],
+   [
+    616,
+    66
+   ],
+   [
+    606,
+    70
+   ],
+   [
+    579,
+    85
+   ],
+   [
+    571,
+    87
+   ],
+   [
+    552,
+    101
+   ],
+   [
+    529,
+    121
+   ],
+   [
+    525,
+    136
+   ],
+   [
+    524,
+    156
+   ],
+   [
+    532,
+    188
+   ],
+   [
+    535,
+    194
+   ],
+   [
+    541,
+    200
+   ],
+   [
+    551,
+    204
+   ],
+   [
+    557,
+    204
+   ],
+   [
+    571,
+    200
+   ],
+   [
+    581,
+    200
+   ],
+   [
+    588,
+    204
+   ],
+   [
+    614,
+    205
+   ],
+   [
+    631,
+    219
+   ],
+   [
+    639,
+    221
+   ]
+  ]
+ },
+ "rag_floor": {
+  "grasp_m": [
+   0.3962,
+   -0.1717
+  ],
+  "near_edge_fwd_m": 0.3044,
+  "top_height_m": 0.0729,
+  "top_cut_by_picture": false,
+  "near_edge_below_picture": false
+ },
+ "spill_check": {
+  "age_s": 0.0728,
+  "found": true,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": [
+   {
+    "score": 0.4527,
+    "box_px": [
+     79.3111,
+     172.2222,
+     242.994,
+     202.1786
+    ],
+    "ok": true,
+    "why_not": ""
+   },
+   {
+    "score": 0.3396,
+    "box_px": [
+     0.1059,
+     145.6109,
+     639.8939,
+     478.8099
+    ],
+    "ok": false,
+    "why_not": "a second spill"
+   }
+  ],
+  "score": 0.4527,
+  "box_px": [
+   79.3111,
+   172.2222,
+   242.994,
+   202.1786
+  ],
+  "outline_px": [
+   [
+    82,
+    198
+   ],
+   [
+    103,
+    199
+   ],
+   [
+    116,
+    197
+   ],
+   [
+    137,
+    197
+   ],
+   [
+    162,
+    194
+   ],
+   [
+    176,
+    194
+   ],
+   [
+    210,
+    190
+   ],
+   [
+    228,
+    190
+   ],
+   [
+    236,
+    188
+   ],
+   [
+    237,
+    184
+   ],
+   [
+    235,
+    181
+   ],
+   [
+    201,
+    177
+   ],
+   [
+    118,
+    177
+   ],
+   [
+    104,
+    181
+   ],
+   [
+    95,
+    193
+   ],
+   [
+    84,
+    196
+   ]
+  ],
+  "centre_m": [
+   0.3752,
+   0.0742
+  ],
+  "area_m2": 0.0048
+ }
+}

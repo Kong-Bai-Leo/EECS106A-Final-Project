@@ -1,0 +1,257 @@
+{
+ "n": 31,
+ "time": 1796882257.44,
+ "clock": "2026-12-09 21:57:37",
+ "stage": "approach the rag",
+ "kind": "drive_move",
+ "result": "SUCCESS",
+ "ok": true,
+ "outcome": "asked +0.057 m, did +0.056 (done)",
+ "raw": "frames/0031_215737_approach_the_rag_drive_move_SUCCESS_raw.jpg",
+ "window": "frames/0031_215737_approach_the_rag_drive_move_SUCCESS_window.jpg",
+ "state": "drive forward 6 cm (grasp point 29 cm ahead, arm reaches 20)",
+ "next_step": null,
+ "auto": true,
+ "holding_rag": false,
+ "odom": {
+  "x": 0.2008,
+  "y": -0.074,
+  "yaw_deg": -20.02
+ },
+ "battery_v": 12.22,
+ "arm_deg": [
+  4.9,
+  -103.5,
+  95.6,
+  70.9,
+  0.6,
+  -61.5
+ ],
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "rag_measured": {
+  "grasp_m": [
+   0.2918,
+   -0.0113
+  ],
+  "near_edge_fwd_m": 0.1919,
+  "top_height_m": 0.0896,
+  "frames_found": 6,
+  "frames": 6
+ },
+ "spill_check": {
+  "age_s": 10.7771,
+  "found": true,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": [
+   {
+    "score": 0.3288,
+    "box_px": [
+     -0.0246,
+     138.4996,
+     639.9752,
+     479.681
+    ],
+    "ok": true,
+    "why_not": ""
+   }
+  ],
+  "score": 0.3288,
+  "box_px": [
+   -0.0246,
+   138.4996,
+   639.9752,
+   479.681
+  ],
+  "outline_px": [
+   [
+    0,
+    149
+   ],
+   [
+    0,
+    479
+   ],
+   [
+    253,
+    479
+   ],
+   [
+    267,
+    477
+   ],
+   [
+    303,
+    479
+   ],
+   [
+    366,
+    477
+   ],
+   [
+    393,
+    479
+   ],
+   [
+    639,
+    479
+   ],
+   [
+    639,
+    162
+   ],
+   [
+    541,
+    157
+   ],
+   [
+    539,
+    159
+   ],
+   [
+    535,
+    171
+   ],
+   [
+    528,
+    182
+   ],
+   [
+    525,
+    184
+   ],
+   [
+    525,
+    186
+   ],
+   [
+    514,
+    194
+   ],
+   [
+    507,
+    196
+   ],
+   [
+    469,
+    201
+   ],
+   [
+    463,
+    199
+   ],
+   [
+    448,
+    199
+   ],
+   [
+    445,
+    197
+   ],
+   [
+    439,
+    200
+   ],
+   [
+    433,
+    199
+   ],
+   [
+    428,
+    201
+   ],
+   [
+    415,
+    201
+   ],
+   [
+    411,
+    204
+   ],
+   [
+    408,
+    204
+   ],
+   [
+    404,
+    208
+   ],
+   [
+    393,
+    212
+   ],
+   [
+    343,
+    210
+   ],
+   [
+    291,
+    215
+   ],
+   [
+    288,
+    214
+   ],
+   [
+    238,
+    216
+   ],
+   [
+    147,
+    209
+   ],
+   [
+    143,
+    207
+   ],
+   [
+    141,
+    208
+   ],
+   [
+    95,
+    199
+   ],
+   [
+    89,
+    195
+   ],
+   [
+    82,
+    186
+   ],
+   [
+    81,
+    170
+   ],
+   [
+    84,
+    159
+   ],
+   [
+    83,
+    146
+   ],
+   [
+    46,
+    146
+   ]
+  ],
+  "centre_m": [
+   0.3177,
+   -0.0155
+  ],
+  "area_m2": 0.0765
+ },
+ "spill_remembered_odom_m": [
+  0.5086,
+  0.0699
+ ],
+ "spill_remembered_now_m": [
+  0.1599,
+  0.2405
+ ]
+}

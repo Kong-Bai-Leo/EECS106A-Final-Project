@@ -1,0 +1,141 @@
+{
+ "n": 2,
+ "time": 1796775561.47,
+ "clock": "2026-12-08 16:19:21",
+ "stage": "start",
+ "kind": "stopped",
+ "result": "FAILED",
+ "ok": false,
+ "outcome": "STOPPED (q). Wheels stopped; the arm holds where it is.",
+ "raw": "frames/0002_161921_start_stopped_FAILED_raw.jpg",
+ "window": "frames/0002_161921_start_stopped_FAILED_window.jpg",
+ "state": "STOPPED (q). Wheels stopped; the arm holds where it is.",
+ "next_step": null,
+ "auto": false,
+ "holding_rag": false,
+ "odom": null,
+ "battery_v": null,
+ "arm_deg": null,
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "rag": {
+  "detector": "YOLOE (text prompt)",
+  "name": "blanket",
+  "score": 0.1884,
+  "box_px": [
+   480.0,
+   56.0,
+   640.0,
+   180.0
+  ],
+  "outline_px": [
+   [
+    639,
+    56
+   ],
+   [
+    621,
+    57
+   ],
+   [
+    586,
+    65
+   ],
+   [
+    578,
+    70
+   ],
+   [
+    568,
+    87
+   ],
+   [
+    562,
+    94
+   ],
+   [
+    546,
+    104
+   ],
+   [
+    518,
+    104
+   ],
+   [
+    512,
+    105
+   ],
+   [
+    504,
+    109
+   ],
+   [
+    497,
+    116
+   ],
+   [
+    491,
+    133
+   ],
+   [
+    480,
+    149
+   ],
+   [
+    480,
+    161
+   ],
+   [
+    485,
+    166
+   ],
+   [
+    495,
+    168
+   ],
+   [
+    540,
+    169
+   ],
+   [
+    559,
+    171
+   ],
+   [
+    589,
+    169
+   ],
+   [
+    606,
+    179
+   ],
+   [
+    624,
+    179
+   ],
+   [
+    639,
+    173
+   ]
+  ]
+ },
+ "rag_floor": {
+  "grasp_m": [
+   0.5355,
+   -0.2111
+  ],
+  "near_edge_fwd_m": 0.4425,
+  "top_height_m": 0.0802,
+  "top_cut_by_picture": false,
+  "near_edge_below_picture": false
+ },
+ "spill_check": {
+  "age_s": 3.3259,
+  "found": false,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": []
+ }
+}

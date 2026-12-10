@@ -1,0 +1,165 @@
+{
+ "n": 76,
+ "time": 1796882382.25,
+ "clock": "2026-12-09 21:59:42",
+ "stage": "go to the spill",
+ "kind": "drive_move",
+ "result": "SUCCESS",
+ "ok": true,
+ "outcome": "asked +0.112 m, did +0.111 (done)",
+ "raw": "frames/0076_215942_go_to_the_spill_drive_move_SUCCESS_raw.jpg",
+ "window": "frames/0076_215942_go_to_the_spill_drive_move_SUCCESS_window.jpg",
+ "state": "last move to the spill: forward 11.2 cm, no turning (the arm turns to it; spill seen 31 cm ahead, -3 left)",
+ "next_step": null,
+ "auto": true,
+ "holding_rag": true,
+ "odom": {
+  "x": 0.3336,
+  "y": -0.0283,
+  "yaw_deg": 32.9
+ },
+ "battery_v": 12.19,
+ "arm_deg": [
+  89.1,
+  -101.8,
+  95.0,
+  45.0,
+  0.2,
+  -66.1
+ ],
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "spill_check": {
+  "age_s": 2.4358,
+  "found": true,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": [
+   {
+    "score": 0.367,
+    "box_px": [
+     289.9171,
+     188.8676,
+     419.3977,
+     231.9375
+    ],
+    "ok": true,
+    "why_not": ""
+   },
+   {
+    "score": 0.284,
+    "box_px": [
+     -0.0624,
+     139.2746,
+     639.9073,
+     479.1834
+    ],
+    "ok": false,
+    "why_not": "unsure"
+   },
+   {
+    "score": 0.2557,
+    "box_px": [
+     0.2582,
+     63.0714,
+     254.1908,
+     144.5944
+    ],
+    "ok": false,
+    "why_not": "unsure"
+   }
+  ],
+  "score": 0.367,
+  "box_px": [
+   289.9171,
+   188.8676,
+   419.3977,
+   231.9375
+  ],
+  "outline_px": [
+   [
+    291,
+    216
+   ],
+   [
+    296,
+    223
+   ],
+   [
+    310,
+    227
+   ],
+   [
+    332,
+    229
+   ],
+   [
+    385,
+    228
+   ],
+   [
+    402,
+    225
+   ],
+   [
+    411,
+    221
+   ],
+   [
+    413,
+    219
+   ],
+   [
+    412,
+    210
+   ],
+   [
+    416,
+    207
+   ],
+   [
+    417,
+    204
+   ],
+   [
+    414,
+    201
+   ],
+   [
+    405,
+    198
+   ],
+   [
+    376,
+    194
+   ],
+   [
+    320,
+    194
+   ],
+   [
+    297,
+    200
+   ],
+   [
+    291,
+    208
+   ]
+  ],
+  "centre_m": [
+   0.3093,
+   -0.0282
+  ],
+  "area_m2": 0.0047
+ },
+ "spill_remembered_odom_m": [
+  0.5853,
+  0.0962
+ ],
+ "spill_remembered_now_m": [
+  0.1989,
+  -0.0322
+ ]
+}

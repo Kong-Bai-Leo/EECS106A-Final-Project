@@ -1,0 +1,203 @@
+{
+ "n": 25,
+ "time": 1796775931.54,
+ "clock": "2026-12-08 16:25:31",
+ "stage": "start",
+ "kind": "spill_none",
+ "result": "FAILED",
+ "ok": false,
+ "outcome": "no spill",
+ "raw": "frames/0025_162531_start_spill_none_FAILED_raw.jpg",
+ "window": "frames/0025_162531_start_spill_none_FAILED_window.jpg",
+ "state": "checking the robot",
+ "next_step": "place the robot so it sees the rag and the spill, then SPACE starts (a: no more asking)",
+ "auto": false,
+ "holding_rag": false,
+ "odom": {
+  "x": 0.0,
+  "y": -0.0,
+  "yaw_deg": -5.45
+ },
+ "battery_v": 11.65,
+ "arm_deg": [
+  0.3,
+  -89.0,
+  95.6,
+  67.3,
+  0.7,
+  -61.5
+ ],
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "rag": {
+  "detector": "YOLOE (text prompt)",
+  "name": "blanket",
+  "score": 0.5215,
+  "box_px": [
+   368.0,
+   92.0,
+   640.0,
+   199.0
+  ],
+  "outline_px": [
+   [
+    639,
+    107
+   ],
+   [
+    612,
+    107
+   ],
+   [
+    598,
+    92
+   ],
+   [
+    553,
+    92
+   ],
+   [
+    538,
+    97
+   ],
+   [
+    525,
+    105
+   ],
+   [
+    517,
+    106
+   ],
+   [
+    507,
+    103
+   ],
+   [
+    497,
+    104
+   ],
+   [
+    466,
+    120
+   ],
+   [
+    444,
+    125
+   ],
+   [
+    431,
+    131
+   ],
+   [
+    398,
+    142
+   ],
+   [
+    385,
+    149
+   ],
+   [
+    372,
+    163
+   ],
+   [
+    368,
+    171
+   ],
+   [
+    368,
+    183
+   ],
+   [
+    371,
+    186
+   ],
+   [
+    384,
+    188
+   ],
+   [
+    420,
+    187
+   ],
+   [
+    429,
+    184
+   ],
+   [
+    435,
+    184
+   ],
+   [
+    455,
+    189
+   ],
+   [
+    500,
+    195
+   ],
+   [
+    555,
+    194
+   ],
+   [
+    585,
+    198
+   ],
+   [
+    639,
+    197
+   ]
+  ]
+ },
+ "rag_floor": {
+  "grasp_m": [
+   0.4618,
+   -0.1415
+  ],
+  "near_edge_fwd_m": 0.3662,
+  "top_height_m": 0.0541,
+  "top_cut_by_picture": false,
+  "near_edge_below_picture": false
+ },
+ "spill_check": {
+  "age_s": 0.0304,
+  "found": false,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": [
+   {
+    "score": 0.284,
+    "box_px": [
+     149.0828,
+     276.0992,
+     222.4706,
+     310.2315
+    ],
+    "ok": false,
+    "why_not": "unsure"
+   },
+   {
+    "score": 0.2185,
+    "box_px": [
+     144.6566,
+     351.5486,
+     208.8421,
+     401.2959
+    ],
+    "ok": false,
+    "why_not": "unsure"
+   }
+  ]
+ },
+ "spill_remembered_odom_m": [
+  0.5344,
+  -0.0014
+ ],
+ "spill_remembered_now_m": [
+  0.4521,
+  0.0493
+ ]
+}

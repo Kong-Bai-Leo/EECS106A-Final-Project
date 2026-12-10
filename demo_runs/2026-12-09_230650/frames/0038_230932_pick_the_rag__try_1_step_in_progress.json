@@ -1,0 +1,141 @@
+{
+ "n": 38,
+ "time": 1796886572.52,
+ "clock": "2026-12-09 23:09:32",
+ "stage": "pick the rag (try 1)",
+ "kind": "step",
+ "result": "in progress",
+ "ok": null,
+ "outcome": "looking whether the rag is still on the floor",
+ "raw": "frames/0038_230932_pick_the_rag__try_1_step_in_progress_raw.jpg",
+ "window": "frames/0038_230932_pick_the_rag__try_1_step_in_progress_window.jpg",
+ "state": "looking whether the rag is still on the floor",
+ "next_step": null,
+ "auto": true,
+ "holding_rag": false,
+ "odom": {
+  "x": 0.3764,
+  "y": -0.1303,
+  "yaw_deg": -31.28
+ },
+ "battery_v": 11.47,
+ "arm_deg": [
+  88.9,
+  -101.3,
+  94.8,
+  45.1,
+  0.5,
+  -65.1
+ ],
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "rag_measured": {
+  "grasp_m": [
+   0.2408,
+   -0.0081
+  ],
+  "near_edge_fwd_m": 0.1409,
+  "top_height_m": 0.0841,
+  "frames_found": 6,
+  "frames": 6
+ },
+ "spill_check": {
+  "age_s": 0.9434,
+  "found": true,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": [
+   {
+    "score": 0.5243,
+    "box_px": [
+     0.0525,
+     153.1801,
+     640.0415,
+     479.4742
+    ],
+    "ok": true,
+    "why_not": ""
+   }
+  ],
+  "score": 0.5243,
+  "box_px": [
+   0.0525,
+   153.1801,
+   640.0415,
+   479.4742
+  ],
+  "outline_px": [
+   [
+    0,
+    162
+   ],
+   [
+    0,
+    479
+   ],
+   [
+    639,
+    479
+   ],
+   [
+    639,
+    204
+   ],
+   [
+    536,
+    197
+   ],
+   [
+    438,
+    188
+   ],
+   [
+    436,
+    189
+   ],
+   [
+    428,
+    187
+   ],
+   [
+    386,
+    185
+   ],
+   [
+    378,
+    183
+   ],
+   [
+    305,
+    178
+   ],
+   [
+    257,
+    172
+   ],
+   [
+    192,
+    168
+   ],
+   [
+    89,
+    158
+   ]
+  ],
+  "centre_m": [
+   0.2961,
+   0.0177
+  ],
+  "area_m2": 0.0826
+ },
+ "spill_remembered_odom_m": [
+  0.6808,
+  -0.0551
+ ],
+ "spill_remembered_now_m": [
+  0.1412,
+  0.2223
+ ]
+}

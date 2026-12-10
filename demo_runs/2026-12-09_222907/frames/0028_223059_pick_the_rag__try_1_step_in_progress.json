@@ -1,0 +1,242 @@
+{
+ "n": 28,
+ "time": 1796884259.07,
+ "clock": "2026-12-09 22:30:59",
+ "stage": "pick the rag (try 1)",
+ "kind": "step",
+ "result": "in progress",
+ "ok": null,
+ "outcome": "gripper closed (-67 deg): lifting straight up",
+ "raw": "frames/0028_223059_pick_the_rag__try_1_step_in_progress_raw.jpg",
+ "window": "frames/0028_223059_pick_the_rag__try_1_step_in_progress_window.jpg",
+ "state": "gripper closed (-67 deg): lifting straight up",
+ "next_step": null,
+ "auto": true,
+ "holding_rag": false,
+ "odom": {
+  "x": 0.1258,
+  "y": 0.0848,
+  "yaw_deg": 123.59
+ },
+ "battery_v": 11.73,
+ "arm_deg": [
+  -0.2,
+  73.0,
+  -11.0,
+  43.9,
+  1.4,
+  -67.3
+ ],
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "rag": {
+  "detector": "SAM 2.1, point predicted from the last measurement and the moves since",
+  "name": "SAM",
+  "score": 0.7584,
+  "box_px": [
+   284.0,
+   191.0,
+   378.0,
+   341.0
+  ],
+  "outline_px": [
+   [
+    373,
+    195
+   ],
+   [
+    360,
+    191
+   ],
+   [
+    340,
+    192
+   ],
+   [
+    321,
+    202
+   ],
+   [
+    307,
+    206
+   ],
+   [
+    301,
+    210
+   ],
+   [
+    293,
+    219
+   ],
+   [
+    285,
+    239
+   ],
+   [
+    286,
+    244
+   ],
+   [
+    284,
+    261
+   ],
+   [
+    289,
+    288
+   ],
+   [
+    300,
+    316
+   ],
+   [
+    301,
+    323
+   ],
+   [
+    297,
+    330
+   ],
+   [
+    298,
+    338
+   ],
+   [
+    299,
+    333
+   ],
+   [
+    306,
+    332
+   ],
+   [
+    304,
+    331
+   ],
+   [
+    305,
+    329
+   ],
+   [
+    307,
+    329
+   ],
+   [
+    308,
+    331
+   ],
+   [
+    310,
+    329
+   ],
+   [
+    317,
+    329
+   ],
+   [
+    320,
+    332
+   ],
+   [
+    320,
+    336
+   ],
+   [
+    318,
+    338
+   ],
+   [
+    322,
+    341
+   ],
+   [
+    328,
+    335
+   ],
+   [
+    329,
+    330
+   ],
+   [
+    332,
+    329
+   ],
+   [
+    335,
+    323
+   ],
+   [
+    338,
+    321
+   ],
+   [
+    339,
+    315
+   ],
+   [
+    348,
+    305
+   ],
+   [
+    362,
+    278
+   ],
+   [
+    369,
+    268
+   ],
+   [
+    377,
+    246
+   ],
+   [
+    378,
+    239
+   ],
+   [
+    378,
+    203
+   ],
+   [
+    376,
+    197
+   ]
+  ]
+ },
+ "rag_floor": {
+  "grasp_m": [
+   0.2463,
+   -0.0144
+  ],
+  "near_edge_fwd_m": 0.1464,
+  "top_height_m": 0.0179,
+  "top_cut_by_picture": false,
+  "near_edge_below_picture": false
+ },
+ "rag_measured": {
+  "grasp_m": [
+   0.2447,
+   0.0002
+  ],
+  "near_edge_fwd_m": 0.1447,
+  "top_height_m": 0.0835,
+  "frames_found": 6,
+  "frames": 6
+ },
+ "spill_check": {
+  "age_s": 1.2005,
+  "found": false,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": []
+ },
+ "spill_remembered_odom_m": [
+  -0.1412,
+  0.0858
+ ],
+ "spill_remembered_now_m": [
+  0.0686,
+  0.2218
+ ]
+}

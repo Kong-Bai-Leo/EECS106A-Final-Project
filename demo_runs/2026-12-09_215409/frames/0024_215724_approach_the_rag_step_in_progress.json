@@ -1,0 +1,303 @@
+{
+ "n": 24,
+ "time": 1796882244.25,
+ "clock": "2026-12-09 21:57:24",
+ "stage": "approach the rag",
+ "kind": "step",
+ "result": "in progress",
+ "ok": null,
+ "outcome": "measuring",
+ "raw": "frames/0024_215724_approach_the_rag_step_in_progress_raw.jpg",
+ "window": "frames/0024_215724_approach_the_rag_step_in_progress_window.jpg",
+ "state": "measuring",
+ "next_step": null,
+ "auto": true,
+ "holding_rag": false,
+ "odom": {
+  "x": 0.0373,
+  "y": -0.0138,
+  "yaw_deg": -20.04
+ },
+ "battery_v": 12.22,
+ "arm_deg": [
+  4.9,
+  -103.5,
+  95.6,
+  70.9,
+  0.6,
+  -61.5
+ ],
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "rag": {
+  "detector": "YOLOE (text prompt)",
+  "name": "blanket",
+  "score": 0.1089,
+  "box_px": [
+   85.0,
+   16.0,
+   538.0,
+   211.0
+  ],
+  "outline_px": [
+   [
+    85,
+    184
+   ],
+   [
+    94,
+    194
+   ],
+   [
+    105,
+    198
+   ],
+   [
+    139,
+    200
+   ],
+   [
+    152,
+    203
+   ],
+   [
+    185,
+    206
+   ],
+   [
+    232,
+    208
+   ],
+   [
+    239,
+    210
+   ],
+   [
+    292,
+    210
+   ],
+   [
+    337,
+    206
+   ],
+   [
+    351,
+    202
+   ],
+   [
+    358,
+    198
+   ],
+   [
+    376,
+    207
+   ],
+   [
+    394,
+    207
+   ],
+   [
+    402,
+    203
+   ],
+   [
+    418,
+    188
+   ],
+   [
+    425,
+    185
+   ],
+   [
+    441,
+    186
+   ],
+   [
+    472,
+    194
+   ],
+   [
+    492,
+    194
+   ],
+   [
+    507,
+    192
+   ],
+   [
+    515,
+    189
+   ],
+   [
+    527,
+    178
+   ],
+   [
+    533,
+    168
+   ],
+   [
+    537,
+    156
+   ],
+   [
+    537,
+    135
+   ],
+   [
+    534,
+    128
+   ],
+   [
+    528,
+    121
+   ],
+   [
+    518,
+    113
+   ],
+   [
+    510,
+    109
+   ],
+   [
+    499,
+    107
+   ],
+   [
+    484,
+    108
+   ],
+   [
+    461,
+    119
+   ],
+   [
+    384,
+    81
+   ],
+   [
+    334,
+    65
+   ],
+   [
+    324,
+    59
+   ],
+   [
+    309,
+    45
+   ],
+   [
+    280,
+    33
+   ],
+   [
+    257,
+    28
+   ],
+   [
+    241,
+    19
+   ],
+   [
+    229,
+    18
+   ],
+   [
+    224,
+    20
+   ],
+   [
+    213,
+    20
+   ],
+   [
+    196,
+    16
+   ],
+   [
+    156,
+    16
+   ],
+   [
+    146,
+    21
+   ],
+   [
+    142,
+    25
+   ],
+   [
+    117,
+    75
+   ],
+   [
+    100,
+    101
+   ],
+   [
+    89,
+    137
+   ],
+   [
+    88,
+    154
+   ],
+   [
+    85,
+    167
+   ]
+  ]
+ },
+ "rag_floor": {
+  "grasp_m": [
+   0.405,
+   -0.0096
+  ],
+  "near_edge_fwd_m": 0.3051,
+  "top_height_m": 0.092,
+  "top_cut_by_picture": false,
+  "near_edge_below_picture": false
+ },
+ "spill_check": {
+  "age_s": 3.7648,
+  "found": false,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": [
+   {
+    "score": 0.2561,
+    "box_px": [
+     0.0729,
+     169.0665,
+     640.0727,
+     479.6299
+    ],
+    "ok": false,
+    "why_not": "unsure"
+   },
+   {
+    "score": 0.2206,
+    "box_px": [
+     0.2518,
+     228.2511,
+     629.0488,
+     287.0813
+    ],
+    "ok": false,
+    "why_not": "unsure"
+   }
+  ]
+ },
+ "spill_remembered_odom_m": [
+  0.5086,
+  0.0699
+ ],
+ "spill_remembered_now_m": [
+  0.3341,
+  0.2401
+ ]
+}

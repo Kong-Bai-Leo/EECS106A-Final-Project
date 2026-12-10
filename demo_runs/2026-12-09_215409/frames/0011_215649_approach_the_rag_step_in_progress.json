@@ -1,0 +1,371 @@
+{
+ "n": 11,
+ "time": 1796882209.85,
+ "clock": "2026-12-09 21:56:49",
+ "stage": "approach the rag",
+ "kind": "step",
+ "result": "in progress",
+ "ok": null,
+ "outcome": "turn right 10 deg (grasp point -9.6 cm sideways)",
+ "raw": "frames/0011_215649_approach_the_rag_step_in_progress_raw.jpg",
+ "window": "frames/0011_215649_approach_the_rag_step_in_progress_window.jpg",
+ "state": "turn right 10 deg (grasp point -9.6 cm sideways)",
+ "next_step": null,
+ "auto": true,
+ "holding_rag": false,
+ "odom": {
+  "x": -0.0,
+  "y": -0.0,
+  "yaw_deg": -8.21
+ },
+ "battery_v": 12.24,
+ "arm_deg": [
+  4.9,
+  -103.5,
+  95.6,
+  70.9,
+  0.6,
+  -61.5
+ ],
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "rag": {
+  "detector": "YOLOE (text prompt)",
+  "name": "blanket",
+  "score": 0.2673,
+  "box_px": [
+   275.0,
+   24.0,
+   640.0,
+   201.0
+  ],
+  "outline_px": [
+   [
+    275,
+    154
+   ],
+   [
+    276,
+    176
+   ],
+   [
+    283,
+    183
+   ],
+   [
+    292,
+    186
+   ],
+   [
+    323,
+    188
+   ],
+   [
+    370,
+    195
+   ],
+   [
+    402,
+    196
+   ],
+   [
+    431,
+    200
+   ],
+   [
+    506,
+    198
+   ],
+   [
+    524,
+    193
+   ],
+   [
+    529,
+    193
+   ],
+   [
+    544,
+    200
+   ],
+   [
+    561,
+    200
+   ],
+   [
+    568,
+    198
+   ],
+   [
+    582,
+    186
+   ],
+   [
+    592,
+    182
+   ],
+   [
+    608,
+    182
+   ],
+   [
+    617,
+    186
+   ],
+   [
+    639,
+    190
+   ],
+   [
+    639,
+    116
+   ],
+   [
+    626,
+    116
+   ],
+   [
+    621,
+    112
+   ],
+   [
+    609,
+    108
+   ],
+   [
+    597,
+    101
+   ],
+   [
+    592,
+    100
+   ],
+   [
+    580,
+    93
+   ],
+   [
+    577,
+    93
+   ],
+   [
+    569,
+    88
+   ],
+   [
+    552,
+    81
+   ],
+   [
+    546,
+    80
+   ],
+   [
+    530,
+    73
+   ],
+   [
+    508,
+    68
+   ],
+   [
+    500,
+    64
+   ],
+   [
+    486,
+    50
+   ],
+   [
+    477,
+    45
+   ],
+   [
+    471,
+    44
+   ],
+   [
+    467,
+    41
+   ],
+   [
+    456,
+    37
+   ],
+   [
+    436,
+    33
+   ],
+   [
+    420,
+    25
+   ],
+   [
+    401,
+    28
+   ],
+   [
+    384,
+    24
+   ],
+   [
+    345,
+    24
+   ],
+   [
+    334,
+    29
+   ],
+   [
+    329,
+    34
+   ],
+   [
+    321,
+    51
+   ],
+   [
+    318,
+    54
+   ],
+   [
+    312,
+    67
+   ],
+   [
+    293,
+    98
+   ],
+   [
+    279,
+    136
+   ],
+   [
+    277,
+    150
+   ]
+  ]
+ },
+ "rag_floor": {
+  "grasp_m": [
+   0.4393,
+   -0.1015
+  ],
+  "near_edge_fwd_m": 0.3419,
+  "top_height_m": 0.0943,
+  "top_cut_by_picture": false,
+  "near_edge_below_picture": false
+ },
+ "rag_measured": {
+  "grasp_m": [
+   0.4395,
+   -0.1016
+  ],
+  "near_edge_fwd_m": 0.3421,
+  "top_height_m": 0.0943,
+  "frames_found": 6,
+  "frames": 6
+ },
+ "spill_check": {
+  "age_s": 3.0191,
+  "found": true,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": [
+   {
+    "score": 0.4252,
+    "box_px": [
+     12.5195,
+     164.0321,
+     113.0634,
+     185.2875
+    ],
+    "ok": true,
+    "why_not": ""
+   },
+   {
+    "score": 0.216,
+    "box_px": [
+     -0.0611,
+     135.5615,
+     639.9365,
+     479.2788
+    ],
+    "ok": false,
+    "why_not": "unsure"
+   }
+  ],
+  "score": 0.4252,
+  "box_px": [
+   12.5195,
+   164.0321,
+   113.0634,
+   185.2875
+  ],
+  "outline_px": [
+   [
+    13,
+    174
+   ],
+   [
+    16,
+    177
+   ],
+   [
+    27,
+    180
+   ],
+   [
+    52,
+    183
+   ],
+   [
+    99,
+    181
+   ],
+   [
+    109,
+    179
+   ],
+   [
+    111,
+    177
+   ],
+   [
+    111,
+    175
+   ],
+   [
+    108,
+    173
+   ],
+   [
+    90,
+    168
+   ],
+   [
+    36,
+    168
+   ],
+   [
+    18,
+    171
+   ]
+  ],
+  "centre_m": [
+   0.4134,
+   0.1417
+  ],
+  "area_m2": 0.0032
+ },
+ "spill_remembered_odom_m": [
+  0.5086,
+  0.0699
+ ],
+ "spill_remembered_now_m": [
+  0.4134,
+  0.1418
+ ]
+}

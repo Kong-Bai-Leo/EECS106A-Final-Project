@@ -1,0 +1,198 @@
+{
+ "n": 1,
+ "time": 1796886418.53,
+ "clock": "2026-12-09 23:06:58",
+ "stage": "start",
+ "kind": "spill_seen",
+ "result": "SUCCESS",
+ "ok": true,
+ "outcome": "spill (0.51): 23 cm ahead, +6 cm left, 55 cm2",
+ "raw": "frames/0001_230658_start_spill_seen_SUCCESS_raw.jpg",
+ "window": "frames/0001_230658_start_spill_seen_SUCCESS_window.jpg",
+ "state": "waiting for the first detections",
+ "next_step": null,
+ "auto": false,
+ "holding_rag": false,
+ "odom": {
+  "x": 0.2428,
+  "y": -0.0491,
+  "yaw_deg": -3.31
+ },
+ "battery_v": 11.51,
+ "arm_deg": [
+  -0.2,
+  -102.2,
+  94.9,
+  44.9,
+  0.1,
+  -61.5
+ ],
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "spill_check": {
+  "age_s": 0.0908,
+  "found": true,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": [
+   {
+    "score": 0.5129,
+    "box_px": [
+     -0.0095,
+     216.0763,
+     247.985,
+     295.4063
+    ],
+    "ok": true,
+    "why_not": ""
+   },
+   {
+    "score": 0.2778,
+    "box_px": [
+     0.0222,
+     160.2552,
+     640.022,
+     479.3836
+    ],
+    "ok": false,
+    "why_not": "unsure"
+   }
+  ],
+  "score": 0.5129,
+  "box_px": [
+   -0.0095,
+   216.0763,
+   247.985,
+   295.4063
+  ],
+  "outline_px": [
+   [
+    0,
+    290
+   ],
+   [
+    25,
+    287
+   ],
+   [
+    28,
+    285
+   ],
+   [
+    35,
+    284
+   ],
+   [
+    53,
+    284
+   ],
+   [
+    80,
+    278
+   ],
+   [
+    99,
+    279
+   ],
+   [
+    114,
+    274
+   ],
+   [
+    134,
+    274
+   ],
+   [
+    156,
+    269
+   ],
+   [
+    212,
+    267
+   ],
+   [
+    231,
+    260
+   ],
+   [
+    241,
+    259
+   ],
+   [
+    245,
+    256
+   ],
+   [
+    238,
+    252
+   ],
+   [
+    233,
+    252
+   ],
+   [
+    231,
+    250
+   ],
+   [
+    231,
+    247
+   ],
+   [
+    234,
+    244
+   ],
+   [
+    236,
+    238
+   ],
+   [
+    233,
+    235
+   ],
+   [
+    227,
+    233
+   ],
+   [
+    206,
+    231
+   ],
+   [
+    196,
+    228
+   ],
+   [
+    179,
+    226
+   ],
+   [
+    126,
+    223
+   ],
+   [
+    55,
+    224
+   ],
+   [
+    18,
+    233
+   ],
+   [
+    8,
+    238
+   ],
+   [
+    0,
+    245
+   ]
+  ],
+  "centre_m": [
+   0.2275,
+   0.0621
+  ],
+  "area_m2": 0.0055
+ }
+}

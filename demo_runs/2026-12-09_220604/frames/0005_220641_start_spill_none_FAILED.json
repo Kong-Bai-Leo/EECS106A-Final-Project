@@ -1,0 +1,165 @@
+{
+ "n": 5,
+ "time": 1796882801.42,
+ "clock": "2026-12-09 22:06:41",
+ "stage": "start",
+ "kind": "spill_none",
+ "result": "FAILED",
+ "ok": false,
+ "outcome": "no spill",
+ "raw": "frames/0005_220641_start_spill_none_FAILED_raw.jpg",
+ "window": "frames/0005_220641_start_spill_none_FAILED_window.jpg",
+ "state": "checking the robot",
+ "next_step": "place the robot so it sees the rag and the spill, then SPACE starts (a: no more asking)",
+ "auto": false,
+ "holding_rag": false,
+ "odom": {
+  "x": 0.3352,
+  "y": -0.0273,
+  "yaw_deg": 20.47
+ },
+ "battery_v": 12.09,
+ "arm_deg": null,
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "rag": {
+  "detector": "YOLOE (text prompt)",
+  "name": "blanket",
+  "score": 0.2186,
+  "box_px": [
+   490.0,
+   54.0,
+   640.0,
+   234.0
+  ],
+  "outline_px": [
+   [
+    639,
+    54
+   ],
+   [
+    633,
+    57
+   ],
+   [
+    620,
+    74
+   ],
+   [
+    592,
+    100
+   ],
+   [
+    572,
+    122
+   ],
+   [
+    565,
+    123
+   ],
+   [
+    557,
+    120
+   ],
+   [
+    538,
+    120
+   ],
+   [
+    524,
+    122
+   ],
+   [
+    509,
+    128
+   ],
+   [
+    492,
+    142
+   ],
+   [
+    490,
+    145
+   ],
+   [
+    490,
+    164
+   ],
+   [
+    497,
+    176
+   ],
+   [
+    499,
+    183
+   ],
+   [
+    500,
+    217
+   ],
+   [
+    502,
+    222
+   ],
+   [
+    539,
+    231
+   ],
+   [
+    558,
+    233
+   ],
+   [
+    576,
+    229
+   ],
+   [
+    617,
+    226
+   ],
+   [
+    639,
+    221
+   ]
+  ]
+ },
+ "rag_floor": {
+  "grasp_m": [
+   0.358,
+   -0.1454
+  ],
+  "near_edge_fwd_m": 0.2654,
+  "top_height_m": 0.0734,
+  "top_cut_by_picture": false,
+  "near_edge_below_picture": false
+ },
+ "spill_check": {
+  "age_s": 0.0343,
+  "found": false,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": [
+   {
+    "score": 0.3093,
+    "box_px": [
+     -0.0027,
+     144.1604,
+     639.9968,
+     479.2651
+    ],
+    "ok": false,
+    "why_not": "unsure"
+   }
+  ]
+ },
+ "spill_remembered_odom_m": [
+  0.7828,
+  0.1583
+ ],
+ "spill_remembered_now_m": [
+  0.4042,
+  0.0173
+ ]
+}

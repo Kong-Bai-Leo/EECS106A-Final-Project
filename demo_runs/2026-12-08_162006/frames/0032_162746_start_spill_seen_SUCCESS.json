@@ -1,0 +1,155 @@
+{
+ "n": 32,
+ "time": 1796776066.25,
+ "clock": "2026-12-08 16:27:46",
+ "stage": "start",
+ "kind": "spill_seen",
+ "result": "SUCCESS",
+ "ok": true,
+ "outcome": "spill (0.54): 31 cm ahead, -2 cm left, 937 cm2",
+ "raw": "frames/0032_162746_start_spill_seen_SUCCESS_raw.jpg",
+ "window": "frames/0032_162746_start_spill_seen_SUCCESS_window.jpg",
+ "state": "checking the robot",
+ "next_step": "place the robot so it sees the rag and the spill, then SPACE starts (a: no more asking)",
+ "auto": false,
+ "holding_rag": false,
+ "odom": {
+  "x": -0.0,
+  "y": -0.0,
+  "yaw_deg": -28.53
+ },
+ "battery_v": 11.63,
+ "arm_deg": [
+  0.7,
+  -89.5,
+  95.6,
+  67.3,
+  0.6,
+  -61.5
+ ],
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "spill_check": {
+  "age_s": 0.0217,
+  "found": true,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": [
+   {
+    "score": 0.5406,
+    "box_px": [
+     0.1235,
+     165.8634,
+     640.1042,
+     479.2159
+    ],
+    "ok": true,
+    "why_not": ""
+   }
+  ],
+  "score": 0.5406,
+  "box_px": [
+   0.1235,
+   165.8634,
+   640.1042,
+   479.2159
+  ],
+  "outline_px": [
+   [
+    0,
+    175
+   ],
+   [
+    0,
+    478
+   ],
+   [
+    639,
+    478
+   ],
+   [
+    639,
+    179
+   ],
+   [
+    621,
+    179
+   ],
+   [
+    618,
+    177
+   ],
+   [
+    606,
+    178
+   ],
+   [
+    603,
+    176
+   ],
+   [
+    596,
+    177
+   ],
+   [
+    578,
+    175
+   ],
+   [
+    541,
+    175
+   ],
+   [
+    523,
+    173
+   ],
+   [
+    506,
+    174
+   ],
+   [
+    488,
+    172
+   ],
+   [
+    476,
+    173
+   ],
+   [
+    468,
+    171
+   ],
+   [
+    348,
+    169
+   ],
+   [
+    178,
+    169
+   ],
+   [
+    111,
+    171
+   ],
+   [
+    96,
+    170
+   ]
+  ],
+  "centre_m": [
+   0.3064,
+   -0.0172
+  ],
+  "area_m2": 0.0937
+ },
+ "spill_remembered_odom_m": [
+  0.2889,
+  -0.1739
+ ],
+ "spill_remembered_now_m": [
+  0.2569,
+  -0.0148
+ ]
+}

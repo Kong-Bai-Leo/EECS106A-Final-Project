@@ -1,0 +1,49 @@
+{
+ "n": 62,
+ "time": 1796888374.65,
+ "clock": "2026-12-09 23:39:34",
+ "stage": "wipe the spill",
+ "kind": "step",
+ "result": "in progress",
+ "ok": null,
+ "outcome": "wiping 1/4",
+ "raw": "frames/0062_233934_wipe_the_spill_step_in_progress_raw.jpg",
+ "window": "frames/0062_233934_wipe_the_spill_step_in_progress_window.jpg",
+ "state": "wiping 1/4",
+ "next_step": null,
+ "auto": true,
+ "holding_rag": true,
+ "odom": {
+  "x": 0.7903,
+  "y": -0.2828,
+  "yaw_deg": 27.42
+ },
+ "battery_v": 11.25,
+ "arm_deg": [
+  -14.1,
+  67.6,
+  -6.9,
+  44.4,
+  0.7,
+  -67.2
+ ],
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "spill_check": {
+  "age_s": 1.5773,
+  "found": false,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": []
+ },
+ "spill_remembered_odom_m": [
+  1.0161,
+  -0.1733
+ ],
+ "spill_remembered_now_m": [
+  0.1709,
+  -0.0068
+ ]
+}

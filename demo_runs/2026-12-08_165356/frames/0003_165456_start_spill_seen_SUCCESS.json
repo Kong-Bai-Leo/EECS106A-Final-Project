@@ -1,0 +1,112 @@
+{
+ "n": 3,
+ "time": 1796777696.88,
+ "clock": "2026-12-08 16:54:56",
+ "stage": "start",
+ "kind": "spill_seen",
+ "result": "SUCCESS",
+ "ok": true,
+ "outcome": "spill (0.59): 28 cm ahead, +4 cm left, 19 cm2",
+ "raw": "frames/0003_165456_start_spill_seen_SUCCESS_raw.jpg",
+ "window": "frames/0003_165456_start_spill_seen_SUCCESS_window.jpg",
+ "state": "checking the robot",
+ "next_step": "place the robot so it sees the rag and the spill, then SPACE starts (a: no more asking)",
+ "auto": false,
+ "holding_rag": false,
+ "odom": {
+  "x": -0.0001,
+  "y": 0.0002,
+  "yaw_deg": -80.08
+ },
+ "battery_v": 11.36,
+ "arm_deg": null,
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "spill_check": {
+  "age_s": 0.0198,
+  "found": true,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": [
+   {
+    "score": 0.5909,
+    "box_px": [
+     116.0439,
+     205.3106,
+     255.1607,
+     237.4106
+    ],
+    "ok": true,
+    "why_not": ""
+   }
+  ],
+  "score": 0.5909,
+  "box_px": [
+   116.0439,
+   205.3106,
+   255.1607,
+   237.4106
+  ],
+  "outline_px": [
+   [
+    121,
+    218
+   ],
+   [
+    122,
+    220
+   ],
+   [
+    131,
+    223
+   ],
+   [
+    152,
+    225
+   ],
+   [
+    180,
+    231
+   ],
+   [
+    232,
+    230
+   ],
+   [
+    246,
+    228
+   ],
+   [
+    252,
+    224
+   ],
+   [
+    248,
+    218
+   ],
+   [
+    240,
+    215
+   ],
+   [
+    197,
+    209
+   ],
+   [
+    147,
+    211
+   ],
+   [
+    125,
+    215
+   ]
+  ],
+  "centre_m": [
+   0.2777,
+   0.0439
+  ],
+  "area_m2": 0.0019
+ }
+}

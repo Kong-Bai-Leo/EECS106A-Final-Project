@@ -1,0 +1,49 @@
+{
+ "n": 55,
+ "time": 1796886615.16,
+ "clock": "2026-12-09 23:10:15",
+ "stage": "wipe the spill",
+ "kind": "arm_wipe_1_down",
+ "result": "SUCCESS",
+ "ok": true,
+ "outcome": "rag lowered onto the spill (pan +2 deg, jaw tips 4.7 cm up: where the gripper closed on the rag)",
+ "raw": "frames/0055_231015_wipe_the_spill_arm_wipe_1_down_SUCCESS_raw.jpg",
+ "window": "frames/0055_231015_wipe_the_spill_arm_wipe_1_down_SUCCESS_window.jpg",
+ "state": "lowering the rag onto the spill (jaw tips 4.7 cm up, as in the pick)",
+ "next_step": null,
+ "auto": true,
+ "holding_rag": true,
+ "odom": {
+  "x": 0.4679,
+  "y": -0.1043,
+  "yaw_deg": 16.19
+ },
+ "battery_v": 11.45,
+ "arm_deg": [
+  2.5,
+  65.6,
+  -5.3,
+  44.4,
+  0.8,
+  -65.1
+ ],
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "spill_check": {
+  "age_s": 1.1247,
+  "found": false,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": []
+ },
+ "spill_remembered_odom_m": [
+  0.748,
+  -0.0385
+ ],
+ "spill_remembered_now_m": [
+  0.2073,
+  -0.015
+ ]
+}

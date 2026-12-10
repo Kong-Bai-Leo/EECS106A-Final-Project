@@ -1,0 +1,72 @@
+{
+ "n": 64,
+ "time": 1796883146.05,
+ "clock": "2026-12-09 22:12:26",
+ "stage": "wipe the spill",
+ "kind": "step",
+ "result": "in progress",
+ "ok": null,
+ "outcome": "raising the rag at the side",
+ "raw": "frames/0064_221226_wipe_the_spill_step_in_progress_raw.jpg",
+ "window": "frames/0064_221226_wipe_the_spill_step_in_progress_window.jpg",
+ "state": "raising the rag at the side",
+ "next_step": null,
+ "auto": true,
+ "holding_rag": true,
+ "odom": {
+  "x": 0.5786,
+  "y": -0.0927,
+  "yaw_deg": 41.15
+ },
+ "battery_v": 11.98,
+ "arm_deg": [
+  88.9,
+  -90.2,
+  80.2,
+  45.1,
+  0.6,
+  -67.5
+ ],
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "spill_check": {
+  "age_s": 0.0105,
+  "found": false,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": [
+   {
+    "score": 0.3329,
+    "box_px": [
+     0.4519,
+     69.966,
+     350.7988,
+     149.3797
+    ],
+    "ok": false,
+    "why_not": "reaches the horizon (not flat on the floor)"
+   },
+   {
+    "score": 0.2398,
+    "box_px": [
+     0.0443,
+     144.1269,
+     639.7068,
+     478.4055
+    ],
+    "ok": false,
+    "why_not": "unsure"
+   }
+  ]
+ },
+ "spill_remembered_odom_m": [
+  0.7815,
+  0.0755
+ ],
+ "spill_remembered_now_m": [
+  0.1834,
+  -0.0069
+ ]
+}

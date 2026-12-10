@@ -1,0 +1,157 @@
+{
+ "n": 1,
+ "time": 1796775541.78,
+ "clock": "2026-12-08 16:19:01",
+ "stage": "start",
+ "kind": "step",
+ "result": "in progress",
+ "ok": null,
+ "outcome": "waiting for the first detections",
+ "raw": "frames/0001_161901_start_step_in_progress_raw.jpg",
+ "window": "frames/0001_161901_start_step_in_progress_window.jpg",
+ "state": "waiting for the first detections",
+ "next_step": null,
+ "auto": false,
+ "holding_rag": false,
+ "odom": null,
+ "battery_v": null,
+ "arm_deg": null,
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "rag": {
+  "detector": "YOLOE (text prompt)",
+  "name": "blanket",
+  "score": 0.2394,
+  "box_px": [
+   480.0,
+   56.0,
+   640.0,
+   180.0
+  ],
+  "outline_px": [
+   [
+    639,
+    56
+   ],
+   [
+    619,
+    57
+   ],
+   [
+    610,
+    60
+   ],
+   [
+    600,
+    61
+   ],
+   [
+    594,
+    64
+   ],
+   [
+    585,
+    65
+   ],
+   [
+    577,
+    71
+   ],
+   [
+    565,
+    91
+   ],
+   [
+    547,
+    103
+   ],
+   [
+    516,
+    104
+   ],
+   [
+    505,
+    108
+   ],
+   [
+    497,
+    116
+   ],
+   [
+    491,
+    133
+   ],
+   [
+    480,
+    148
+   ],
+   [
+    480,
+    161
+   ],
+   [
+    485,
+    166
+   ],
+   [
+    493,
+    168
+   ],
+   [
+    538,
+    169
+   ],
+   [
+    553,
+    171
+   ],
+   [
+    572,
+    171
+   ],
+   [
+    587,
+    169
+   ],
+   [
+    597,
+    173
+   ],
+   [
+    601,
+    177
+   ],
+   [
+    606,
+    179
+   ],
+   [
+    624,
+    179
+   ],
+   [
+    639,
+    173
+   ]
+  ]
+ },
+ "rag_floor": {
+  "grasp_m": [
+   0.5355,
+   -0.211
+  ],
+  "near_edge_fwd_m": 0.4425,
+  "top_height_m": 0.0802,
+  "top_cut_by_picture": false,
+  "near_edge_below_picture": false
+ },
+ "spill_check": {
+  "age_s": 0.0975,
+  "found": false,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": []
+ }
+}

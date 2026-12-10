@@ -1,0 +1,229 @@
+{
+ "n": 1,
+ "time": 1796883536.81,
+ "clock": "2026-12-09 22:18:56",
+ "stage": "start",
+ "kind": "spill_seen",
+ "result": "SUCCESS",
+ "ok": true,
+ "outcome": "spill (0.40): 45 cm ahead, -3 cm left, 2040 cm2",
+ "raw": "frames/0001_221856_start_spill_seen_SUCCESS_raw.jpg",
+ "window": "frames/0001_221856_start_spill_seen_SUCCESS_window.jpg",
+ "state": "waiting for the first detections",
+ "next_step": null,
+ "auto": false,
+ "holding_rag": false,
+ "odom": {
+  "x": 0.5784,
+  "y": -0.0928,
+  "yaw_deg": -142.03
+ },
+ "battery_v": 11.85,
+ "arm_deg": [
+  0.8,
+  -102.3,
+  95.2,
+  44.9,
+  0.1,
+  -61.5
+ ],
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "spill_check": {
+  "age_s": 0.0924,
+  "found": true,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": [
+   {
+    "score": 0.3986,
+    "box_px": [
+     -0.0123,
+     136.3952,
+     639.9288,
+     479.2933
+    ],
+    "ok": true,
+    "why_not": ""
+   },
+   {
+    "score": 0.3144,
+    "box_px": [
+     425.2024,
+     164.2107,
+     541.3412,
+     180.1204
+    ],
+    "ok": false,
+    "why_not": "unsure"
+   },
+   {
+    "score": 0.2183,
+    "box_px": [
+     415.8962,
+     149.7844,
+     552.2794,
+     197.3262
+    ],
+    "ok": false,
+    "why_not": "unsure"
+   }
+  ],
+  "score": 0.3986,
+  "box_px": [
+   -0.0123,
+   136.3952,
+   639.9288,
+   479.2933
+  ],
+  "outline_px": [
+   [
+    0,
+    159
+   ],
+   [
+    0,
+    478
+   ],
+   [
+    89,
+    477
+   ],
+   [
+    104,
+    479
+   ],
+   [
+    120,
+    477
+   ],
+   [
+    159,
+    477
+   ],
+   [
+    162,
+    479
+   ],
+   [
+    206,
+    477
+   ],
+   [
+    430,
+    477
+   ],
+   [
+    441,
+    479
+   ],
+   [
+    456,
+    479
+   ],
+   [
+    466,
+    477
+   ],
+   [
+    488,
+    477
+   ],
+   [
+    491,
+    479
+   ],
+   [
+    639,
+    479
+   ],
+   [
+    639,
+    149
+   ],
+   [
+    554,
+    147
+   ],
+   [
+    531,
+    148
+   ],
+   [
+    508,
+    146
+   ],
+   [
+    430,
+    146
+   ],
+   [
+    373,
+    143
+   ],
+   [
+    350,
+    144
+   ],
+   [
+    338,
+    142
+   ],
+   [
+    326,
+    143
+   ],
+   [
+    317,
+    141
+   ],
+   [
+    281,
+    141
+   ],
+   [
+    255,
+    139
+   ],
+   [
+    208,
+    139
+   ],
+   [
+    160,
+    142
+   ],
+   [
+    156,
+    144
+   ],
+   [
+    153,
+    143
+   ],
+   [
+    134,
+    146
+   ],
+   [
+    100,
+    148
+   ],
+   [
+    65,
+    153
+   ],
+   [
+    53,
+    153
+   ]
+  ],
+  "centre_m": [
+   0.4475,
+   -0.0334
+  ],
+  "area_m2": 0.204
+ }
+}
