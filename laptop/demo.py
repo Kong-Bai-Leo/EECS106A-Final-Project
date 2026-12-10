@@ -21,7 +21,7 @@ import cv2
 import numpy as np
 
 from floor import REPO, Floor, load_camera
-from picker import GRIP_FRACTIONS, Picker, log
+from picker import GRIP_FRACTIONS, WIPE_CLOSER_M, Picker, log
 from rag_finder import RagFinder, Yoloe, place_on_floor
 from recorder import Recorder, jsonable
 from robot_link import CameraFeed, robot_ip
@@ -55,6 +55,10 @@ def parse_args():
     ap.add_argument("--carry-pan", type=float, default=90.0,
                     help="pan (deg) of the folded arm holding the rag, so the rag hangs beside the robot, not in "
                          "front of the camera (+: to the robot's right)")
+    ap.add_argument("--wipe-closer", type=float, default=WIPE_CLOSER_M * 100,
+                    help="cm: the held rag comes down this much nearer the robot than the jaw tips, so the robot "
+                         f"stops this much closer to the spill (default {WIPE_CLOSER_M * 100:.0f}; more if the rag "
+                         "still lands in front of the spill, less if beyond it)")
     ap.add_argument("--record-dir", default=None, help="where to record the run (default: demo_runs/<date_time>)")
     ap.add_argument("--no-record", action="store_true", help="don't record the run")
     ap.add_argument("--no-spill", action="store_true", help="don't look for the spill; stop after the pick")

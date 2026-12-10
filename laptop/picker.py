@@ -72,7 +72,10 @@ SPILL_ARM_LEFT_M = 0.15   # turns: it drives straight until the spill is as far 
 START_SPILL_LOOKS = 4     # at the start, look this many times for the spill before going for the rag
 
 # wiping
-WIPE_Z = 0.02             # the rag is pressed down with the jaw tips where they closed on it in the pick; this
+WIPE_CLOSER_M = 0.04      # the held rag comes down this much nearer the robot than the jaw tips (it hangs back toward
+                          # the camera: on 2026-12-09 it landed on the spill's near edge), so the robot stops this
+                          # much closer to the spill (--wipe-closer, in cm)
+WIPE_Z = 0.02            # the rag is pressed down with the jaw tips where they closed on it in the pick; this
                           # high if the pick wasn't part of this run (--holding)
 WIPE_HALF_DEG = 18.0      # each wipe sweeps the pan from this far one side of the spill to as far the other side
                           # (about 11 cm either side at the reach spot, 35 cm from the pan axis)
@@ -107,6 +110,9 @@ class Picker:
         # the arm's pan axis is this far behind the camera; the reach spot is self.reach from it
         self.pan_back = -float(setup["touch_deg"]["pan_axis_fwd_m"])
         self.reach = float(np.hypot(self.spot[0] + self.pan_back, self.spot[1]))
+        # where the held rag comes down when the jaw tips go to the reach spot: nearer the robot
+        self.rag_spot = self.spot - [args.wipe_closer / 100, 0.0]
+        self.rag_reach = float(np.hypot(self.rag_spot[0] + self.pan_back, self.rag_spot[1]))
 
         # the user
         self.auto = args.auto                   # don't wait for SPACE
@@ -630,8 +636,8 @@ class Picker:
     # ---- 3. go to the spill
 
     def go_to_spill(self):
-        """Turn back to the remembered spill and drive until its centre is on the reach spot. Returns where it is
-        then ([forward, left])."""
+        """Turn back to the remembered spill and drive until its centre is where the held rag comes down (the reach
+        spot, less --wipe-closer). Returns where it is then ([forward, left])."""
         for _ in range(25):
             self.state = "looking for the spill"
             rel, seen = self.where_is_spill()
@@ -649,7 +655,7 @@ class Picker:
             try:
                 if math.hypot(*rel) < SPILL_ARM_M and abs(rel[1]) <= SPILL_ARM_LEFT_M:
                     # close: straight on only, the arm's pan takes up the sideways offset
-                    off_fwd = rel[0] + self.pan_back - math.sqrt(self.reach ** 2 - rel[1] ** 2)
+                    off_fwd = rel[0] + self.pan_back - math.sqrt(self.rag_reach ** 2 - rel[1] ** 2)
                     if abs(off_fwd) < SPILL_TOL_FWD_M:
                         return rel
                     if (seen or rel[0] <= SPILL_CLOSE_M) and abs(off_fwd) <= MAX_STEP_M:
@@ -665,7 +671,7 @@ class Picker:
                                  f"spill, no turning ({where})", can_measure_again=True)
                     self.drive_step("move", step)
                     continue
-                off_fwd, off_left = rel[0] - self.spot[0], rel[1] - self.spot[1]
+                off_fwd, off_left = rel[0] - self.rag_spot[0], rel[1] - self.rag_spot[1]
                 turn = float(np.clip(self.turn_toward(rel), -SPILL_MAX_TURN_DEG, SPILL_MAX_TURN_DEG))
                 if abs(off_left) >= SPILL_TOL_LEFT_M and abs(turn) >= 1.0:
                     self.confirm(f"turn {'left' if turn > 0 else 'right'} {abs(turn):.0f} deg toward the spill "
@@ -700,7 +706,7 @@ class Picker:
         roll = touch[4]
         # the arm's base turns to the spill (pan +: to the right), about its axis behind the camera
         turn_to = (math.atan2(rel[1], rel[0] + self.pan_back)
-                   - math.atan2(self.spot[1], self.spot[0] + self.pan_back))
+                   - math.atan2(self.rag_spot[1], self.rag_spot[0] + self.pan_back))
         pan = float(np.clip(touch[0] - math.degrees(turn_to), -40, 40))
         carry = float((self.arm_status.get("q_deg") or [self.args.carry_pan])[0])    # where the arm is turned now
         i_turn, at_turn = self.path.at_height(CARRY_TURN_Z)
@@ -711,7 +717,8 @@ class Picker:
         else:
             z_wipe, how = WIPE_Z, "default: the pick wasn't part of this run"
             i_wipe, at_wipe = self.path.at_height(WIPE_Z)
-        log(f"wipe: spill {rel[0] * 100:.1f} cm ahead {rel[1] * 100:+.1f} left; pan {pan:+.1f}, sweeps "
+        log(f"wipe: spill {rel[0] * 100:.1f} cm ahead {rel[1] * 100:+.1f} left (the rag comes down "
+            f"{self.args.wipe_closer:.0f} cm nearer than the jaw tips); pan {pan:+.1f}, sweeps "
             f"+-{WIPE_HALF_DEG:.0f} deg, down to {z_wipe * 100:.1f} cm ({how}) {np.round(at_wipe, 1).tolist()}")
 
         self.confirm(f"wipe: raise the rag at the side, turn it over the spill (pan {pan:+.0f} deg), press it down")

@@ -25,7 +25,8 @@ camera and moves the arm and wheels when the laptop asks.
    checks that the rag has left the floor. If it hasn't, the robot tries again, up to 3 times, lower each time.
 5. **Go to the spill.** Grounding DINO (prompt "a puddle.") boxes the spill and SAM outlines it. The robot turns
    back toward the remembered spill and drives up to it. Close to it, the robot only drives straight and the arm's
-   base turns toward the spill instead.
+   base turns toward the spill instead. It drives 4 cm further than the gripper's reach would need: the hanging rag
+   comes down that much nearer the robot than the gripper (`--wipe-closer`).
 6. **Wipe.** The arm raises the rag at the side, swings it over the spill and presses it down to the height where
    it gripped the rag. It sweeps left and right 4 times, opens (the rag stays on the spill) and folds to rest.
 
@@ -90,6 +91,7 @@ All commands run in **Git Bash** in the project folder.
 | `--spill-at X,Y` | Where the spill is, in odometry coordinates (as logged), when it's out of view |
 | `--no-record` | Don't record the run |
 | `--grip-fractions 0.5,0.25,0` | Where the gripper closes on tries 1, 2, 3, as a fraction of the rag's height |
+| `--wipe-closer 4` | How many cm nearer the robot the held rag comes down than the gripper's tips; the robot stops that much closer to the spill. Raise it if the rag lands in front of the spill, lower it if beyond |
 
 `python laptop/demo.py --help` lists them all.
 
