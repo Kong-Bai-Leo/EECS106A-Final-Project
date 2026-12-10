@@ -7,6 +7,8 @@ The camera picture it serves is the recorded picture taken closest to where the 
 odometry and arm pose. When the demo asks for a wheel move that the recording also made, the fake moves by
 what the real wheels did then (they overshoot a little), so the replay stays close to the recorded run.
 Every command is written to a log (JSON lines), so two runs of the demo can be compared.
+Two troubles of the real robot can be added: a clock that is off the laptop's by clock_off_s (the robot can't set
+its clock without internet), and Wi-Fi hiccups (every 15th status reply comes 1.5 s late).
 """
 import json
 import math
@@ -21,8 +23,9 @@ FPS = 15
 
 
 class FakeRobot:
-    def __init__(self, run_dir, log_path, arm_port=18080, drive_port=18081):
+    def __init__(self, run_dir, log_path, arm_port=18080, drive_port=18081, clock_off_s=0.0, hiccups=False):
         run_dir = Path(run_dir)
+        self.clock_off_s, self.hiccups, self.status_count = clock_off_s, hiccups, 0
         events = [json.loads(line) for line in open(run_dir / "events.jsonl", encoding="utf-8")]
         self.frames = []                    # (odom, arm angles, jpeg bytes) of every recorded picture
         for e in events:
@@ -49,6 +52,18 @@ class FakeRobot:
             self.log.write(json.dumps({"t": round(time.time() - self.t0, 2), "cmd": what, **details}) + "\n")
             self.log.flush()
 
+    def clock(self):
+        """The robot's clock."""
+        return time.time() + self.clock_off_s
+
+    def maybe_hiccup(self):
+        """With hiccups on, every 15th status reply comes 1.5 s late (the demo's polls give up after 1 s)."""
+        with self.lock:
+            self.status_count += 1
+            late = self.hiccups and self.status_count % 15 == 0
+        if late:
+            time.sleep(1.5)
+
     # ---- arm: the command moves toward the target at the asked speed; the joints follow it exactly
     def step_arm(self):
         now = time.time()
@@ -69,6 +84,8 @@ class FakeRobot:
         parts = path.strip("/").split("/")
         if parts[0] == "frame.jpg":
             return self.frame()
+        if parts[0] == "status":
+            self.maybe_hiccup()
         with self.lock:
             self.step_arm()
             if parts[0] == "status":
@@ -111,13 +128,14 @@ class FakeRobot:
             return cm + 0.5 * deg + 0.1 * arm
         best = min(range(len(self.frames)), key=lambda i: (distance(self.frames[i]), -i))
         self.seq += 1
-        headers = {"X-Frame-Seq": str(self.seq), "X-Frame-Time": f"{time.time():.3f}",
+        headers = {"X-Frame-Seq": str(self.seq), "X-Frame-Time": f"{self.clock():.3f}",
                    "X-Joints-Deg": ",".join(f"{v:.1f}" for v in self.q)}
         return ("image/jpeg", self.frames[best][2], headers)
 
     # ---- wheels
     def drive_request(self, path, query):
         if path == "/status":
+            self.maybe_hiccup()
             with self.lock:
                 return {"moving": self.moving, "odom": dict(self.odom), "odom_age_s": 0.02, "battery_v": 11.5,
                         "last": self.last_move, "message": "fake wheels"}
@@ -151,7 +169,7 @@ class FakeRobot:
                 self.odom["y"] += done * math.sin(yaw)
             else:
                 self.odom["yaw_deg"] += done
-            self.last_move = {"kind": kind, "asked": asked, "done": done, "result": "done", "time": time.time()}
+            self.last_move = {"kind": kind, "asked": asked, "done": done, "result": "done", "time": self.clock()}
             self.moving = False
 
 

@@ -35,6 +35,22 @@ def get_json(url, timeout=3.0):
     return json.loads(urllib.request.urlopen(url, timeout=timeout).read())
 
 
+WIFI_PATIENCE_S = 3.0           # status polls: how long a slow or lost reply is asked again before it's an error
+
+
+def poll_json(url, timeout=1.0):
+    """get_json for status polls, which are asked many times a second: one slow or lost reply (the lab Wi-Fi has
+    hiccups of over a second) is asked again, for up to WIFI_PATIENCE_S, before the error goes up."""
+    t0 = time.time()
+    while True:
+        try:
+            return get_json(url, timeout)
+        except OSError:                     # timed out, refused, cut off (urllib's URLError is an OSError too)
+            if time.time() - t0 > WIFI_PATIENCE_S:
+                raise
+            time.sleep(0.1)
+
+
 def angles_url(angles):
     return ",".join(f"{v:.1f}" for v in angles)
 
@@ -81,7 +97,7 @@ class Arm:
         self.log = log
 
     def status(self):
-        return get_json(self.url + "/status", 1.0)
+        return poll_json(self.url + "/status")
 
     def hold(self):
         get_json(self.url + "/cmd/hold")
@@ -165,9 +181,15 @@ class Wheels:
     def stop(self, timeout=3.0):
         get_json(self.url + "/stop", timeout)
 
+    def status(self):
+        return poll_json(self.url + "/status")
+
     def step(self, kind, amount):
         """kind "move": drive `amount` metres (negative: back); "turn": turn `amount` degrees (+: left). Waits
-        until done and returns the server's report: {"kind", "asked", "done", "result", "time"}."""
+        until done and returns the server's report: {"kind", "asked", "done", "result", "time"}.
+        The step is done when that report replaces the one before it. (Its "time" is the robot's clock, which can
+        be hours off the laptop's: with no internet, as on zumynet, the robot can't set its clock after a restart.)"""
+        before = self.status().get("last")
         request = f"/move?d={amount:.4f}" if kind == "move" else f"/turn?deg={amount:.2f}"
         reply = get_json(self.url + request)
         if not reply.get("ok"):
@@ -178,8 +200,8 @@ class Wheels:
             if self.stop_requested():
                 self.stop()
                 raise Stopped()
-            s = get_json(self.url + "/status", 1.0)
-            if not s["moving"] and s.get("last") and s["last"]["time"] > t0 - 1:
+            s = self.status()
+            if not s["moving"] and s.get("last") and s["last"] != before:
                 return s["last"]
             if time.time() - t0 > 30:
                 self.stop()

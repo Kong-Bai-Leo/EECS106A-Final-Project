@@ -1,12 +1,14 @@
 """Check the demo on the laptop alone, against a recorded run, and compare what it does with another run.
 
-    python laptop/tests/replay_test.py run <recorded run dir> <out dir> [demo options]
+    python laptop/tests/replay_test.py run <recorded run dir> <out dir> [--robot-clock-off S] [--wifi-hiccups] [demo options]
     python laptop/tests/replay_test.py compare <out dir A> <out dir B>
 
 run: starts a fake robot (fake_robot.py) that replays the recorded run, then the demo (laptop/demo.py) against it:
 automatic (--auto), with its window switched off. It stops 3 s after the demo says DONE, STOPPED or gave up (or
 after 10 minutes). <out dir> gets commands.jsonl (every command the demo sent to the robot), demo_output.txt (its
 console) and record/ (its own recording of the run).
+--robot-clock-off S sets the fake robot's clock S seconds off the laptop's (negative: behind), as the real robot's is
+after a restart with no internet. --wifi-hiccups makes every 15th status reply 1.5 s late.
 
 compare: lists the commands of two such runs side by side and says whether they match (drive steps within 2 mm
 or 0.5 deg, arm poses within 0.5 deg). A change to the code that shouldn't change the robot's behaviour should
@@ -51,7 +53,13 @@ SHOW_WORDS = ("spill fixed", "pick: rag top", "wipe:", "after the pick", "ready"
 def run(run_dir, out_dir, extra):
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    FakeRobot(run_dir, out / "commands.jsonl")
+    clock_off_s, hiccups = 0.0, False
+    while extra and extra[0] in ("--robot-clock-off", "--wifi-hiccups"):
+        if extra[0] == "--wifi-hiccups":
+            hiccups, extra = True, extra[1:]
+        else:
+            clock_off_s, extra = float(extra[1]), extra[2:]
+    FakeRobot(run_dir, out / "commands.jsonl", clock_off_s=clock_off_s, hiccups=hiccups)
     env = dict(os.environ, HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1", YOLO_OFFLINE="1", PYTHONUNBUFFERED="1")
     env.pop("SSL_CERT_FILE", None)
     cmd = [sys.executable, "-c", HEADLESS, str(DEMO), "--auto", "--robot", "http://127.0.0.1:18080",
