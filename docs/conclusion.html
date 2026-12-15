@@ -3,59 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f6f2">
   <title>Conclusion · cleaning turtle bot</title>
-  <link rel="stylesheet" href="./style.css">
+  <script>
+    const anchor = location.hash && location.hash !== "#main" ? location.hash : "#conclusion";
+    location.replace("./index.html" + location.search + anchor);
+  </script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-head">
-    <div class="container head-inner">
-      <nav aria-label="Project navigation">
-        <a href="./index.html">Introduction</a>
-        <a href="./video.html">Video</a>
-        <a href="./design.html">Design</a>
-        <a href="./implementation.html">Implementation</a>
-        <a href="./results.html">Results</a>
-        <a href="./conclusion.html" aria-current="page">Conclusion</a>
-        <a href="./teams.html">Teams</a>
-        <a href="./additional-materials.html">Additional Materials</a>
-      </nav>
-    </div>
-  </header>
-  <main class="container" id="main">
-    <header class="cover">
-      <div class="cover-text">
-        <p class="eyebrow"><span aria-hidden="true"></span>cleaning turtle bot</p>
-        <h1>Conclusion</h1>
-      </div>
-      <div class="cover-pattern" aria-hidden="true"></div>
-    </header>
-    <section class="content" aria-label="Conclusion">
-      <div id="conclusion-content" class="report">
-        <h2>How well did it clean?</h2>
-        <p>The robot could find both targets with one webcam, pick up the rag, return to the spill and wipe. In seven of nine December 9 sessions it completed all four sweeps and released the cloth. The <a href="./results.html#floor-comparison">overhead footage</a> also shows a clear limit. A sweep could leave part of the spill untouched, even when the arm finished every move.</p>
-        <h2>Where to park for pickup</h2>
-        <p>Our original camera-to-arm calibration was off by 3–4 cm near the floor. At that scale the gripper could land beside the cloth. We guided the arm down by hand and recorded where the jaws actually touched. The base could then line up the rag with that spot. On December 7, the first grasp lifted the rag. On December 9, the camera caught three first grasps that left the cloth behind. Each time a lower second grasp cleared the pickup spot. <a href="./results.html#pickup-check">See a missed grasp and its retry.</a></p>
-
-        <h2>What interrupted a run</h2>
-        <p>In an early trial the battery ran out while the robot was carrying the rag. A long fold could also drag on the floor and catch under a wheel. Turning the arm aside kept the webcam clear, but the length of fabric hanging below the jaws still depended on where the robot grabbed it.</p>
-        <p>On December 7, the robot briefly lost sight of the spill on the return trip. Saving the spill position at the start gave it a direction to turn until the camera picked it up again. <a href="./results.html#run-frames">See the return to the spill.</a></p>
-
-        <h2>Where the cloth lands</h2>
-        <p>With the jaws aimed at the center of the spill, the hanging cloth came down on its near edge. The last December 9 run used a stopping point 4 cm closer and reached all four passes, release and rest. To find out how much the adjustment helped, we need to measure the water left on the floor. <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/tree/d65246fdc930cb7d846665e671057aef4e080afd/demo_runs/2026-12-09_233255">Final run settings and event log</a></p>
-
-        <h2>What we would test next</h2>
-        <p>We would compare our current grasp point with one chosen by detecting a raised crease. With flat, folded and bunched towels, we would count first attempts that hold through the drive and check how much cloth drags near the wheels.</p>
-        <p>For each wipe test, we would start with a known amount of liquid, lift the rag after the fourth pass and weigh a dry pad before and after blotting the floor. The change in mass would tell us how much liquid remained. We would also test wet and dry patches under the same glare to find out when reflections fool the detector.</p>
-      </div>
-    </section>
-  </main>
-  <footer>
-    <div class="container foot-inner">
-      <span>cleaning turtle bot</span>
-      <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project">GitHub repository</a>
-    </div>
-  </footer>
+  <a href="./index.html#conclusion">Conclusion · cleaning turtle bot</a>
 </body>
 </html>

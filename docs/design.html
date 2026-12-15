@@ -3,89 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f6f2">
   <title>Design · cleaning turtle bot</title>
-  <link rel="stylesheet" href="./style.css">
+  <script>
+    const anchor = location.hash && location.hash !== "#main" ? location.hash : "#design";
+    location.replace("./index.html" + location.search + anchor);
+  </script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-head">
-    <div class="container head-inner">
-      <nav aria-label="Project navigation">
-        <a href="./index.html">Introduction</a>
-        <a href="./video.html">Video</a>
-        <a href="./design.html" aria-current="page">Design</a>
-        <a href="./implementation.html">Implementation</a>
-        <a href="./results.html">Results</a>
-        <a href="./conclusion.html">Conclusion</a>
-        <a href="./teams.html">Teams</a>
-        <a href="./additional-materials.html">Additional Materials</a>
-      </nav>
-    </div>
-  </header>
-  <main class="container" id="main">
-    <header class="cover">
-      <div class="cover-text">
-        <p class="eyebrow"><span aria-hidden="true"></span>cleaning turtle bot</p>
-        <h1>Design</h1>
-      </div>
-      <div class="cover-pattern" aria-hidden="true"></div>
-    </header>
-    <section class="content" aria-label="Design">
-      <div id="design-content" class="report">
-        <h2 id="design-criteria">Design criteria</h2>
-        <p>At the start of a run, the robot's single forward-facing webcam needs both the rag and the spill in view. Once the operator gives the go-ahead, the robot has to do three things.</p>
-        <ul>
-          <li>Distinguish the rag from the liquid and remember the spill when it leaves the camera's view.</li>
-          <li>Lift the rag clear of the floor, keep it in the gripper through the drive, and keep the base upright.</li>
-          <li>Bring the cloth into contact with the spill and leave visibly less liquid on the floor.</li>
-        </ul>
-        <p>We set a 99% reliability target for arm motions. The December 9 trials let us count how often a grasp needed a second attempt. Evaluating the 99% target would require scoring each arm motion across repeated trials. <a href="./results.html#pickup-check">Pickup checks from December 9</a></p>
-
-        <h2 id="design-choices">Design choices and trade-offs</h2>
-        <h3>Use the base to line up the grasp</h3>
-        <p>Our first camera-to-arm calibration missed the floor target by 3–4 cm, enough for the jaws to close beside the rag. We guided the gripper down by hand and recorded where it touched, about 20 cm in front of the camera. Now the base parks with the rag under that spot, and the arm can repeat the same reach. It takes several short moves to line up, but we can check the rag's position between moves. <a href="./implementation.html#grasp-calibration">How we measured the reach</a></p>
-
-        <h3>Keep the weight over the wheels</h3>
-        <p>Early in testing, extending the SO-101 tipped the Burger forward. The arm already needed its own battery, so we put that weight to work. We designed and 3D-printed a plate that holds the pack behind the wheels. A small bead of glue under the camera mount limits how far the front can pitch. We also keep the arm folded whenever the wheels turn.</p>
-        <div class="photo-grid three-up mount-photos" id="battery-holder">
-          <figure class="holder-drawing">
-            <a href="./media/battery-holder-cad.png"><img src="./media/battery-holder-cad.png" width="1454" height="1290" loading="lazy" alt="A blue plate with two slots extends from the black perforated chassis. Three mounting holes line the overlap."></a>
-            <figcaption><strong>Rear plate</strong>The three mounting holes line up with the chassis. <a href="https://cad.onshape.com/documents/34750a9528fc3f92df727896/w/d0480c0c0e45fb5eb6195d9f/e/ea4fb7153394ddfe0ef89d87">View the mount in Onshape</a></figcaption>
-          </figure>
-          <figure>
-            <a href="./media/mounted-battery.jpg"><img src="./media/mounted-battery.jpg" width="1200" height="900" loading="lazy" alt="A yellow strap holds a battery on the red printed extension behind the base of the arm."></a>
-            <figcaption><strong>Counterweight</strong>The arm battery sits on the red plate, opposite the extended gripper.</figcaption>
-          </figure>
-          <figure id="chassis-photo">
-            <a href="./media/front-support.jpg"><img src="./media/front-support.jpg" width="1200" height="900" loading="lazy" alt="Underside of the robot showing a small transparent protrusion under the wooden bracket that holds the webcam."></a>
-            <figcaption><strong>Front support</strong>The clear bead under the wooden webcam bracket touches the floor if the base tips forward.</figcaption>
-          </figure>
-        </div>
-
-        <h3>Carry the rag to one side</h3>
-        <p>Folding the arm straight back after a pickup let the cloth catch on the webcam and pull free. We added a quarter-turn while the gripper is still high. Folding at the side clears the camera for the drive back, though a long corner can still drag near a wheel.</p>
-        <div class="carry-views">
-          <figure>
-            <img src="./media/carry-lift.jpg" width="640" height="480" loading="lazy" alt="The lifted rag hangs directly in front of the robot's camera and fills most of the picture.">
-            <figcaption>Just after the lift, the rag blocks most of the C922's view of the floor.</figcaption>
-          </figure>
-          <figure>
-            <img src="./media/carry-aside.jpg" width="640" height="480" loading="lazy" alt="After the arm turns aside, the same camera sees the empty pickup spot and the floor ahead.">
-            <figcaption>Fifteen seconds later, the same webcam sees the pickup spot again. The arm holds the rag 90° to the side.</figcaption>
-          </figure>
-        </div>
-
-        <h3>Remember the spill while it is out of view</h3>
-        <p>When the robot turns toward the rag, the spill leaves the image. We save the spill's position before the turn and use wheel odometry to steer back. Wheel errors accumulate during the drive, so the controller updates its estimate when the webcam sees the spill again. <a href="./implementation.html#cleaning-sequence">Follow a cleaning run</a></p>
-      </div>
-    </section>
-  </main>
-  <footer>
-    <div class="container foot-inner">
-      <span>cleaning turtle bot</span>
-      <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project">GitHub repository</a>
-    </div>
-  </footer>
+  <a href="./index.html#design">Design · cleaning turtle bot</a>
 </body>
 </html>

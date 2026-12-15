@@ -11,20 +11,28 @@
   background: var(--paper);
 }
 * { box-sizing: border-box; }
+html { scroll-padding-block-start: var(--nav-height, 65px); }
 body { margin: 0; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
 a { color: inherit; }
 a:focus-visible, video:focus-visible { outline: 3px solid #a43e19; outline-offset: 5px; }
-main [id] { scroll-margin-block-start: 1.5rem; }
+.report-section [id] { scroll-margin-block-start: 1.5rem; }
 .container { width: min(1240px, calc(100% - var(--gutter) * 2)); margin-inline: auto; }
 .skip-link { position: fixed; z-index: 5; top: 7px; left: 10px; padding: 10px 16px; background: white; transform: translateY(-175%); }
 .skip-link:focus { transform: none; }
-.site-head { border-bottom: 1px solid var(--line); }
+.site-head { position: sticky; top: 0; z-index: 4; background: var(--paper); border-bottom: 1px solid var(--line); }
 .head-inner { display: flex; min-height: 64px; }
 nav { align-self: stretch; display: flex; flex-wrap: wrap; column-gap: clamp(8px, calc(5vw - 30px), 40px); align-items: stretch; }
 nav a { display: inline-flex; align-items: center; position: relative; min-height: 44px; font-size: 15px; font-weight: 550; color: var(--muted); text-decoration: none; white-space: nowrap; }
 nav a:hover, nav a[aria-current] { color: var(--ink); }
-nav a[aria-current]::after { content: ""; position: absolute; inset: auto 0 -1px; height: 3px; background: var(--accent); }
+nav a::after { content: ""; position: absolute; inset: auto 0 -1px; height: 3px; background: var(--accent); transform: scaleX(0); }
+nav a[aria-current]::after { transform: scaleX(1); }
+@media (prefers-reduced-motion: no-preference) {
+  html.ready { scroll-behavior: smooth; }
+  html.ready nav a[aria-current]::after { transition: transform 160ms ease; }
+}
 main { flex: 1; }
+.report-section { display: flow-root; }
+.report-section:not(:last-child) > .content { margin-bottom: clamp(28px, 3.5vw, 48px); }
 .cover {
   position: relative;
   isolation: isolate;
@@ -41,15 +49,14 @@ main { flex: 1; }
 .cover-text { position: relative; z-index: 1; max-width: 100%; }
 .eyebrow { display: flex; gap: 10px; align-items: center; margin: 0 0 15px; color: #e1e5db; font-size: 14px; font-weight: 530; letter-spacing: .035em; }
 .eyebrow span { width: 23px; height: 2px; background: #f18b5f; }
-h1 { margin: 0; font-size: clamp(1.625rem, calc(.875rem + 3.6vw), 4rem); line-height: 1.09; letter-spacing: -.055em; font-weight: 650; }
+.cover :is(h1, h2) { margin: 0; font-size: clamp(1.625rem, calc(.875rem + 3.6vw), 4rem); line-height: 1.09; letter-spacing: -.055em; font-weight: 650; }
 .cover-pattern { position: absolute; z-index: 0; inset: 0 0 0 51%; opacity: .72; background-image: linear-gradient(90deg, #242e29, transparent 78%), repeating-linear-gradient(0deg, transparent 0 27px, #58675c 28px, transparent 29px), repeating-linear-gradient(90deg, transparent 0 27px, #58675c 28px, transparent 29px); }
 .content { margin: clamp(32px, 4.3vw, 64px) 0 clamp(46px, 6vw, 88px); }
-h2 { margin: 0 0 18px; font-size: clamp(23px, 2.4vw, 31px); font-weight: 650; line-height: 1.32; letter-spacing: -.048em; }
 .report { max-width: 72ch; font-size: clamp(1rem, calc(.95rem + .24vw), 1.125rem); line-height: 1.65; }
-.report h2 { margin-bottom: .45em; }
-.report h2:not(:first-child) { margin-top: 1.4em; }
-.report h3 { margin: 1.25em 0 .35em; font-size: 1.18em; line-height: 1.35; font-weight: 650; letter-spacing: -.02em; }
-.report h2 + h3 { margin-top: .65em; }
+.report :is(h2, h3) { margin: 0 0 .45em; font-size: clamp(23px, 2.4vw, 31px); font-weight: 650; line-height: 1.32; letter-spacing: -.048em; }
+.report h3:not(:first-child) { margin-top: 1.4em; }
+.report h4 { margin: 1.25em 0 .35em; font-size: 1.18em; line-height: 1.35; font-weight: 650; letter-spacing: -.02em; }
+.report h3 + h4 { margin-top: .65em; }
 .report p, .report ul, .report ol { margin: 0 0 1em; }
 .report ul, .report ol { padding-inline-start: 1.5em; }
 .report li + li { margin-top: .45em; }
@@ -161,7 +168,7 @@ footer { margin-top: auto; border-top: 1px solid var(--line); }
   .three-up figcaption { margin-top: .55em; }
   .section-links { gap: .7em 1em; font-size: .92rem; }
   .head-inner { min-height: 52px; }
-  nav { column-gap: clamp(8px, 2.7vw, 15px); }
+  nav { column-gap: clamp(6px, calc(8vw - 20px), 15px); }
   nav a { font-size: clamp(12px, 3.6vw, 14px); min-height: 41px; }
   .eyebrow { margin-bottom: 12px; }
   .cover-pattern { left: 42%; opacity: .55; }

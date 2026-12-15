@@ -3,72 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f6f2">
   <title>Teams · cleaning turtle bot</title>
-  <link rel="stylesheet" href="./style.css">
+  <script>
+    const anchor = location.hash && location.hash !== "#main" ? location.hash : "#teams";
+    location.replace("./index.html" + location.search + anchor);
+  </script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-head">
-    <div class="container head-inner">
-      <nav aria-label="Project navigation">
-        <a href="./index.html">Introduction</a>
-        <a href="./video.html">Video</a>
-        <a href="./design.html">Design</a>
-        <a href="./implementation.html">Implementation</a>
-        <a href="./results.html">Results</a>
-        <a href="./conclusion.html">Conclusion</a>
-        <a href="./teams.html" aria-current="page">Teams</a>
-        <a href="./additional-materials.html">Additional Materials</a>
-      </nav>
-    </div>
-  </header>
-  <main class="container" id="main">
-    <header class="cover">
-      <div class="cover-text">
-        <p class="eyebrow"><span aria-hidden="true"></span>cleaning turtle bot</p>
-        <h1>Teams</h1>
-      </div>
-      <div class="cover-pattern" aria-hidden="true"></div>
-    </header>
-    <section class="content" aria-label="Team members and roles">
-      <div id="teams-content" class="report">
-        <h2>EECS 106A Team 30</h2>
-        <p>We built Cleaning Turtle Bot for EECS 106A at UC Berkeley. Ember Robotics lent us the TurtleBot3 Burger and SO-101 arm and asked us to explore how the robot could clean up a spill.</p>
-        <a class="team-photo" href="./media/team-30.jpg">
-          <img src="./media/team-30.jpg" width="1920" height="1440" alt="All five members of Team 30 with their robot in front of the Cleaning TurtleBot presentation slide.">
-        </a>
-        <h3>Team contributions</h3>
-        <dl class="team-roster">
-          <div id="member-1">
-            <dt>David Wu</dt>
-            <dd>Software setup, <a href="./implementation.html#cleaning-sequence">pickup and wiping control</a>, <a href="./implementation.html#grasp-calibration">calibration</a></dd>
-          </div>
-          <div id="member-2">
-            <dt>Ali Karim</dt>
-            <dd><a href="./design.html#battery-holder">Battery mount design</a> and 3D printing</dd>
-          </div>
-          <div id="member-3">
-            <dt>Jeffrey Lin</dt>
-            <dd>Raspberry Pi networking and Wi-Fi setup</dd>
-          </div>
-          <div id="member-4">
-            <dt>Jiwen Qin</dt>
-            <dd><a href="./additional-materials.html#source-files">ROS 2 packages and launch files</a>, <a href="./implementation.html#grasp-calibration">calibration</a>, project website</dd>
-          </div>
-          <div id="member-5">
-            <dt>Enrico Luis Moreno</dt>
-            <dd>Battery mount fabrication and counterweight placement</dd>
-          </div>
-        </dl>
-      </div>
-    </section>
-  </main>
-  <footer>
-    <div class="container foot-inner">
-      <span>cleaning turtle bot</span>
-      <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project">GitHub repository</a>
-    </div>
-  </footer>
+  <a href="./index.html#teams">Teams · cleaning turtle bot</a>
 </body>
 </html>

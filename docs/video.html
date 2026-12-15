@@ -3,121 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f6f2">
   <title>Project Video · cleaning turtle bot</title>
-  <link rel="stylesheet" href="./style.css">
+  <script>
+    const anchor = location.hash && location.hash !== "#main" ? location.hash : "#video";
+    location.replace("./index.html" + location.search + anchor);
+  </script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-head">
-    <div class="container head-inner">
-      <nav aria-label="Project navigation">
-        <a href="./index.html">Introduction</a>
-        <a href="./video.html" aria-current="page">Video</a>
-        <a href="./design.html">Design</a>
-        <a href="./implementation.html">Implementation</a>
-        <a href="./results.html">Results</a>
-        <a href="./conclusion.html">Conclusion</a>
-        <a href="./teams.html">Teams</a>
-        <a href="./additional-materials.html">Additional Materials</a>
-      </nav>
-    </div>
-  </header>
-  <main class="container" id="main">
-    <header class="cover">
-      <div class="cover-text">
-        <p class="eyebrow"><span aria-hidden="true"></span>cleaning turtle bot</p>
-        <h1>Project Video</h1>
-      </div>
-      <div class="cover-pattern" aria-hidden="true"></div>
-    </header>
-    <section class="content video-report" aria-label="Project recordings">
-      <div class="section-links" role="navigation" aria-label="Recordings">
-        <a href="#water-trial">Water trial</a>
-        <a href="#dark-spill">Dark spill</a>
-        <a href="#project-video">Original demo</a>
-      </div>
-      <section id="water-trial" class="video-story" aria-labelledby="water-title">
-        <div class="report">
-          <h2 id="water-title">Picking up the rag and wiping water</h2>
-          <p>The robot starts with a loose rag and a puddle in view. Watch the gripper catch a fold, turn the rag away from the webcam and lower it over the water.</p>
-          <ol class="chapters" aria-label="Jump to a moment in the water trial">
-            <li><a href="./media/water-trial.mp4#t=0"><time datetime="PT0S">0:00</time> Find the rag and the spill</a></li>
-            <li><a href="./media/water-trial.mp4#t=57"><time datetime="PT57S">0:57</time> Close the jaws on a fold</a></li>
-            <li><a href="./media/water-trial.mp4#t=74"><time datetime="PT1M14S">1:14</time> Lift and turn the rag aside</a></li>
-            <li><a href="./media/water-trial.mp4#t=114"><time datetime="PT1M54S">1:54</time> Lower the cloth over the water</a></li>
-            <li><a href="./media/water-trial.mp4#t=143"><time datetime="PT2M23S">2:23</time> Release the rag and fold the arm</a></li>
-          </ol>
-          <p class="recording-note">Full run · 2 min 35 s · Silent playback<br><a href="https://drive.google.com/file/d/1A1NUelRN43KuAPz_vkdSUwSBuF1rb3GP/view?usp=drivesdk">Original water recording on Drive</a></p>
-        </div>
-        <video id="water-player" controls playsinline preload="metadata" width="720" height="1280" poster="./media/water-poster.jpg" aria-labelledby="water-title">
-          <source src="./media/water-trial.mp4" type="video/mp4">
-          <a href="./media/water-trial.mp4">Open the water trial</a>
-        </video>
-      </section>
-
-      <section id="dark-spill" class="video-story" aria-labelledby="dark-title">
-        <div class="report">
-          <h2 id="dark-title">When the cloth falls short</h2>
-          <p>In this overhead view, most of the rag trails back toward the wheels. The arm sweeps the fabric along the near edge of the brown spill. Part of the puddle is still visible when the gripper opens.</p>
-          <p><a href="./results.html#floor-comparison">Compare the two wipes</a></p>
-          <p class="recording-note">30 s excerpt · 1:49–2:19 · Silent playback<br><a href="https://drive.google.com/file/d/1J6SpOCCy_43guTJq7TZLlHvc5JeAoNz3/view?usp=drivesdk">Full overhead recording on Drive</a></p>
-        </div>
-        <video controls playsinline preload="none" width="960" height="720" poster="./media/dark-approach.jpg" aria-labelledby="dark-title">
-          <source src="./media/dark-spill.mp4" type="video/mp4">
-          <a href="./media/dark-spill.mp4">Open the overhead clip</a>
-        </video>
-      </section>
-
-      <figure id="project-video" class="project-video report">
-        <h2>Original demonstration</h2>
-        <video controls playsinline preload="metadata" width="1920" height="1080"
-               poster="./media/cleaning-demo-poster.jpg?v=2" aria-label="Cleaning Turtle Bot project video">
-          <source src="./media/cleaning-demo.mp4?v=2" type="video/mp4">
-          <a href="./media/cleaning-demo.mp4?v=2">Open the project video</a>
-        </video>
-        <figcaption>Follow the entire sequence from the first approach to the last wipe. <a href="./results.html#run-frames">See the onboard camera frames</a> · <a href="https://drive.google.com/file/d/1rZ-AJMsYtjkdKYXTJFttKI7imX7z9eep/view?usp=drive_link">Original recording on Drive</a></figcaption>
-      </figure>
-    </section>
-  </main>
-  <footer>
-    <div class="container foot-inner">
-      <span>cleaning turtle bot</span>
-      <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project">GitHub repository</a>
-    </div>
-  </footer>
-  <script>
-    const player = document.querySelector('#water-player');
-    const chapters = Array.from(document.querySelectorAll('.chapters a'));
-    const starts = chapters.map(link => Number(link.hash.slice(3)));
-    chapters.forEach((link, i) => {
-      link.addEventListener('click', event => {
-        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        event.preventDefault();
-        player.currentTime = starts[i];
-        player.play().catch(() => player.focus());
-        const bounds = player.getBoundingClientRect();
-        if (bounds.top < 0 || bounds.bottom > window.innerHeight) {
-          player.scrollIntoView({ block: 'center' });
-        }
-      });
-    });
-    player.addEventListener('timeupdate', () => {
-      chapters.forEach((link, i) => {
-        if (player.currentTime >= starts[i] && player.currentTime < (starts[i + 1] ?? Infinity)) {
-          link.setAttribute('aria-current', 'time');
-        } else {
-          link.removeAttribute('aria-current');
-        }
-      });
-    });
-    document.querySelectorAll('video').forEach(video => {
-      video.addEventListener('play', () => {
-        document.querySelectorAll('video').forEach(other => {
-          if (other !== video) other.pause();
-        });
-      });
-    });
-  </script>
+  <a href="./index.html#video">Project Video · cleaning turtle bot</a>
 </body>
 </html>
