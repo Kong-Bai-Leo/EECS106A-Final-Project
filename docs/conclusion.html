@@ -33,14 +33,21 @@
     </header>
     <section class="content" aria-label="Conclusion">
       <div id="conclusion-content" class="report">
+        <h2>How well did it clean?</h2>
+        <p>The robot could find both targets with one webcam, pick up the rag, return to the spill and wipe. In seven of nine December 9 sessions it completed all four sweeps and released the cloth. The <a href="./results.html#floor-comparison">overhead footage</a> also shows a clear limit. A sweep could leave part of the spill untouched, even when the arm finished every move.</p>
         <h2>Where to park for pickup</h2>
-        <p>Our original camera-to-arm calibration was off by 3–4 cm near the floor. At that scale the gripper could land beside the cloth. We guided the arm down by hand and recorded where the jaws actually touched. The base could then line up the rag with that spot. In the completed run, the first grasp lifted the rag and the camera confirmed that its original spot was clear.</p>
+        <p>Our original camera-to-arm calibration was off by 3–4 cm near the floor. At that scale the gripper could land beside the cloth. We guided the arm down by hand and recorded where the jaws actually touched. The base could then line up the rag with that spot. On December 7, the first grasp lifted the rag. On December 9, the camera caught three first grasps that left the cloth behind. Each time a lower second grasp cleared the pickup spot. <a href="./results.html#pickup-check">See a missed grasp and its retry.</a></p>
 
         <h2>What interrupted a run</h2>
-        <p>In an earlier trial the robot was already holding the rag when the battery ran out. In the completed run, it briefly lost sight of the spill on the return trip. Saving the spill position at the start gave the robot a direction to turn until the camera picked it up again. <a href="./results.html#run-frames">See the return to the spill.</a></p>
+        <p>In an early trial the battery ran out while the robot was carrying the rag. A long fold could also drag on the floor and catch under a wheel. Turning the arm aside kept the webcam clear, but the length of fabric hanging below the jaws still depended on where the robot grabbed it.</p>
+        <p>On December 7, the robot briefly lost sight of the spill on the return trip. Saving the spill position at the start gave it a direction to turn until the camera picked it up again. <a href="./results.html#run-frames">See the return to the spill.</a></p>
+
+        <h2>Where the cloth lands</h2>
+        <p>With the jaws aimed at the center of the spill, the hanging cloth came down on its near edge. The last December 9 run used a stopping point 4 cm closer and reached all four passes, release and rest. To find out how much the adjustment helped, we need to measure the water left on the floor. <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/tree/d65246fdc930cb7d846665e671057aef4e080afd/demo_runs/2026-12-09_233255">Final run settings and event log</a></p>
 
         <h2>What we would test next</h2>
-        <p>We would repeat the pickup with the towel flat, folded and bunched, and count how often the first grasp holds through the drive. To measure cleaning, we would start with a known amount of liquid, remove the rag after the fourth pass and weigh what a dry absorbent pad picks up from the floor. We would also compare wet and dry patches under the same glare to see when the spill detector gets them confused.</p>
+        <p>We would compare our current grasp point with one chosen by detecting a raised crease. With flat, folded and bunched towels, we would count first attempts that hold through the drive and check how much cloth drags near the wheels.</p>
+        <p>For each wipe test, we would start with a known amount of liquid, lift the rag after the fourth pass and weigh a dry pad before and after blotting the floor. The change in mass would tell us how much liquid remained. We would also test wet and dry patches under the same glare to find out when reflections fool the detector.</p>
       </div>
     </section>
   </main>

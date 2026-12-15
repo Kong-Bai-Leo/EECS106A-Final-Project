@@ -33,17 +33,51 @@
     </header>
     <section class="content" aria-label="Design">
       <div id="design-content" class="report">
-        <h2>Keeping the base upright</h2>
-        <p>Before we could work on a pickup motion, we had to keep the TurtleBot on its wheels. The arm is heavy enough to tip the base when it reaches out. We designed a rear mount so a battery could serve as a counterweight. A small nub at the front touches the ground if the chassis starts to pitch forward.</p>
+        <h2 id="design-criteria">Design criteria</h2>
+        <p>At the start of a run, the robot's single forward-facing webcam needs both the rag and the spill in view. Once the operator gives the go-ahead, the robot has to do three things.</p>
+        <ul>
+          <li>Distinguish the rag from the liquid and remember the spill when it leaves the camera's view.</li>
+          <li>Lift the rag clear of the floor, keep it in the gripper through the drive, and keep the base upright.</li>
+          <li>Bring the cloth into contact with the spill and leave visibly less liquid on the floor.</li>
+        </ul>
+        <p>We set a 99% reliability target for arm motions. The December 9 trials let us count how often a grasp needed a second attempt. Evaluating the 99% target would require scoring each arm motion across repeated trials. <a href="./results.html#pickup-check">Pickup checks from December 9</a></p>
 
-        <h2>Working in front of the robot</h2>
-        <p>For pickup, we turn the base until the rag lines up with a spot about 20 cm ahead of the camera. This lets the arm reach forward with the counterweight behind it. Once the rag is in the gripper, we lift it, swing the raised arm 90° to the side and fold it there. When we folded the arm in front, the hanging cloth could catch on the camera and pull free.</p>
+        <h2 id="design-choices">Design choices and trade-offs</h2>
+        <h3>Use the base to line up the grasp</h3>
+        <p>Our first camera-to-arm calibration missed the floor target by 3–4 cm, enough for the jaws to close beside the rag. We guided the gripper down by hand and recorded where it touched, about 20 cm in front of the camera. Now the base parks with the rag under that spot, and the arm can repeat the same reach. It takes several short moves to line up, but we can check the rag's position between moves. <a href="./implementation.html#grasp-calibration">How we measured the reach</a></p>
 
-        <h2>Finding the spill again</h2>
-        <p>We use one forward-facing webcam. An operator starts the run with both targets in view. We save the spill's position and use the wheel encoders to keep track of it as the robot turns toward the rag. That lets us use the same camera for pickup and wiping. A fresh sighting of the spill corrects the estimate on the way back.</p>
+        <h3>Keep the weight over the wheels</h3>
+        <p>Early in testing, extending the SO-101 tipped the Burger forward. The arm already needed its own battery, so we put that weight to work. We designed and 3D-printed a plate that holds the pack behind the wheels. A small bead of glue under the camera mount limits how far the front can pitch. We also keep the arm folded whenever the wheels turn.</p>
+        <div class="photo-grid three-up mount-photos" id="battery-holder">
+          <figure class="holder-drawing">
+            <a href="./media/battery-holder-cad.png"><img src="./media/battery-holder-cad.png" width="1454" height="1290" loading="lazy" alt="A blue plate with two slots extends from the black perforated chassis. Three mounting holes line the overlap."></a>
+            <figcaption><strong>Rear plate</strong>The three mounting holes line up with the chassis. <a href="https://cad.onshape.com/documents/34750a9528fc3f92df727896/w/d0480c0c0e45fb5eb6195d9f/e/ea4fb7153394ddfe0ef89d87">View the mount in Onshape</a></figcaption>
+          </figure>
+          <figure>
+            <a href="./media/mounted-battery.jpg"><img src="./media/mounted-battery.jpg" width="1200" height="900" loading="lazy" alt="A yellow strap holds a battery on the red printed extension behind the base of the arm."></a>
+            <figcaption><strong>Counterweight</strong>The arm battery sits on the red plate, opposite the extended gripper.</figcaption>
+          </figure>
+          <figure id="chassis-photo">
+            <a href="./media/front-support.jpg"><img src="./media/front-support.jpg" width="1200" height="900" loading="lazy" alt="Underside of the robot showing a small transparent protrusion under the wooden bracket that holds the webcam."></a>
+            <figcaption><strong>Front support</strong>The clear bead under the wooden webcam bracket touches the floor if the base tips forward.</figcaption>
+          </figure>
+        </div>
 
-        <h2>Cleaning criteria</h2>
-        <p>In our test area, the robot should distinguish the rag from the spill, carry it without dropping it and leave visibly less liquid after wiping. We set a 99% reliability target for arm motions. For pickup, the observable success criterion is that the cloth clears the floor and stays in the gripper during the drive. <a href="./results.html">Recorded results</a></p>
+        <h3>Carry the rag to one side</h3>
+        <p>Folding the arm straight back after a pickup let the cloth catch on the webcam and pull free. We added a quarter-turn while the gripper is still high. Folding at the side clears the camera for the drive back, though a long corner can still drag near a wheel.</p>
+        <div class="carry-views">
+          <figure>
+            <img src="./media/carry-lift.jpg" width="640" height="480" loading="lazy" alt="The lifted rag hangs directly in front of the robot's camera and fills most of the picture.">
+            <figcaption>Just after the lift, the rag blocks most of the C922's view of the floor.</figcaption>
+          </figure>
+          <figure>
+            <img src="./media/carry-aside.jpg" width="640" height="480" loading="lazy" alt="After the arm turns aside, the same camera sees the empty pickup spot and the floor ahead.">
+            <figcaption>Fifteen seconds later, the same webcam sees the pickup spot again. The arm holds the rag 90° to the side.</figcaption>
+          </figure>
+        </div>
+
+        <h3>Remember the spill while it is out of view</h3>
+        <p>When the robot turns toward the rag, the spill leaves the image. We save the spill's position before the turn and use wheel odometry to steer back. Wheel errors accumulate during the drive, so the controller updates its estimate when the webcam sees the spill again. <a href="./implementation.html#cleaning-sequence">Follow a cleaning run</a></p>
       </div>
     </section>
   </main>

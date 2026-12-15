@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1018" viewBox="0 0 1280 1018" role="img" aria-labelledby="workflow-title workflow-desc" lang="en">
+  <title id="workflow-title">Cleaning Turtle Bot workflow</title>
+  <desc id="workflow-desc">Before a run, calibrate the webcam with a checkerboard, measure the floor with flat ArUco tags, and teach the arm its pickup point. The Raspberry Pi streams frames from the C922 to the GPU laptop. YOLOE detects the rag and Grounding DINO detects the spill on that laptop, which also runs SAM 2.1. The laptop maps the targets to the floor, saves the spill position in wheel odometry and sends wheel and arm commands to the Pi. After a grasp, the laptop checks the pickup spot in the camera feed. If the rag remains, the robot realigns and grasps lower, stopping after three misses. A clear spot lets the robot carry the rag to the spill, wipe four times, release the rag and fold the arm to rest.</desc>
+  <defs>
+    <marker id="flow-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1 1.5 8 5 1 8.5" fill="none" stroke="#344e44" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="data-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1 1.5 8 5 1 8.5" fill="none" stroke="#28735d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="retry-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1 1.5 8 5 1 8.5" fill="none" stroke="#a34c2e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <pattern id="checker" width="12" height="12" patternUnits="userSpaceOnUse">
+      <rect width="12" height="12" fill="#fbfcf8"/>
+      <path d="M0 0h6v6H0z M6 6h6v6H6z" fill="#3a5145"/>
+    </pattern>
+    <style>
+      text { font-family: Arial, Helvetica, sans-serif; fill: #24312b; }
+      .title { font-size: 37px; font-weight: 700; letter-spacing: -1.2px; }
+      .section { font-size: 26px; font-weight: 700; letter-spacing: -.6px; }
+      .name { font-size: 22px; font-weight: 700; letter-spacing: -.4px; }
+      .body { font-size: 17.5px; fill: #394a41; }
+      .label { font-size: 16px; font-weight: 600; }
+      .small { font-size: 16px; fill: #526158; }
+      .decision { font-size: 20px; font-weight: 700; }
+      .on-dark { fill: #fffef9; }
+      .light { fill: #eaf2e8; }
+      .green { fill: #21624e; }
+      .rust { fill: #944329; }
+      .setup, .node, .sketch, .test, .miss { stroke-width: 1.5; }
+      .setup { fill: #eef4ed; stroke: #9eb6a4; }
+      .node { fill: #fffefa; stroke: #a8b6a9; }
+      .dark { fill: #29463b; }
+      .sketch { fill: #f3f0e7; stroke: #cec9b8; }
+      .test { fill: #f9ecdb; stroke: #b28857; }
+      .miss { fill: #fbf0e8; stroke: #ba896e; }
+      .flow, .data, .retry { fill: none; stroke-width: 2.2; stroke-linejoin: round; }
+      .flow { stroke: #344e44; marker-end: url(#flow-arrow); }
+      .data { stroke: #28735d; stroke-dasharray: 5 4; marker-end: url(#data-arrow); }
+      .retry { stroke: #a34c2e; marker-end: url(#retry-arrow); }
+    </style>
+  </defs>
+  <rect width="1280" height="1018" fill="#faf9f4"/>
+  <text class="title" x="38" y="53">Cleaning Turtle Bot workflow</text>
+  <text class="body" x="40" y="82">TurtleBot3 Burger with an SO-101 arm and one Logitech C922</text>
+  <path class="data" d="M1001 64h47"/>
+  <text class="small" x="1061" y="70">Saved calibration</text>
+  <path d="M40 104h1200" stroke="#cdd3c9" stroke-width="1.5"/>
+
+  <g id="calibration">
+    <text class="section" x="40" y="148">One-time calibration</text>
+    <rect class="setup" x="40" y="173" width="362" height="134" rx="9"/>
+    <text class="name" x="60" y="205">Calibrate the lens</text>
+    <svg x="323" y="191" width="54" height="42" viewBox="0 0 54 42" aria-hidden="true">
+      <rect width="54" height="42" fill="url(#checker)" stroke="#748777"/>
+    </svg>
+    <text class="body" x="60" y="238">
+      <tspan x="60">Lock focus on the C922. Use 29</tspan>
+      <tspan x="60" dy="23">checkerboard views to estimate lens</tspan>
+      <tspan x="60" dy="23">intrinsics and distortion at 640 × 480.</tspan>
+    </text>
+    <path class="flow" d="M221 307v27"/>
+
+    <rect class="setup" x="40" y="336" width="362" height="139" rx="9"/>
+    <text class="name" x="60" y="370">Measure the floor plane</text>
+    <text class="body" x="60" y="400">
+      <tspan x="60">Lay ArUco tags of known size flat on</tspan>
+      <tspan x="60" dy="23">the floor. The camera sits 5.53 cm</tspan>
+      <tspan x="60" dy="23">above it and looks about 13° down.</tspan>
+    </text>
+    <path class="flow" d="M221 475v24"/>
+
+    <rect class="setup" x="40" y="501" width="362" height="140" rx="9"/>
+    <text class="name" x="60" y="535">Teach the pickup point</text>
+    <text class="body" x="60" y="565">
+      <tspan x="60">With the SO-101 joints calibrated,</tspan>
+      <tspan x="60" dy="23">guide the closed jaws to floor tag 10.</tspan>
+      <tspan x="60" dy="23">Save the touch point and joint path.</tspan>
+    </text>
+  </g>
+
+  <g id="ground-projection">
+    <rect class="sketch" x="40" y="668" width="362" height="294" rx="9"/>
+    <text class="name" x="60" y="703">From pixel to floor</text>
+    <text class="body" x="60" y="733">
+      <tspan x="60">The ray through pixel (311.25, 270.5)</tspan>
+      <tspan x="60" dy="23">meets the floor at the taught spot.</tspan>
+    </text>
+    <text class="label" x="79" y="789">C922</text>
+    <rect x="78" y="798" width="28" height="16" rx="4" fill="#47594e"/>
+    <path d="m105 803 10-5v15l-10-5z" fill="#47594e"/>
+    <circle cx="115" cy="805" r="3.5" fill="#a34c2e"/>
+    <path d="M115 805v66" fill="none" stroke="#6e796f" stroke-width="1.7" stroke-dasharray="4 4"/>
+    <path d="M61 871h320" stroke="#657264" stroke-width="2"/>
+    <path d="m115 805 237 66" stroke="#a34c2e" stroke-width="2.4"/>
+    <text class="label rust" x="195" y="818" transform="rotate(15.6 195 818)">Pixel ray</text>
+    <text class="small" x="125" y="856">5.53 cm</text>
+    <text class="label" x="323" y="856">Tag 10</text>
+    <circle cx="352" cy="871" r="5" fill="#a34c2e"/>
+    <path d="M115 889v12m0-6h237m0-6v12" fill="none" stroke="#708075" stroke-width="1.6"/>
+    <text class="label" x="234" y="928" text-anchor="middle">19.9 cm forward</text>
+  </g>
+
+  <g id="perception">
+    <text class="section" x="462" y="148">Each cleaning run</text>
+    <rect class="dark" x="462" y="173" width="778" height="72" rx="9"/>
+    <text class="name on-dark" x="484" y="203">Operator starts with both targets in view and the arm folded</text>
+    <text class="body light" x="484" y="229">The Pi streams C922 frames to the laptop and executes the laptop’s wheel and arm commands.</text>
+    <path class="flow" d="M851 245v18"/>
+    <g id="laptop-vision" role="group" aria-labelledby="vision-host">
+      <rect class="node" x="462" y="265" width="778" height="115" rx="9"/>
+      <path d="M471 266h760q8 0 8 8v26H463v-26q0-8 8-8z" fill="#e1ede5"/>
+      <text class="name green" id="vision-host" x="482" y="291">Vision on the GPU laptop</text>
+      <path d="M463 301h776 M851 301v78" fill="none" stroke="#a8b6a9" stroke-width="1.3"/>
+      <text class="name" x="482" y="329">YOLOE finds the rag</text>
+      <text class="body" x="482" y="351">
+        <tspan x="482">SAM 2.1 can recover the cloth’s outline</tspan>
+        <tspan x="482" dy="21">at close range.</tspan>
+      </text>
+      <text class="name" x="872" y="329">Grounding DINO locates the spill</text>
+      <text class="body" x="872" y="351">
+        <tspan x="872">SAM 2.1 traces the puddle inside</tspan>
+        <tspan x="872" dy="21">the detection box.</tspan>
+      </text>
+    </g>
+    <path class="flow" d="M851 380v22"/>
+
+    <rect class="node" x="462" y="404" width="778" height="90" rx="9"/>
+    <text class="name" x="484" y="435">Map both targets to the floor</text>
+    <text class="body" x="484" y="462">
+      <tspan x="484">Project camera rays onto the floor. Choose a grip point 10 cm inside the rag’s near edge.</tspan>
+      <tspan x="484" dy="22">Save the spill center in wheel-odometry coordinates before turning toward the rag.</tspan>
+    </text>
+    <path class="data" d="M402 434h58"/>
+    <path class="flow" d="M699 494v24"/>
+  </g>
+
+  <g id="pickup-and-check">
+    <rect class="node" x="462" y="520" width="474" height="94" rx="9"/>
+    <text class="name" x="484" y="551">Align the base and grasp the rag</text>
+    <text class="body" x="484" y="578">
+      <tspan x="484">Drive in short steps to align the rag with the taught spot.</tspan>
+      <tspan x="484" dy="22">Close the jaws, lift, turn 90° aside and fold the arm.</tspan>
+    </text>
+    <path class="data" d="M402 551h58"/>
+    <path class="flow" d="M699 614v23"/>
+    <path class="test" d="m699 639 220 53-220 53-220-53z"/>
+    <text class="decision" x="699" y="688" text-anchor="middle">Pickup spot clear?</text>
+    <text class="small" x="699" y="710" text-anchor="middle">Laptop checks the C922 view.</text>
+    <path class="retry" d="M919 692h87"/>
+    <text class="label rust" x="963" y="679" text-anchor="middle">No</text>
+    <path class="test" d="m1120 644 112 48-112 48-112-48z"/>
+    <text class="decision" x="1120" y="699" text-anchor="middle">Third miss?</text>
+    <path class="retry" d="M1120 644v-78H938"/>
+    <text class="label rust" x="1026" y="554" text-anchor="middle">No · retry lower</text>
+    <path class="retry" d="M1120 740v43"/>
+    <text class="label rust" x="1132" y="768">Yes</text>
+    <rect class="miss" x="1018" y="785" width="204" height="48" rx="24"/>
+    <text class="label rust" x="1120" y="815" text-anchor="middle">Stop without wiping</text>
+    <path class="flow" d="M699 745v34"/>
+    <text class="label green" x="711" y="768">Yes</text>
+  </g>
+
+  <g id="return-and-wipe">
+    <rect class="node" x="462" y="781" width="474" height="93" rx="9"/>
+    <text class="name" x="484" y="812">Carry the rag back to the spill</text>
+    <text class="body" x="484" y="838">
+      <tspan x="484">Steer by odometry and correct when the spill reappears.</tspan>
+      <tspan x="484" dy="22">Park 4 cm closer than the bare jaws would need.</tspan>
+    </text>
+    <path class="flow" d="M699 874v24"/>
+    <rect class="node" x="462" y="900" width="420" height="86" rx="9"/>
+    <text class="name" x="484" y="930">Wipe the spill</text>
+    <text class="body" x="484" y="955">
+      <tspan x="484">Lower to the grasp height. Sweep the cloth</tspan>
+      <tspan x="484" dy="22">left and right for four alternating passes.</tspan>
+    </text>
+    <path class="flow" d="M882 943h45"/>
+    <rect class="dark" x="929" y="900" width="311" height="86" rx="9"/>
+    <text class="name on-dark" x="951" y="930">Release and rest</text>
+    <text class="body light" x="951" y="955">
+      <tspan x="951">Open the gripper over the spill.</tspan>
+      <tspan x="951" dy="22">Fold the SO-101 back to rest.</tspan>
+    </text>
+  </g>
+</svg>

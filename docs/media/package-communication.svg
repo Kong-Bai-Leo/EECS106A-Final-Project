@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="846" viewBox="0 0 1040 846" role="img" aria-labelledby="title description">
+  <title id="title">Cleaning Turtle Bot package communication</title>
+  <desc id="description">One Logitech C922 supplies frames for both rag and spill detection. The laptop reads these frames and sends arm poses through tag_follow.py on the Raspberry Pi. It requests wheel movements and reads odometry and battery status from drive_server.py. Both services check each other's status. The drive service sends cmd_vel to the TurtleBot3 base driver and receives odom and battery_state. The lower panel shows how standalone ROS 2 clients can access the same webcam and follower arm.</desc>
+  <defs>
+    <marker id="command-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M1 1 9 5 1 9" fill="none" stroke="#a04427" stroke-width="1.8" stroke-linejoin="round"/>
+    </marker>
+    <marker id="feedback-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M1 1 9 5 1 9" fill="none" stroke="#216455" stroke-width="1.8" stroke-linejoin="round"/>
+    </marker>
+    <marker id="check-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1 9 5 1 9" fill="none" stroke="#59635c" stroke-width="1.8" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      text { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #202a24; }
+      .section { font-size: 26px; font-weight: 650; }
+      .name { font-size: 21px; font-weight: 650; }
+      .label { font-size: 16px; font-weight: 600; }
+      .detail { font-size: 15px; fill: #48554d; }
+      .code { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; font-size: 15px; }
+      .on-dark { fill: #fffdf8; }
+      .on-dark-detail { fill: #dee8df; }
+      .command, .feedback, .check { fill: none; stroke-width: 2.2; }
+      .command { stroke: #a04427; marker-end: url(#command-head); }
+      .feedback { stroke: #216455; marker-end: url(#feedback-head); }
+      .check { stroke: #59635c; stroke-dasharray: 5 4; marker-start: url(#check-head); marker-end: url(#check-head); }
+      .cmd-text { fill: #913b22; }
+      .fb-text { fill: #1e5b4e; }
+      .service { fill: #edf3ef; stroke: #9eafa3; }
+      .device { fill: #fffefb; stroke: #b5bcb3; }
+      .divider { stroke: #ced5cc; }
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="1038" height="844" rx="10" fill="#fcfbf7" stroke="#cdd3ca"/>
+  <text class="section" x="28" y="44">Cleaning run on the TurtleBot3</text>
+  <path class="command" d="M722 36h33"/>
+  <text class="label cmd-text" x="767" y="42">Command</text>
+  <path class="feedback" d="M869 36h33"/>
+  <text class="label fb-text" x="914" y="42">Feedback</text>
+
+  <!-- The laptop's vision results feed the picker. The picker uses the HTTP client. -->
+  <rect x="28" y="67" width="984" height="89" rx="8" fill="#26362e"/>
+  <text class="name on-dark" x="47" y="106">GPU laptop</text>
+  <text class="code on-dark-detail" x="47" y="132">demo.py</text>
+  <path d="M204 83v57" stroke="#5b6b60"/>
+  <text class="label on-dark" x="225" y="105">Rag and spill detection</text>
+  <text class="code on-dark-detail" x="225" y="132">rag_finder.py · spill_finder.py</text>
+  <path d="M509 112h26m-7-5 7 5-7 5" fill="none" stroke="#d1ddd2" stroke-width="1.8"/>
+  <text class="label on-dark" x="549" y="105">Pick and wipe</text>
+  <text class="code on-dark-detail" x="549" y="132">picker.py</text>
+  <path d="M724 112h26m-7-5 7 5-7 5" fill="none" stroke="#d1ddd2" stroke-width="1.8"/>
+  <text class="label on-dark" x="766" y="105">HTTP over Wi-Fi</text>
+  <text class="code on-dark-detail" x="766" y="132">robot_link.py</text>
+
+  <!-- Commands point down to the Pi. Data from each service point back up to the laptop. -->
+  <path class="command" d="M49 157v99"/>
+  <text class="label cmd-text" x="63" y="198">Arm joint targets</text>
+  <text class="code" x="63" y="221">/cmd/pose/…</text>
+  <path class="feedback" d="M236 258v-100"/>
+  <text class="label fb-text" x="250" y="198">JPEG frames and joint state</text>
+  <text class="code" x="250" y="221">/frame.jpg · /status</text>
+  <path class="command" d="M616 157v99"/>
+  <text class="label cmd-text" x="630" y="198">Distance or turn</text>
+  <text class="code" x="630" y="221">/move · /turn</text>
+  <path class="feedback" d="M812 258v-100"/>
+  <text class="label fb-text" x="826" y="198">Odometry and battery</text>
+  <text class="code" x="826" y="221">/status</text>
+
+  <rect class="service" x="28" y="258" width="416" height="95" rx="7"/>
+  <text class="detail" x="47" y="283">Raspberry Pi 4 · HTTP port 8080</text>
+  <text class="name" x="47" y="312">Camera and arm service</text>
+  <text class="code" x="47" y="336">tag_follow.py</text>
+  <rect class="service" x="596" y="258" width="416" height="95" rx="7"/>
+  <text class="detail" x="615" y="283">Raspberry Pi 4 · HTTP port 8081</text>
+  <text class="name" x="615" y="312">Wheel controller</text>
+  <text class="code" x="615" y="336">drive_server.py</text>
+  <text class="detail" x="520" y="288" text-anchor="middle">Motion interlock</text>
+  <path class="check" d="M448 304h144"/>
+  <text class="code" x="520" y="330" text-anchor="middle">GET /status</text>
+
+  <!-- Local device interfaces on the left and the base driver's ROS 2 topics on the right. -->
+  <path class="feedback" d="M49 444v-89"/>
+  <text class="label fb-text" x="63" y="394">Camera frames</text>
+  <text class="detail" x="63" y="416">USB · V4L2</text>
+  <path class="command" d="M246 354v88"/>
+  <path class="feedback" d="M265 444v-89"/>
+  <text class="label cmd-text" x="279" y="394">Servo goals</text>
+  <text class="label fb-text" x="279" y="416">Measured angles</text>
+  <path class="command" d="M616 354v88"/>
+  <text class="code cmd-text" x="630" y="394">/cmd_vel</text>
+  <text class="detail" x="630" y="416">ROS 2 Twist</text>
+  <path class="feedback" d="M812 444v-89"/>
+  <text class="code fb-text" x="826" y="394">/odom</text>
+  <text class="code fb-text" x="826" y="416">/battery_state</text>
+
+  <rect class="device" x="28" y="444" width="189" height="74" rx="6"/>
+  <text class="name" x="45" y="475">Logitech C922</text>
+  <text class="detail" x="45" y="499">One onboard webcam</text>
+  <rect class="device" x="232" y="444" width="212" height="74" rx="6"/>
+  <text class="name" x="250" y="475">SO-101 arm</text>
+  <text class="detail" x="250" y="499">Feetech servo bus</text>
+  <rect class="device" x="596" y="444" width="416" height="74" rx="6"/>
+  <text class="name" x="615" y="475">TurtleBot3 base driver · OpenCR</text>
+  <text class="detail" x="615" y="499"><tspan class="code">turtlebot3_bringup</tspan> starts <tspan class="code">turtlebot3_ros</tspan></text>
+
+  <path class="divider" d="M28 551h984"/>
+  <text class="section" x="28" y="592">Standalone ROS 2 interfaces</text>
+  <text class="detail" x="28" y="619">The standalone launch files give ROS 2 clients access to the same C922 webcam and SO-101 arm.</text>
+
+  <rect class="service" x="28" y="644" width="298" height="72" rx="6"/>
+  <text class="name" x="46" y="675">usb_cam</text>
+  <text class="detail" x="46" y="699">Launches v4l2_camera_node</text>
+  <path class="feedback" d="M328 681h381"/>
+  <text class="code fb-text" x="519" y="670" text-anchor="middle">/NAME_OF_T3/image_raw</text>
+  <text class="code fb-text" x="519" y="704" text-anchor="middle">/NAME_OF_T3/camera_info</text>
+  <rect class="device" x="712" y="644" width="300" height="72" rx="6"/>
+  <text class="name" x="731" y="675">ROS 2 image subscriber</text>
+  <text class="detail" x="731" y="699">Images and camera calibration</text>
+
+  <rect class="service" x="28" y="742" width="298" height="77" rx="6"/>
+  <text class="name" x="46" y="776">so101_ros2_bridge</text>
+  <text class="detail" x="46" y="801">Follower arm node</text>
+  <path class="command" d="M710 767H329"/>
+  <text class="code cmd-text" x="519" y="757" text-anchor="middle">/follower/joint_commands</text>
+  <path class="feedback" d="M328 808h381"/>
+  <text class="code fb-text" x="519" y="798" text-anchor="middle">/follower/joint_states_raw</text>
+  <rect class="device" x="712" y="742" width="300" height="77" rx="6"/>
+  <text class="name" x="731" y="776">ROS 2 arm client</text>
+  <text class="detail" x="731" y="801">Sends goals and reads joint state</text>
+</svg>

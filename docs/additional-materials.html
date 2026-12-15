@@ -34,43 +34,61 @@
     <section class="content" aria-label="Additional Materials">
       <div id="additional-materials-content" class="report">
         <dl class="material-files">
-          <dt>Code, URDFs and launch files</dt>
-          <dd id="source-files">
+          <dt>Final presentation</dt>
+          <dd id="presentation">
+            <a href="https://docs.google.com/presentation/d/1e1SL6py5bzYRVNwbS9zrXccQQBf985U32EMXplGRsyU/edit?usp=drivesdk">Cleaning TurtleBot · Team 30 slides</a>
+          </dd>
+          <dt>System diagrams</dt>
+          <dd id="system-diagrams">
             <ul>
-              <li><a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/679bb869e8894c861dac30ad02d29f6a0991b581/laptop/demo.py">Demo entry point</a> and <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/679bb869e8894c861dac30ad02d29f6a0991b581/laptop/picker.py">pickup and wipe controller</a></li>
-              <li><a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/679bb869e8894c861dac30ad02d29f6a0991b581/laptop/rag_finder.py">Rag detector</a> and <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/679bb869e8894c861dac30ad02d29f6a0991b581/laptop/spill_finder.py">spill detector</a></li>
-              <li><a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/679bb869e8894c861dac30ad02d29f6a0991b581/robot/tag_follow.py">Camera and arm service</a> and <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/679bb869e8894c861dac30ad02d29f6a0991b581/robot/drive_server.py">wheel controller</a></li>
-              <li>ROS 2 launch files for the <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/679bb869e8894c861dac30ad02d29f6a0991b581/turtlebot/src/turtlebot3_bringup/launch/robot.launch.py">TurtleBot3 base</a>, <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/679bb869e8894c861dac30ad02d29f6a0991b581/cameras/src/usb_cam/launch/usb_cam.launch.py">USB camera</a> and <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/679bb869e8894c861dac30ad02d29f6a0991b581/arm/src/so101_ros2_bridge/launch/so101_ros2_bridge.launch.py">SO-101 arm bridge</a></li>
+              <li><a href="./implementation.html#cleaning-workflow">Cleaning workflow</a> · <a href="./media/cleaning-workflow.svg">SVG</a> · <a href="./media/cleaning-workflow.png" download>Download PNG</a></li>
+              <li><a href="./implementation.html#package-communication">Package communication</a> · <a href="./media/package-communication.svg">SVG</a> · <a href="./media/package-communication.png" download>Download PNG</a></li>
             </ul>
           </dd>
-          <dt>CAD models and Onshape</dt>
-          <dd id="cad-files"><!-- Link the team's shared Onshape document and CAD exports here. --></dd>
-          <dt>Component data sheets</dt>
-          <dd id="data-sheets"></dd>
-          <dt>Camera and arm calibration</dt>
-          <dd>
+          <dt>Code and launch files</dt>
+          <dd id="source-files">
             <ul>
-              <li><a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/679bb869e8894c861dac30ad02d29f6a0991b581/cameras/calibration/c922_640x480.yaml">Logitech C922 camera parameters</a> and <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/679bb869e8894c861dac30ad02d29f6a0991b581/cameras/calibration/c922_640x480_report.json">checkerboard measurements</a></li>
-              <li><a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/679bb869e8894c861dac30ad02d29f6a0991b581/cameras/calibration_prints/checkerboard_8x6_25mm_letter.pdf">Printable checkerboard</a> and <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/679bb869e8894c861dac30ad02d29f6a0991b581/cameras/calibration_prints/aruco_4x4_50_small_letter.pdf">ArUco floor markers</a></li>
-              <li><a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/679bb869e8894c861dac30ad02d29f6a0991b581/laptop/pick_setup.json">Measured floor plane, gripper reach and taught arm path</a></li>
+              <li><a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/demo.py">Demo entry point</a> and <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/picker.py">pickup and wipe controller</a></li>
+              <li><a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/rag_finder.py">Rag detector</a> and <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/spill_finder.py">spill detector</a></li>
+              <li><a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/robot/tag_follow.py">Camera and arm service</a> and <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/robot/drive_server.py">wheel controller</a></li>
+              <li><a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/tests/replay_test.py">Laptop replay test</a> and <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/tests/fake_robot.py">simulated robot</a> for replaying a recording with a clock offset or delayed Wi-Fi replies.</li>
+              <li>ROS 2 launch files for the <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/turtlebot/src/turtlebot3_bringup/launch/robot.launch.py">TurtleBot3 base</a>, <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/cameras/src/usb_cam/launch/usb_cam.launch.py">USB camera</a> and <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/arm/src/so101_ros2_bridge/launch/so101_ros2_bridge.launch.py">SO-101 arm bridge</a></li>
+            </ul>
+          </dd>
+          <dt>Mechanical drawings and CAD</dt>
+          <dd id="cad-files">
+            <ul>
+              <li><a href="./media/battery-holder-cad.png">Rear battery holder drawing (PNG)</a> · <a href="https://cad.onshape.com/documents/34750a9528fc3f92df727896/w/d0480c0c0e45fb5eb6195d9f/e/ea4fb7153394ddfe0ef89d87">Battery Mount in Onshape</a></li>
+              <li><a href="./design.html#battery-holder">The printed mount and front support</a> · <a href="./media/servo-bus.jpg">Servo wiring photo</a></li>
+            </ul>
+          </dd>
+          <dt>Component specifications and manuals</dt>
+          <dd id="data-sheets">
+            <ul>
+              <li>ROBOTIS · <a href="https://emanual.robotis.com/docs/en/platform/turtlebot3/features/#hardware-specifications">TurtleBot3 Burger specifications</a> · <a href="https://emanual.robotis.com/docs/en/parts/controller/opencr10/#specifications">OpenCR 1.0 controller</a></li>
+              <li>Logitech · <a href="https://www.logitech.com/assets/64889/2/c922-pro-stream-webcam.pdf">C922 Pro Stream webcam guide (PDF)</a></li>
+            </ul>
+          </dd>
+          <dt>Camera and arm calibration</dt>
+          <dd id="calibration-files">
+            <ul>
+              <li><a href="./implementation.html#grasp-calibration">Checkerboard, floor markers and gripper photos</a></li>
+              <li><a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/cameras/calibration/c922_640x480.yaml">Logitech C922 camera parameters</a> and <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/cameras/calibration/c922_640x480_report.json">checkerboard measurements</a></li>
+              <li><a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/cameras/calibration_prints/checkerboard_8x6_25mm_letter.pdf">Printable checkerboard</a> and <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/cameras/calibration_prints/aruco_4x4_50_small_letter.pdf">ArUco floor markers</a></li>
+              <li><a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/pick_setup.json">Measured floor plane, gripper reach and taught arm path</a></li>
             </ul>
           </dd>
           <dt>Photos, videos and trial data</dt>
           <dd id="trial-files">
             <ul>
-              <li><a href="./video.html#project-video">Project video</a></li>
-              <li><a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/679bb869e8894c861dac30ad02d29f6a0991b581/demo_runs/2026-12-07_202502/events.jsonl">Completed run event log</a> and <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/tree/679bb869e8894c861dac30ad02d29f6a0991b581/demo_runs/2026-12-07_202502/frames">original photos with labels</a></li>
-              <li><a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/tree/679bb869e8894c861dac30ad02d29f6a0991b581/demo_runs">All recorded trials</a> and <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/679bb869e8894c861dac30ad02d29f6a0991b581/demo_runs/README.md">guide to the recorded fields</a></li>
+              <li><a href="./video.html#water-trial">Water trial with chapter links</a> · <a href="./video.html#dark-spill">Overhead wiping clip</a> · <a href="./video.html#project-video">Original demo</a></li>
+              <li><a href="./results.html#floor-comparison">Frames from the two trials</a> · <a href="https://drive.google.com/drive/folders/1ySTGTDTTve2BW0JaaguV-XUlmrFgYnEe">Team photos and raw recordings on Google Drive</a></li>
+              <li>December 7 demonstration · <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/679bb869e8894c861dac30ad02d29f6a0991b581/demo_runs/2026-12-07_202502/events.jsonl">event log</a> and <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/tree/679bb869e8894c861dac30ad02d29f6a0991b581/demo_runs/2026-12-07_202502/frames">original photos with labels</a></li>
+              <li>December 9 final run · <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/demo_runs/2026-12-09_233255/run.json">settings for the 4 cm adjustment</a> and <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/demo_runs/2026-12-09_233255/events.jsonl">recorded sequence</a></li>
+              <li><a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/tree/d65246fdc930cb7d846665e671057aef4e080afd/demo_runs">All recorded trials</a> and <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/demo_runs/README.md">guide to the recorded fields</a></li>
             </ul>
           </dd>
         </dl>
-        <details class="material-editor">
-          <summary>Add a project file</summary>
-          <ol>
-            <li><a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/upload/main/docs">Upload the file to the website folder on GitHub</a>.</li>
-            <li>Add a link to the uploaded file under its heading in the <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/edit/main/docs/additional-materials.html">materials page source</a>.</li>
-          </ol>
-        </details>
       </div>
     </section>
   </main>
