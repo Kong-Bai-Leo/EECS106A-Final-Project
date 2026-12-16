@@ -1,0 +1,159 @@
+{
+ "n": 8,
+ "time": 1796883816.57,
+ "clock": "2026-12-09 22:23:36",
+ "stage": "start",
+ "kind": "spill_seen",
+ "result": "SUCCESS",
+ "ok": true,
+ "outcome": "spill (0.55): 39 cm ahead, -6 cm left, 1419 cm2",
+ "raw": "frames/0008_222336_start_spill_seen_SUCCESS_raw.jpg",
+ "window": "frames/0008_222336_start_spill_seen_SUCCESS_window.jpg",
+ "state": "checking the robot",
+ "next_step": "place the robot so it sees the rag and the spill, then SPACE starts (a: no more asking)",
+ "auto": false,
+ "holding_rag": false,
+ "odom": {
+  "x": 0.5787,
+  "y": -0.0928,
+  "yaw_deg": -177.45
+ },
+ "battery_v": 11.82,
+ "arm_deg": [
+  0.7,
+  -102.4,
+  95.5,
+  45.0,
+  0.1,
+  -61.5
+ ],
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "spill_check": {
+  "age_s": 0.0124,
+  "found": true,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": [
+   {
+    "score": 0.5456,
+    "box_px": [
+     0.0831,
+     145.1016,
+     640.083,
+     479.2889
+    ],
+    "ok": true,
+    "why_not": ""
+   }
+  ],
+  "score": 0.5456,
+  "box_px": [
+   0.0831,
+   145.1016,
+   640.083,
+   479.2889
+  ],
+  "outline_px": [
+   [
+    0,
+    230
+   ],
+   [
+    0,
+    478
+   ],
+   [
+    159,
+    477
+   ],
+   [
+    173,
+    479
+   ],
+   [
+    188,
+    477
+   ],
+   [
+    609,
+    477
+   ],
+   [
+    639,
+    479
+   ],
+   [
+    639,
+    151
+   ],
+   [
+    494,
+    153
+   ],
+   [
+    230,
+    153
+   ],
+   [
+    204,
+    151
+   ],
+   [
+    117,
+    150
+   ],
+   [
+    111,
+    156
+   ],
+   [
+    114,
+    176
+   ],
+   [
+    117,
+    182
+   ],
+   [
+    118,
+    201
+   ],
+   [
+    116,
+    210
+   ],
+   [
+    92,
+    231
+   ],
+   [
+    76,
+    234
+   ],
+   [
+    55,
+    234
+   ],
+   [
+    47,
+    232
+   ]
+  ],
+  "centre_m": [
+   0.394,
+   -0.0555
+  ],
+  "area_m2": 0.1419
+ },
+ "spill_remembered_odom_m": [
+  0.1027,
+  -0.0585
+ ],
+ "spill_remembered_now_m": [
+  0.394,
+  -0.0555
+ ]
+}

@@ -1,0 +1,229 @@
+{
+ "n": 3,
+ "time": 1796883641.97,
+ "clock": "2026-12-09 22:20:41",
+ "stage": "start",
+ "kind": "spill_seen",
+ "result": "SUCCESS",
+ "ok": true,
+ "outcome": "spill (0.39): 38 cm ahead, -6 cm left, 36 cm2",
+ "raw": "frames/0003_222041_start_spill_seen_SUCCESS_raw.jpg",
+ "window": "frames/0003_222041_start_spill_seen_SUCCESS_window.jpg",
+ "state": "checking the robot",
+ "next_step": "place the robot so it sees the rag and the spill, then SPACE starts (a: no more asking)",
+ "auto": false,
+ "holding_rag": false,
+ "odom": {
+  "x": 0.5786,
+  "y": -0.0928,
+  "yaw_deg": -143.77
+ },
+ "battery_v": 11.84,
+ "arm_deg": [
+  0.8,
+  -102.4,
+  95.2,
+  44.9,
+  0.1,
+  -61.5
+ ],
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "rag": {
+  "detector": "YOLOE (text prompt)",
+  "name": "blanket",
+  "score": 0.3684,
+  "box_px": [
+   0.0,
+   74.0,
+   136.0,
+   195.0
+  ],
+  "outline_px": [
+   [
+    0,
+    74
+   ],
+   [
+    0,
+    194
+   ],
+   [
+    34,
+    194
+   ],
+   [
+    66,
+    189
+   ],
+   [
+    82,
+    189
+   ],
+   [
+    93,
+    186
+   ],
+   [
+    99,
+    186
+   ],
+   [
+    109,
+    182
+   ],
+   [
+    116,
+    182
+   ],
+   [
+    122,
+    179
+   ],
+   [
+    129,
+    178
+   ],
+   [
+    135,
+    173
+   ],
+   [
+    134,
+    165
+   ],
+   [
+    106,
+    140
+   ],
+   [
+    103,
+    134
+   ],
+   [
+    65,
+    94
+   ],
+   [
+    45,
+    89
+   ],
+   [
+    34,
+    88
+   ],
+   [
+    22,
+    81
+   ]
+  ]
+ },
+ "rag_floor": {
+  "grasp_m": [
+   0.4455,
+   0.1487
+  ],
+  "near_edge_fwd_m": 0.3506,
+  "top_height_m": 0.0595,
+  "top_cut_by_picture": false,
+  "near_edge_below_picture": false
+ },
+ "spill_check": {
+  "age_s": 0.0251,
+  "found": true,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": [
+   {
+    "score": 0.3898,
+    "box_px": [
+     325.3446,
+     175.272,
+     481.8606,
+     198.5449
+    ],
+    "ok": true,
+    "why_not": ""
+   },
+   {
+    "score": 0.2587,
+    "box_px": [
+     0.008,
+     139.6334,
+     639.8493,
+     478.5999
+    ],
+    "ok": false,
+    "why_not": "unsure"
+   }
+  ],
+  "score": 0.3898,
+  "box_px": [
+   325.3446,
+   175.272,
+   481.8606,
+   198.5449
+  ],
+  "outline_px": [
+   [
+    328,
+    190
+   ],
+   [
+    358,
+    193
+   ],
+   [
+    363,
+    192
+   ],
+   [
+    405,
+    195
+   ],
+   [
+    476,
+    190
+   ],
+   [
+    479,
+    188
+   ],
+   [
+    472,
+    184
+   ],
+   [
+    441,
+    181
+   ],
+   [
+    371,
+    180
+   ],
+   [
+    362,
+    181
+   ],
+   [
+    350,
+    185
+   ],
+   [
+    336,
+    186
+   ],
+   [
+    328,
+    188
+   ]
+  ],
+  "centre_m": [
+   0.3825,
+   -0.0648
+  ],
+  "area_m2": 0.0036
+ }
+}

@@ -1,0 +1,53 @@
+{
+ "n": 1,
+ "time": 1796777564.72,
+ "clock": "2026-12-08 16:52:44",
+ "stage": "start",
+ "kind": "step",
+ "result": "in progress",
+ "ok": null,
+ "outcome": "waiting for the first detections",
+ "raw": "frames/0001_165244_start_step_in_progress_raw.jpg",
+ "window": "frames/0001_165244_start_step_in_progress_window.jpg",
+ "state": "waiting for the first detections",
+ "next_step": null,
+ "auto": false,
+ "holding_rag": false,
+ "odom": null,
+ "battery_v": null,
+ "arm_deg": null,
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "spill_check": {
+  "age_s": 0.0769,
+  "found": false,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": [
+   {
+    "score": 0.5084,
+    "box_px": [
+     2.2869,
+     232.8379,
+     139.7114,
+     268.0621
+    ],
+    "ok": false,
+    "why_not": "too small (13 cm2)"
+   },
+   {
+    "score": 0.2708,
+    "box_px": [
+     1.8091,
+     181.7343,
+     637.832,
+     476.5505
+    ],
+    "ok": false,
+    "why_not": "unsure"
+   }
+  ]
+ }
+}

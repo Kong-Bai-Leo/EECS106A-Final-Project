@@ -1,0 +1,41 @@
+{
+ "n": 5,
+ "time": 1796700303.7,
+ "clock": "2026-12-07 19:25:03",
+ "stage": "approach the rag",
+ "kind": "rag_measure",
+ "result": "FAILED",
+ "ok": false,
+ "outcome": "rag not found (6 frames looked at)",
+ "raw": "frames/0005_192503_approach_the_rag_rag_measure_FAILED_raw.jpg",
+ "window": "frames/0005_192503_approach_the_rag_rag_measure_FAILED_window.jpg",
+ "state": "measuring",
+ "next_step": null,
+ "auto": false,
+ "holding_rag": false,
+ "odom": {
+  "x": 0.0,
+  "y": -0.0,
+  "yaw_deg": -0.05
+ },
+ "battery_v": 11.25,
+ "arm_deg": [
+  0.4,
+  -102.1,
+  95.6,
+  45.0,
+  -0.0,
+  -61.4
+ ],
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "spill_check": {
+  "age_s": 3.0347,
+  "found": false,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": []
+ }
+}

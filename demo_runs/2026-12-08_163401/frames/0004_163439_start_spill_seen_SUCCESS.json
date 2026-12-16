@@ -1,0 +1,190 @@
+{
+ "n": 4,
+ "time": 1796776479.52,
+ "clock": "2026-12-08 16:34:39",
+ "stage": "start",
+ "kind": "spill_seen",
+ "result": "SUCCESS",
+ "ok": true,
+ "outcome": "spill (0.44): 26 cm ahead, +2 cm left, 21 cm2",
+ "raw": "frames/0004_163439_start_spill_seen_SUCCESS_raw.jpg",
+ "window": "frames/0004_163439_start_spill_seen_SUCCESS_window.jpg",
+ "state": "checking the robot",
+ "next_step": "place the robot so it sees the rag and the spill, then SPACE starts (a: no more asking)",
+ "auto": false,
+ "holding_rag": false,
+ "odom": {
+  "x": -0.0,
+  "y": 0.0002,
+  "yaw_deg": -59.55
+ },
+ "battery_v": 11.54,
+ "arm_deg": [
+  0.7,
+  -89.5,
+  95.6,
+  67.3,
+  0.6,
+  -61.5
+ ],
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "spill_check": {
+  "age_s": 0.0235,
+  "found": true,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": [
+   {
+    "score": 0.4417,
+    "box_px": [
+     173.4523,
+     208.4243,
+     303.903,
+     249.2558
+    ],
+    "ok": true,
+    "why_not": ""
+   },
+   {
+    "score": 0.2944,
+    "box_px": [
+     2.2536,
+     184.3927,
+     637.7291,
+     476.4762
+    ],
+    "ok": false,
+    "why_not": "unsure"
+   }
+  ],
+  "score": 0.4417,
+  "box_px": [
+   173.4523,
+   208.4243,
+   303.903,
+   249.2558
+  ],
+  "outline_px": [
+   [
+    301,
+    227
+   ],
+   [
+    298,
+    224
+   ],
+   [
+    287,
+    220
+   ],
+   [
+    274,
+    218
+   ],
+   [
+    260,
+    218
+   ],
+   [
+    256,
+    216
+   ],
+   [
+    251,
+    217
+   ],
+   [
+    247,
+    212
+   ],
+   [
+    248,
+    211
+   ],
+   [
+    241,
+    211
+   ],
+   [
+    238,
+    216
+   ],
+   [
+    198,
+    212
+   ],
+   [
+    188,
+    214
+   ],
+   [
+    188,
+    218
+   ],
+   [
+    191,
+    217
+   ],
+   [
+    192,
+    219
+   ],
+   [
+    190,
+    220
+   ],
+   [
+    192,
+    222
+   ],
+   [
+    181,
+    229
+   ],
+   [
+    178,
+    235
+   ],
+   [
+    180,
+    238
+   ],
+   [
+    184,
+    240
+   ],
+   [
+    192,
+    241
+   ],
+   [
+    271,
+    239
+   ],
+   [
+    286,
+    236
+   ],
+   [
+    300,
+    231
+   ]
+  ],
+  "centre_m": [
+   0.2644,
+   0.0232
+  ],
+  "area_m2": 0.0021
+ },
+ "spill_remembered_odom_m": [
+  0.1993,
+  -0.2813
+ ],
+ "spill_remembered_now_m": [
+  0.2637,
+  0.0292
+ ]
+}

@@ -1,0 +1,41 @@
+{
+ "n": 4,
+ "time": 1796700301.05,
+ "clock": "2026-12-07 19:25:01",
+ "stage": "approach the rag",
+ "kind": "step",
+ "result": "in progress",
+ "ok": null,
+ "outcome": "measuring",
+ "raw": "frames/0004_192501_approach_the_rag_step_in_progress_raw.jpg",
+ "window": "frames/0004_192501_approach_the_rag_step_in_progress_window.jpg",
+ "state": "measuring",
+ "next_step": null,
+ "auto": false,
+ "holding_rag": false,
+ "odom": {
+  "x": 0.0,
+  "y": 0.0,
+  "yaw_deg": -0.05
+ },
+ "battery_v": 11.25,
+ "arm_deg": [
+  0.4,
+  -102.1,
+  95.6,
+  45.0,
+  -0.0,
+  -61.4
+ ],
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "spill_check": {
+  "age_s": 0.3843,
+  "found": false,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": []
+ }
+}

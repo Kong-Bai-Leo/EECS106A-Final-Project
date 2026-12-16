@@ -1,0 +1,59 @@
+{
+ "n": 26,
+ "time": 1796884256.29,
+ "clock": "2026-12-09 22:30:56",
+ "stage": "pick the rag (try 1)",
+ "kind": "step",
+ "result": "in progress",
+ "ok": null,
+ "outcome": "close the gripper (3 cm above the floor)",
+ "raw": "frames/0026_223056_pick_the_rag__try_1_step_in_progress_raw.jpg",
+ "window": "frames/0026_223056_pick_the_rag__try_1_step_in_progress_window.jpg",
+ "state": "close the gripper (3 cm above the floor)",
+ "next_step": null,
+ "auto": true,
+ "holding_rag": false,
+ "odom": {
+  "x": 0.1258,
+  "y": 0.0848,
+  "yaw_deg": 123.6
+ },
+ "battery_v": 11.73,
+ "arm_deg": [
+  -0.2,
+  73.0,
+  -11.0,
+  43.8,
+  1.3,
+  -32.0
+ ],
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "rag_measured": {
+  "grasp_m": [
+   0.2447,
+   0.0002
+  ],
+  "near_edge_fwd_m": 0.1447,
+  "top_height_m": 0.0835,
+  "frames_found": 6,
+  "frames": 6
+ },
+ "spill_check": {
+  "age_s": 2.1399,
+  "found": false,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": []
+ },
+ "spill_remembered_odom_m": [
+  -0.1412,
+  0.0858
+ ],
+ "spill_remembered_now_m": [
+  0.0686,
+  0.2218
+ ]
+}

@@ -1,0 +1,23 @@
+# Logitech C922 on the TurtleBot, 640x480 YUYV. Calibrated 2026-12-06 16:22 from 29 views of a
+# 8x6-inner-corner board with 25 mm squares; RMS reprojection error 0.265 px.
+# Only valid with these camera settings: focus_auto=0 (autofocus OFF), focus_absolute=0, zoom_absolute=100.
+image_width: 640
+image_height: 480
+camera_name: c922
+camera_matrix:
+  rows: 3
+  cols: 3
+  data: [666.03334, 0, 292.87462, 0, 665.11384, 241.68551, 0, 0, 1]
+distortion_model: plumb_bob
+distortion_coefficients:
+  rows: 1
+  cols: 5
+  data: [0.065381364, -0.10377081, -0.00023180151, -0.0081766898, 0]
+rectification_matrix:
+  rows: 3
+  cols: 3
+  data: [1, 0, 0, 0, 1, 0, 0, 0, 1]
+projection_matrix:
+  rows: 3
+  cols: 4
+  data: [672.10761, 0, 288.77983, 0, 0, 676.6386, 241.59891, 0, 0, 0, 1, 0]

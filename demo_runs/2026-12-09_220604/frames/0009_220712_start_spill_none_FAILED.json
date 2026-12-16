@@ -1,0 +1,176 @@
+{
+ "n": 9,
+ "time": 1796882832.77,
+ "clock": "2026-12-09 22:07:12",
+ "stage": "start",
+ "kind": "spill_none",
+ "result": "FAILED",
+ "ok": false,
+ "outcome": "no spill",
+ "raw": "frames/0009_220712_start_spill_none_FAILED_raw.jpg",
+ "window": "frames/0009_220712_start_spill_none_FAILED_window.jpg",
+ "state": "checking the robot",
+ "next_step": "place the robot so it sees the rag and the spill, then SPACE starts (a: no more asking)",
+ "auto": false,
+ "holding_rag": false,
+ "odom": {
+  "x": 0.3352,
+  "y": -0.0273,
+  "yaw_deg": 20.47
+ },
+ "battery_v": 12.09,
+ "arm_deg": [
+  0.4,
+  -102.4,
+  95.2,
+  44.9,
+  0.1,
+  -61.5
+ ],
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "rag": {
+  "detector": "YOLOE (text prompt)",
+  "name": "blanket",
+  "score": 0.2281,
+  "box_px": [
+   490.0,
+   54.0,
+   640.0,
+   233.0
+  ],
+  "outline_px": [
+   [
+    639,
+    54
+   ],
+   [
+    629,
+    62
+   ],
+   [
+    620,
+    74
+   ],
+   [
+    598,
+    96
+   ],
+   [
+    592,
+    100
+   ],
+   [
+    571,
+    123
+   ],
+   [
+    564,
+    123
+   ],
+   [
+    557,
+    120
+   ],
+   [
+    539,
+    120
+   ],
+   [
+    523,
+    122
+   ],
+   [
+    509,
+    128
+   ],
+   [
+    493,
+    140
+   ],
+   [
+    490,
+    145
+   ],
+   [
+    490,
+    163
+   ],
+   [
+    499,
+    182
+   ],
+   [
+    500,
+    216
+   ],
+   [
+    501,
+    220
+   ],
+   [
+    504,
+    223
+   ],
+   [
+    540,
+    231
+   ],
+   [
+    563,
+    232
+   ],
+   [
+    583,
+    228
+   ],
+   [
+    617,
+    226
+   ],
+   [
+    639,
+    221
+   ]
+  ]
+ },
+ "rag_floor": {
+  "grasp_m": [
+   0.3578,
+   -0.1454
+  ],
+  "near_edge_fwd_m": 0.2652,
+  "top_height_m": 0.0734,
+  "top_cut_by_picture": false,
+  "near_edge_below_picture": false
+ },
+ "spill_check": {
+  "age_s": 0.0165,
+  "found": false,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": [
+   {
+    "score": 0.2825,
+    "box_px": [
+     -0.0052,
+     144.3824,
+     639.9934,
+     479.3023
+    ],
+    "ok": false,
+    "why_not": "unsure"
+   }
+  ]
+ },
+ "spill_remembered_odom_m": [
+  0.7834,
+  0.1586
+ ],
+ "spill_remembered_now_m": [
+  0.4049,
+  0.0174
+ ]
+}

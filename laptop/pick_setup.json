@@ -1,0 +1,97 @@
+{
+ "made": "2026-12-07 16:01: reach spot from record_reach_spot.py (reach_log_saved.json)",
+ "floor": {
+  "up_cam": [
+   0.012296237557573265,
+   -0.9740326941869977,
+   -0.2260732474149616
+  ],
+  "camera_height_m": 0.055255354753741846,
+  "measured": "2026-12-07 14:38"
+ },
+ "spot": {
+  "why": "where the jaw tips touched the floor at tag 10 (touch pose below)",
+  "tag": "10",
+  "pixel": [
+   311.25,
+   270.5
+  ],
+  "ground_m": [
+   0.19887645033176218,
+   -0.0058079596147986344
+  ]
+ },
+ "touch_deg": {
+  "pose": [
+   0.4,
+   89.8,
+   -31.5,
+   44.1,
+   1.2
+  ],
+  "pan_per_m_left": -162.62199227540412,
+  "pan_per_m_left_ref": -164.66968105201582,
+  "pan_axis_fwd_m": -0.15340058970086448
+ },
+ "path_deg": {
+  "why": "lift, elbow, wrist_flex along the path the arm was moved by hand from rest to the floor",
+  "out": [
+   [
+    -80.7,
+    64.4,
+    45.0
+   ],
+   [
+    -57.6,
+    52.0,
+    44.9
+   ],
+   [
+    -38.8,
+    42.7,
+    44.9
+   ],
+   [
+    -21.3,
+    42.1,
+    44.0
+   ],
+   [
+    1.0,
+    34.7,
+    44.0
+   ],
+   [
+    20.3,
+    25.6,
+    44.0
+   ],
+   [
+    37.1,
+    16.1,
+    44.0
+   ],
+   [
+    52.9,
+    4.5,
+    44.0
+   ]
+  ],
+  "above_low": [
+   74.6,
+   -12.9,
+   44.0
+  ]
+ },
+ "gripper_deg": {
+  "closed": -61.5,
+  "open": -15.0
+ },
+ "rest_deg": [
+  0,
+  -102.8,
+  94.9,
+  45,
+  0
+ ]
+}

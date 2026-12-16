@@ -1,0 +1,354 @@
+{
+ "n": 16,
+ "time": 1796886148.11,
+ "clock": "2026-12-09 23:02:28",
+ "stage": "approach the rag",
+ "kind": "step",
+ "result": "in progress",
+ "ok": null,
+ "outcome": "drive forward 4 cm (grasp point 28 cm ahead, arm reaches 20)",
+ "raw": "frames/0016_230228_approach_the_rag_step_in_progress_raw.jpg",
+ "window": "frames/0016_230228_approach_the_rag_step_in_progress_window.jpg",
+ "state": "drive forward 4 cm (grasp point 28 cm ahead, arm reaches 20)",
+ "next_step": null,
+ "auto": true,
+ "holding_rag": false,
+ "odom": {
+  "x": 0.0857,
+  "y": -0.0414,
+  "yaw_deg": -25.66
+ },
+ "battery_v": 11.54,
+ "arm_deg": [
+  0.4,
+  -102.4,
+  94.9,
+  44.9,
+  0.0,
+  -61.4
+ ],
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "rag": {
+  "detector": "SAM 2.1, point predicted from the last measurement and the moves since",
+  "name": "SAM",
+  "score": 0.809,
+  "box_px": [
+   180.0,
+   142.0,
+   462.0,
+   303.0
+  ],
+  "outline_px": [
+   [
+    180,
+    225
+   ],
+   [
+    181,
+    234
+   ],
+   [
+    183,
+    232
+   ],
+   [
+    184,
+    235
+   ],
+   [
+    202,
+    236
+   ],
+   [
+    202,
+    238
+   ],
+   [
+    205,
+    240
+   ],
+   [
+    206,
+    246
+   ],
+   [
+    210,
+    253
+   ],
+   [
+    225,
+    265
+   ],
+   [
+    252,
+    274
+   ],
+   [
+    258,
+    274
+   ],
+   [
+    269,
+    277
+   ],
+   [
+    288,
+    277
+   ],
+   [
+    298,
+    285
+   ],
+   [
+    306,
+    289
+   ],
+   [
+    318,
+    289
+   ],
+   [
+    327,
+    287
+   ],
+   [
+    363,
+    288
+   ],
+   [
+    390,
+    296
+   ],
+   [
+    426,
+    303
+   ],
+   [
+    454,
+    303
+   ],
+   [
+    460,
+    298
+   ],
+   [
+    462,
+    293
+   ],
+   [
+    462,
+    283
+   ],
+   [
+    460,
+    275
+   ],
+   [
+    451,
+    257
+   ],
+   [
+    449,
+    242
+   ],
+   [
+    446,
+    235
+   ],
+   [
+    440,
+    227
+   ],
+   [
+    428,
+    215
+   ],
+   [
+    401,
+    199
+   ],
+   [
+    398,
+    195
+   ],
+   [
+    396,
+    195
+   ],
+   [
+    391,
+    188
+   ],
+   [
+    386,
+    185
+   ],
+   [
+    383,
+    181
+   ],
+   [
+    376,
+    179
+   ],
+   [
+    370,
+    173
+   ],
+   [
+    366,
+    172
+   ],
+   [
+    356,
+    162
+   ],
+   [
+    348,
+    151
+   ],
+   [
+    326,
+    142
+   ],
+   [
+    294,
+    142
+   ],
+   [
+    281,
+    147
+   ],
+   [
+    271,
+    154
+   ],
+   [
+    269,
+    157
+   ],
+   [
+    265,
+    158
+   ],
+   [
+    257,
+    165
+   ],
+   [
+    255,
+    165
+   ],
+   [
+    249,
+    172
+   ],
+   [
+    246,
+    173
+   ],
+   [
+    239,
+    180
+   ],
+   [
+    237,
+    180
+   ],
+   [
+    230,
+    187
+   ],
+   [
+    228,
+    187
+   ],
+   [
+    221,
+    195
+   ],
+   [
+    215,
+    197
+   ],
+   [
+    209,
+    202
+   ],
+   [
+    204,
+    203
+   ],
+   [
+    200,
+    209
+   ],
+   [
+    196,
+    209
+   ],
+   [
+    195,
+    212
+   ],
+   [
+    191,
+    214
+   ],
+   [
+    186,
+    221
+   ]
+  ]
+ },
+ "rag_floor": {
+  "grasp_m": [
+   0.2779,
+   -0.0125
+  ],
+  "near_edge_fwd_m": 0.178,
+  "top_height_m": 0.0331,
+  "top_cut_by_picture": false,
+  "near_edge_below_picture": false
+ },
+ "rag_measured": {
+  "grasp_m": [
+   0.2779,
+   -0.0125
+  ],
+  "near_edge_fwd_m": 0.1781,
+  "top_height_m": 0.0331,
+  "frames_found": 6,
+  "frames": 6
+ },
+ "spill_check": {
+  "age_s": 5.8366,
+  "found": false,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": [
+   {
+    "score": 0.3186,
+    "box_px": [
+     0.0228,
+     152.2914,
+     640.0225,
+     479.6156
+    ],
+    "ok": false,
+    "why_not": "unsure"
+   }
+  ]
+ },
+ "spill_remembered_odom_m": [
+  0.4596,
+  -0.0175
+ ],
+ "spill_remembered_now_m": [
+  0.2467,
+  0.1835
+ ]
+}

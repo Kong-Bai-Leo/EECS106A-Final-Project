@@ -1,0 +1,164 @@
+{
+ "n": 1,
+ "time": 1796703910.76,
+ "clock": "2026-12-07 20:25:10",
+ "stage": "start",
+ "kind": "step",
+ "result": "in progress",
+ "ok": null,
+ "outcome": "waiting for the first detections",
+ "raw": "frames/0001_202510_start_step_in_progress_raw.jpg",
+ "window": "frames/0001_202510_start_step_in_progress_window.jpg",
+ "state": "waiting for the first detections",
+ "next_step": null,
+ "auto": false,
+ "holding_rag": false,
+ "odom": {
+  "x": 0.0,
+  "y": 0.0001,
+  "yaw_deg": 28.22
+ },
+ "battery_v": 11.16,
+ "arm_deg": [
+  0.6,
+  -103.0,
+  95.5,
+  45.0,
+  0.2,
+  -61.5
+ ],
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "rag": {
+  "detector": "YOLOE (text prompt)",
+  "name": "blanket",
+  "score": 0.248,
+  "box_px": [
+   465.0,
+   46.0,
+   640.0,
+   171.0
+  ],
+  "outline_px": [
+   [
+    465,
+    133
+   ],
+   [
+    465,
+    149
+   ],
+   [
+    469,
+    153
+   ],
+   [
+    494,
+    158
+   ],
+   [
+    533,
+    158
+   ],
+   [
+    549,
+    156
+   ],
+   [
+    566,
+    161
+   ],
+   [
+    579,
+    162
+   ],
+   [
+    589,
+    166
+   ],
+   [
+    609,
+    169
+   ],
+   [
+    637,
+    169
+   ],
+   [
+    639,
+    168
+   ],
+   [
+    639,
+    48
+   ],
+   [
+    630,
+    46
+   ],
+   [
+    561,
+    46
+   ],
+   [
+    538,
+    49
+   ],
+   [
+    527,
+    53
+   ],
+   [
+    507,
+    65
+   ],
+   [
+    495,
+    74
+   ],
+   [
+    484,
+    85
+   ],
+   [
+    477,
+    102
+   ],
+   [
+    471,
+    125
+   ]
+  ]
+ },
+ "rag_floor": {
+  "grasp_m": [
+   0.6107,
+   -0.2325
+  ],
+  "near_edge_fwd_m": 0.5173,
+  "top_height_m": 0.093,
+  "top_cut_by_picture": false,
+  "near_edge_below_picture": false
+ },
+ "spill_check": {
+  "age_s": 0.0989,
+  "found": false,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": [
+   {
+    "score": 0.3161,
+    "box_px": [
+     62.2865,
+     126.9566,
+     107.2389,
+     141.2739
+    ],
+    "ok": false,
+    "why_not": "unsure"
+   }
+  ]
+ }
+}

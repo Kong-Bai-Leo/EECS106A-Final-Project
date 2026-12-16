@@ -1,0 +1,61 @@
+{
+ "n": 79,
+ "time": 1796884099.77,
+ "clock": "2026-12-09 22:28:19",
+ "stage": "done",
+ "kind": "spill_none",
+ "result": "FAILED",
+ "ok": false,
+ "outcome": "no spill",
+ "raw": "frames/0079_222819_done_spill_none_FAILED_raw.jpg",
+ "window": "frames/0079_222819_done_spill_none_FAILED_window.jpg",
+ "state": "DONE: wiped the spill 4 times, dropped the rag there, arm at rest",
+ "next_step": null,
+ "auto": true,
+ "holding_rag": false,
+ "odom": {
+  "x": 0.2664,
+  "y": -0.1197,
+  "yaw_deg": 156.67
+ },
+ "battery_v": 11.74,
+ "arm_deg": [
+  -0.6,
+  -102.2,
+  94.8,
+  44.9,
+  0.2,
+  -61.5
+ ],
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "spill_check": {
+  "age_s": 0.013,
+  "found": false,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": [
+   {
+    "score": 0.3055,
+    "box_px": [
+     1.7747,
+     166.6516,
+     637.4923,
+     477.558
+    ],
+    "ok": false,
+    "why_not": "unsure"
+   }
+  ]
+ },
+ "spill_remembered_odom_m": [
+  -0.0068,
+  -0.0508
+ ],
+ "spill_remembered_now_m": [
+  0.1981,
+  0.0449
+ ]
+}

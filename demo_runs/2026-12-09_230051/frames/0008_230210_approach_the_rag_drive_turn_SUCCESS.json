@@ -1,0 +1,144 @@
+{
+ "n": 8,
+ "time": 1796886130.65,
+ "clock": "2026-12-09 23:02:10",
+ "stage": "approach the rag",
+ "kind": "drive_turn",
+ "result": "SUCCESS",
+ "ok": true,
+ "outcome": "asked -12.686 deg, did -12.973 (done)",
+ "raw": "frames/0008_230210_approach_the_rag_drive_turn_SUCCESS_raw.jpg",
+ "window": "frames/0008_230210_approach_the_rag_drive_turn_SUCCESS_window.jpg",
+ "state": "turn right 13 deg (grasp point -10.0 cm sideways)",
+ "next_step": null,
+ "auto": true,
+ "holding_rag": false,
+ "odom": {
+  "x": 0.0002,
+  "y": -0.0001,
+  "yaw_deg": -24.01
+ },
+ "battery_v": 11.54,
+ "arm_deg": [
+  0.4,
+  -102.4,
+  94.9,
+  44.9,
+  0.1,
+  -61.4
+ ],
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "rag_measured": {
+  "grasp_m": [
+   0.3633,
+   -0.1057
+  ],
+  "near_edge_fwd_m": 0.2673,
+  "top_height_m": 0.0782,
+  "frames_found": 6,
+  "frames": 6
+ },
+ "spill_check": {
+  "age_s": 5.9128,
+  "found": true,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": [
+   {
+    "score": 0.5114,
+    "box_px": [
+     77.6931,
+     171.9214,
+     244.6012,
+     202.9453
+    ],
+    "ok": true,
+    "why_not": ""
+   },
+   {
+    "score": 0.2715,
+    "box_px": [
+     -0.0072,
+     146.1508,
+     639.9743,
+     479.3314
+    ],
+    "ok": false,
+    "why_not": "unsure"
+   }
+  ],
+  "score": 0.5114,
+  "box_px": [
+   77.6931,
+   171.9214,
+   244.6012,
+   202.9453
+  ],
+  "outline_px": [
+   [
+    82,
+    198
+   ],
+   [
+    108,
+    199
+   ],
+   [
+    181,
+    194
+   ],
+   [
+    202,
+    191
+   ],
+   [
+    231,
+    190
+   ],
+   [
+    238,
+    188
+   ],
+   [
+    238,
+    186
+   ],
+   [
+    235,
+    181
+   ],
+   [
+    200,
+    177
+   ],
+   [
+    119,
+    177
+   ],
+   [
+    104,
+    181
+   ],
+   [
+    95,
+    193
+   ]
+  ],
+  "centre_m": [
+   0.374,
+   0.0739
+  ],
+  "area_m2": 0.0049
+ },
+ "spill_remembered_odom_m": [
+  0.4596,
+  -0.0175
+ ],
+ "spill_remembered_now_m": [
+  0.3467,
+  0.1711
+ ]
+}

@@ -1,0 +1,297 @@
+{
+ "n": 1,
+ "time": 1796776233.23,
+ "clock": "2026-12-08 16:30:33",
+ "stage": "start",
+ "kind": "spill_seen",
+ "result": "SUCCESS",
+ "ok": true,
+ "outcome": "spill (0.59): 28 cm ahead, +9 cm left, 18 cm2",
+ "raw": "frames/0001_163033_start_spill_seen_SUCCESS_raw.jpg",
+ "window": "frames/0001_163033_start_spill_seen_SUCCESS_window.jpg",
+ "state": "waiting for the first detections",
+ "next_step": null,
+ "auto": false,
+ "holding_rag": false,
+ "odom": {
+  "x": 0.0,
+  "y": -0.0,
+  "yaw_deg": -50.15
+ },
+ "battery_v": 11.6,
+ "arm_deg": [
+  0.7,
+  -89.5,
+  95.6,
+  67.3,
+  0.6,
+  -61.5
+ ],
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "rag": {
+  "detector": "SAM 2.1, point inside YOLOE's weak outline",
+  "name": "SAM",
+  "score": 0.9259,
+  "box_px": [
+   419.0,
+   32.0,
+   540.0,
+   164.0
+  ],
+  "outline_px": [
+   [
+    519,
+    37
+   ],
+   [
+    513,
+    34
+   ],
+   [
+    499,
+    32
+   ],
+   [
+    483,
+    32
+   ],
+   [
+    458,
+    35
+   ],
+   [
+    441,
+    40
+   ],
+   [
+    430,
+    51
+   ],
+   [
+    419,
+    74
+   ],
+   [
+    422,
+    96
+   ],
+   [
+    427,
+    101
+   ],
+   [
+    431,
+    114
+   ],
+   [
+    438,
+    123
+   ],
+   [
+    441,
+    141
+   ],
+   [
+    444,
+    144
+   ],
+   [
+    445,
+    148
+   ],
+   [
+    444,
+    158
+   ],
+   [
+    446,
+    161
+   ],
+   [
+    449,
+    162
+   ],
+   [
+    449,
+    164
+   ],
+   [
+    451,
+    164
+   ],
+   [
+    451,
+    162
+   ],
+   [
+    454,
+    160
+   ],
+   [
+    456,
+    155
+   ],
+   [
+    461,
+    150
+   ],
+   [
+    465,
+    138
+   ],
+   [
+    475,
+    133
+   ],
+   [
+    484,
+    121
+   ],
+   [
+    498,
+    118
+   ],
+   [
+    511,
+    113
+   ],
+   [
+    517,
+    113
+   ],
+   [
+    539,
+    107
+   ],
+   [
+    539,
+    89
+   ],
+   [
+    534,
+    68
+   ],
+   [
+    526,
+    47
+   ]
+  ]
+ },
+ "rag_floor": {
+  "grasp_m": [
+   0.6181,
+   -0.1663
+  ],
+  "near_edge_fwd_m": 0.5215,
+  "top_height_m": 0.1045,
+  "top_cut_by_picture": false,
+  "near_edge_below_picture": false
+ },
+ "spill_check": {
+  "age_s": 0.1628,
+  "found": true,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": [
+   {
+    "score": 0.5898,
+    "box_px": [
+     10.8439,
+     198.6956,
+     156.2618,
+     234.896
+    ],
+    "ok": true,
+    "why_not": ""
+   },
+   {
+    "score": 0.2003,
+    "box_px": [
+     1.0007,
+     179.153,
+     639.1104,
+     478.266
+    ],
+    "ok": false,
+    "why_not": "unsure"
+   }
+  ],
+  "score": 0.5898,
+  "box_px": [
+   10.8439,
+   198.6956,
+   156.2618,
+   234.896
+  ],
+  "outline_px": [
+   [
+    152,
+    216
+   ],
+   [
+    149,
+    214
+   ],
+   [
+    119,
+    210
+   ],
+   [
+    105,
+    204
+   ],
+   [
+    95,
+    203
+   ],
+   [
+    83,
+    205
+   ],
+   [
+    73,
+    212
+   ],
+   [
+    23,
+    221
+   ],
+   [
+    16,
+    224
+   ],
+   [
+    13,
+    227
+   ],
+   [
+    20,
+    229
+   ],
+   [
+    49,
+    230
+   ],
+   [
+    106,
+    228
+   ],
+   [
+    140,
+    223
+   ],
+   [
+    152,
+    218
+   ]
+  ],
+  "centre_m": [
+   0.2777,
+   0.0855
+  ],
+  "area_m2": 0.0018
+ }
+}

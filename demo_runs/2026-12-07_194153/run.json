@@ -1,0 +1,147 @@
+{
+ "started": "2026-12-07 19:41:53",
+ "args": {
+  "robot": "http://192.168.1.18:8080",
+  "drive": "http://192.168.1.18:8081",
+  "prompt": "blanket",
+  "model": "yoloe-11l-seg.pt",
+  "conf": 0.03,
+  "device": null,
+  "auto": false,
+  "view_file": null,
+  "log_dir": null,
+  "grip_fractions": [
+   0.5,
+   0.25,
+   0.0
+  ],
+  "carry_pan": 90.0,
+  "record_dir": null,
+  "no_record": false,
+  "no_spill": false,
+  "holding": false,
+  "spill_at": null
+ },
+ "setup": {
+  "made": "2026-12-07 16:01: reach spot from record_reach_spot.py (reach_log_saved.json)",
+  "floor": {
+   "up_cam": [
+    0.0123,
+    -0.974,
+    -0.2261
+   ],
+   "camera_height_m": 0.0553,
+   "measured": "2026-12-07 14:38"
+  },
+  "spot": {
+   "why": "where the jaw tips touched the floor at tag 10 (touch pose below)",
+   "tag": "10",
+   "pixel": [
+    311.25,
+    270.5
+   ],
+   "ground_m": [
+    0.1989,
+    -0.0058
+   ]
+  },
+  "touch_deg": {
+   "pose": [
+    0.4,
+    89.8,
+    -31.5,
+    44.1,
+    1.2
+   ],
+   "pan_per_m_left": -162.622,
+   "pan_per_m_left_ref": -164.6697,
+   "pan_axis_fwd_m": -0.1534
+  },
+  "path_deg": {
+   "why": "lift, elbow, wrist_flex along the path the arm was moved by hand from rest to the floor",
+   "out": [
+    [
+     -80.7,
+     64.4,
+     45.0
+    ],
+    [
+     -57.6,
+     52.0,
+     44.9
+    ],
+    [
+     -38.8,
+     42.7,
+     44.9
+    ],
+    [
+     -21.3,
+     42.1,
+     44.0
+    ],
+    [
+     1.0,
+     34.7,
+     44.0
+    ],
+    [
+     20.3,
+     25.6,
+     44.0
+    ],
+    [
+     37.1,
+     16.1,
+     44.0
+    ],
+    [
+     52.9,
+     4.5,
+     44.0
+    ]
+   ],
+   "above_low": [
+    74.6,
+    -12.9,
+    44.0
+   ]
+  },
+  "gripper_deg": {
+   "closed": -61.5,
+   "open": -15.0
+  },
+  "rest_deg": [
+   0,
+   -102.8,
+   94.9,
+   45,
+   0
+  ]
+ },
+ "camera_K": [
+  [
+   666.0333,
+   0.0,
+   292.8746
+  ],
+  [
+   0.0,
+   665.1138,
+   241.6855
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "camera_D": [
+  0.0654,
+  -0.1038,
+  -0.0002,
+  -0.0082,
+  0.0
+ ],
+ "horizon_row": 87.2132
+}

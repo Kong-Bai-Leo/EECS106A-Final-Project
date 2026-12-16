@@ -1,0 +1,218 @@
+{
+ "n": 47,
+ "time": 1796700475.08,
+ "clock": "2026-12-07 19:27:55",
+ "stage": "pick the rag (try 1)",
+ "kind": "arm_try1_5_lifted",
+ "result": "SUCCESS",
+ "ok": true,
+ "outcome": "lifted straight up",
+ "raw": "frames/0047_192755_pick_the_rag__try_1_arm_try1_5_lifted_SUCCESS_raw.jpg",
+ "window": "frames/0047_192755_pick_the_rag__try_1_arm_try1_5_lifted_SUCCESS_window.jpg",
+ "state": "gripper closed (-66 deg): lifting straight up",
+ "next_step": null,
+ "auto": true,
+ "holding_rag": false,
+ "odom": {
+  "x": 0.3715,
+  "y": -0.2345,
+  "yaw_deg": -29.25
+ },
+ "battery_v": 11.23,
+ "arm_deg": [
+  1.2,
+  32.9,
+  21.0,
+  44.3,
+  0.7,
+  -66.6
+ ],
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "rag": {
+  "detector": "YOLOE (text prompt)",
+  "name": "blanket",
+  "score": 0.1002,
+  "box_px": [
+   0.0,
+   1.0,
+   640.0,
+   480.0
+  ],
+  "outline_px": [
+   [
+    0,
+    71
+   ],
+   [
+    0,
+    259
+   ],
+   [
+    18,
+    257
+   ],
+   [
+    41,
+    227
+   ],
+   [
+    45,
+    225
+   ],
+   [
+    50,
+    225
+   ],
+   [
+    62,
+    228
+   ],
+   [
+    94,
+    252
+   ],
+   [
+    100,
+    262
+   ],
+   [
+    116,
+    280
+   ],
+   [
+    125,
+    293
+   ],
+   [
+    162,
+    333
+   ],
+   [
+    173,
+    343
+   ],
+   [
+    221,
+    371
+   ],
+   [
+    244,
+    376
+   ],
+   [
+    255,
+    380
+   ],
+   [
+    271,
+    392
+   ],
+   [
+    288,
+    413
+   ],
+   [
+    301,
+    424
+   ],
+   [
+    326,
+    437
+   ],
+   [
+    374,
+    457
+   ],
+   [
+    431,
+    474
+   ],
+   [
+    450,
+    477
+   ],
+   [
+    451,
+    479
+   ],
+   [
+    639,
+    479
+   ],
+   [
+    639,
+    1
+   ],
+   [
+    74,
+    1
+   ],
+   [
+    72,
+    9
+   ],
+   [
+    59,
+    36
+   ],
+   [
+    58,
+    51
+   ],
+   [
+    52,
+    59
+   ],
+   [
+    43,
+    64
+   ],
+   [
+    32,
+    67
+   ],
+   [
+    22,
+    67
+   ]
+  ]
+ },
+ "rag_floor": {
+  "grasp_m": [
+   0.1933,
+   -0.0109
+  ],
+  "near_edge_fwd_m": 0.0935,
+  "top_height_m": 0.078,
+  "top_cut_by_picture": true,
+  "near_edge_below_picture": true
+ },
+ "rag_measured": {
+  "grasp_m": [
+   0.2234,
+   -0.01
+  ],
+  "near_edge_fwd_m": 0.1235,
+  "top_height_m": 0.0816,
+  "frames_found": 6,
+  "frames": 6
+ },
+ "spill_check": {
+  "age_s": 3.4437,
+  "found": false,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": []
+ },
+ "spill_remembered_odom_m": [
+  0.2176,
+  -0.0332
+ ],
+ "spill_remembered_now_m": [
+  -0.3126,
+  0.1004
+ ]
+}

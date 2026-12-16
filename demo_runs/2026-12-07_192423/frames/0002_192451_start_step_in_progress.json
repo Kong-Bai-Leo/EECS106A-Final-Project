@@ -1,0 +1,41 @@
+{
+ "n": 2,
+ "time": 1796700291.04,
+ "clock": "2026-12-07 19:24:51",
+ "stage": "start",
+ "kind": "step",
+ "result": "in progress",
+ "ok": null,
+ "outcome": "looking for the spill from the start (both rag and spill should be in view)",
+ "raw": "frames/0002_192451_start_step_in_progress_raw.jpg",
+ "window": "frames/0002_192451_start_step_in_progress_window.jpg",
+ "state": "looking for the spill from the start (both rag and spill should be in view)",
+ "next_step": null,
+ "auto": false,
+ "holding_rag": false,
+ "odom": {
+  "x": 0.0,
+  "y": 0.0,
+  "yaw_deg": -0.04
+ },
+ "battery_v": 11.25,
+ "arm_deg": [
+  0.4,
+  -102.1,
+  95.6,
+  45.0,
+  -0.0,
+  -61.4
+ ],
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "spill_check": {
+  "age_s": 0.4476,
+  "found": false,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": []
+ }
+}

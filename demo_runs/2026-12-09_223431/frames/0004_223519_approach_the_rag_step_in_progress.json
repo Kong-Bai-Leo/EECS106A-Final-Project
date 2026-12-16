@@ -1,0 +1,265 @@
+{
+ "n": 4,
+ "time": 1796884519.25,
+ "clock": "2026-12-09 22:35:19",
+ "stage": "approach the rag",
+ "kind": "step",
+ "result": "in progress",
+ "ok": null,
+ "outcome": "measuring",
+ "raw": "frames/0004_223519_approach_the_rag_step_in_progress_raw.jpg",
+ "window": "frames/0004_223519_approach_the_rag_step_in_progress_window.jpg",
+ "state": "measuring",
+ "next_step": null,
+ "auto": true,
+ "holding_rag": false,
+ "odom": {
+  "x": 0.0678,
+  "y": 0.1271,
+  "yaw_deg": 136.01
+ },
+ "battery_v": 11.69,
+ "arm_deg": [
+  -0.4,
+  -102.2,
+  94.9,
+  44.9,
+  0.0,
+  -61.4
+ ],
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "rag": {
+  "detector": "YOLOE (text prompt)",
+  "name": "blanket",
+  "score": 0.272,
+  "box_px": [
+   454.0,
+   32.0,
+   640.0,
+   221.0
+  ],
+  "outline_px": [
+   [
+    639,
+    34
+   ],
+   [
+    634,
+    32
+   ],
+   [
+    614,
+    32
+   ],
+   [
+    604,
+    37
+   ],
+   [
+    595,
+    47
+   ],
+   [
+    581,
+    56
+   ],
+   [
+    558,
+    58
+   ],
+   [
+    543,
+    55
+   ],
+   [
+    525,
+    54
+   ],
+   [
+    509,
+    66
+   ],
+   [
+    478,
+    100
+   ],
+   [
+    466,
+    119
+   ],
+   [
+    460,
+    132
+   ],
+   [
+    455,
+    151
+   ],
+   [
+    455,
+    198
+   ],
+   [
+    458,
+    201
+   ],
+   [
+    470,
+    206
+   ],
+   [
+    507,
+    210
+   ],
+   [
+    524,
+    210
+   ],
+   [
+    544,
+    214
+   ],
+   [
+    557,
+    214
+   ],
+   [
+    576,
+    217
+   ],
+   [
+    607,
+    214
+   ],
+   [
+    618,
+    215
+   ],
+   [
+    639,
+    220
+   ]
+  ]
+ },
+ "rag_floor": {
+  "grasp_m": [
+   0.3998,
+   -0.1512
+  ],
+  "near_edge_fwd_m": 0.3063,
+  "top_height_m": 0.0872,
+  "top_cut_by_picture": false,
+  "near_edge_below_picture": false
+ },
+ "spill_check": {
+  "age_s": 2.1723,
+  "found": true,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": [
+   {
+    "score": 0.4328,
+    "box_px": [
+     73.4145,
+     161.4813,
+     202.6037,
+     186.165
+    ],
+    "ok": true,
+    "why_not": ""
+   },
+   {
+    "score": 0.3334,
+    "box_px": [
+     0.0731,
+     138.0404,
+     640.067,
+     479.2681
+    ],
+    "ok": false,
+    "why_not": "a second spill"
+   }
+  ],
+  "score": 0.4328,
+  "box_px": [
+   73.4145,
+   161.4813,
+   202.6037,
+   186.165
+  ],
+  "outline_px": [
+   [
+    76,
+    171
+   ],
+   [
+    89,
+    177
+   ],
+   [
+    92,
+    180
+   ],
+   [
+    92,
+    182
+   ],
+   [
+    95,
+    183
+   ],
+   [
+    113,
+    183
+   ],
+   [
+    123,
+    181
+   ],
+   [
+    178,
+    177
+   ],
+   [
+    196,
+    174
+   ],
+   [
+    200,
+    172
+   ],
+   [
+    198,
+    169
+   ],
+   [
+    174,
+    166
+   ],
+   [
+    92,
+    166
+   ],
+   [
+    83,
+    167
+   ]
+  ],
+  "centre_m": [
+   0.4302,
+   0.1016
+  ],
+  "area_m2": 0.0047
+ },
+ "spill_remembered_odom_m": [
+  -0.3698,
+  0.4084
+ ],
+ "spill_remembered_now_m": [
+  0.4302,
+  0.1016
+ ]
+}

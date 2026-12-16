@@ -1,0 +1,177 @@
+{
+ "n": 42,
+ "time": 1796884024.79,
+ "clock": "2026-12-09 22:27:04",
+ "stage": "pick the rag (try 1)",
+ "kind": "arm_try1_6_aside",
+ "result": "SUCCESS",
+ "ok": true,
+ "outcome": "arm folded and turned +90 deg aside",
+ "raw": "frames/0042_222704_pick_the_rag__try_1_arm_try1_6_aside_SUCCESS_raw.jpg",
+ "window": "frames/0042_222704_pick_the_rag__try_1_arm_try1_6_aside_SUCCESS_window.jpg",
+ "state": "turning the raised arm +90 deg aside, then folding it there",
+ "next_step": null,
+ "auto": true,
+ "holding_rag": false,
+ "odom": {
+  "x": 0.3953,
+  "y": -0.171,
+  "yaw_deg": -157.43
+ },
+ "battery_v": 11.78,
+ "arm_deg": [
+  88.6,
+  -101.9,
+  95.0,
+  45.0,
+  0.4,
+  -68.1
+ ],
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "rag_measured": {
+  "grasp_m": [
+   0.2405,
+   0.002
+  ],
+  "near_edge_fwd_m": 0.1405,
+  "top_height_m": 0.0556,
+  "frames_found": 6,
+  "frames": 6
+ },
+ "spill_check": {
+  "age_s": 3.6349,
+  "found": true,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": [
+   {
+    "score": 0.4524,
+    "box_px": [
+     0.0633,
+     144.4813,
+     640.0607,
+     479.4436
+    ],
+    "ok": true,
+    "why_not": ""
+   }
+  ],
+  "score": 0.4524,
+  "box_px": [
+   0.0633,
+   144.4813,
+   640.0607,
+   479.4436
+  ],
+  "outline_px": [
+   [
+    0,
+    191
+   ],
+   [
+    0,
+    479
+   ],
+   [
+    33,
+    479
+   ],
+   [
+    48,
+    477
+   ],
+   [
+    51,
+    479
+   ],
+   [
+    138,
+    479
+   ],
+   [
+    156,
+    477
+   ],
+   [
+    160,
+    479
+   ],
+   [
+    639,
+    479
+   ],
+   [
+    639,
+    156
+   ],
+   [
+    578,
+    154
+   ],
+   [
+    566,
+    155
+   ],
+   [
+    539,
+    153
+   ],
+   [
+    472,
+    153
+   ],
+   [
+    375,
+    149
+   ],
+   [
+    371,
+    150
+   ],
+   [
+    273,
+    147
+   ],
+   [
+    211,
+    157
+   ],
+   [
+    206,
+    159
+   ],
+   [
+    169,
+    164
+   ],
+   [
+    158,
+    167
+   ],
+   [
+    129,
+    170
+   ],
+   [
+    99,
+    176
+   ]
+  ],
+  "centre_m": [
+   0.3871,
+   -0.0506
+  ],
+  "area_m2": 0.1436
+ },
+ "spill_remembered_odom_m": [
+  0.0768,
+  -0.0484
+ ],
+ "spill_remembered_now_m": [
+  0.1671,
+  -0.2355
+ ]
+}

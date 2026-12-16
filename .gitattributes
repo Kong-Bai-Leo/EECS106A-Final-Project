@@ -1,0 +1,8 @@
+# Scripts keep Linux line endings on every checkout, Windows included: the robot runs them, and bash and
+# python there choke on Windows line endings (CRLF).
+*.sh text eol=lf
+*.py text eol=lf
+# Never touch the bytes of these.
+*.pdf binary
+*.jpg binary
+*.png binary

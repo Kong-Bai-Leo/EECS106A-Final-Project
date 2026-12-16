@@ -1,0 +1,61 @@
+{
+ "n": 67,
+ "time": 1796884654.26,
+ "clock": "2026-12-09 22:37:34",
+ "stage": "drop the rag and rest",
+ "kind": "dropped",
+ "result": "SUCCESS",
+ "ok": true,
+ "outcome": "gripper opened: the rag stays on the spill",
+ "raw": "frames/0067_223734_drop_the_rag_and_rest_dropped_SUCCESS_raw.jpg",
+ "window": "frames/0067_223734_drop_the_rag_and_rest_dropped_SUCCESS_window.jpg",
+ "state": "dropping the rag",
+ "next_step": null,
+ "auto": true,
+ "holding_rag": true,
+ "odom": {
+  "x": -0.1711,
+  "y": 0.358,
+  "yaw_deg": 169.74
+ },
+ "battery_v": 11.63,
+ "arm_deg": [
+  5.0,
+  69.2,
+  -7.6,
+  43.9,
+  1.1,
+  -15.3
+ ],
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "spill_check": {
+  "age_s": 1.9285,
+  "found": false,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": [
+   {
+    "score": 0.2874,
+    "box_px": [
+     -0.0989,
+     283.935,
+     545.6635,
+     479.7703
+    ],
+    "ok": false,
+    "why_not": "unsure"
+   }
+  ]
+ },
+ "spill_remembered_odom_m": [
+  -0.4649,
+  0.4518
+ ],
+ "spill_remembered_now_m": [
+  0.2258,
+  -0.04
+ ]
+}

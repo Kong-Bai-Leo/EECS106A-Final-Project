@@ -1,0 +1,72 @@
+{
+ "n": 57,
+ "time": 1796704189.91,
+ "clock": "2026-12-07 20:29:49",
+ "stage": "go to the spill",
+ "kind": "spill_look",
+ "result": "FAILED",
+ "ok": false,
+ "outcome": "spill not in view: going by where it was remembered (28 cm ahead, -2 cm left)",
+ "raw": "frames/0057_202949_go_to_the_spill_spill_look_FAILED_raw.jpg",
+ "window": "frames/0057_202949_go_to_the_spill_spill_look_FAILED_window.jpg",
+ "state": "looking for the spill",
+ "next_step": null,
+ "auto": true,
+ "holding_rag": true,
+ "odom": {
+  "x": 0.3818,
+  "y": 0.2041,
+  "yaw_deg": 54.35
+ },
+ "battery_v": 11.12,
+ "arm_deg": [
+  88.6,
+  -101.0,
+  95.0,
+  45.2,
+  0.5,
+  -65.3
+ ],
+ "arm_reaches_m": [
+  0.1989,
+  -0.0058
+ ],
+ "frames": "floor coordinates in metres: [forward, left] of the point on the floor under the camera",
+ "spill_check": {
+  "age_s": 0.0121,
+  "found": false,
+  "detector": "Grounding DINO 'a puddle.' + SAM 2.1",
+  "candidates": [
+   {
+    "score": 0.3061,
+    "box_px": [
+     222.8735,
+     155.1327,
+     436.1507,
+     195.6151
+    ],
+    "ok": false,
+    "why_not": "unsure"
+   },
+   {
+    "score": 0.2502,
+    "box_px": [
+     220.5276,
+     169.1803,
+     639.884,
+     358.4823
+    ],
+    "ok": false,
+    "why_not": "unsure"
+   }
+  ]
+ },
+ "spill_remembered_odom_m": [
+  0.6075,
+  0.4895
+ ],
+ "spill_remembered_now_m": [
+  0.2834,
+  -0.017
+ ]
+}
