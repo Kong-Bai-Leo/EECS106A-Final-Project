@@ -88,7 +88,7 @@ main { flex: 1; }
 #results-content > .report + .report { margin-top: 2.4em; }
 .run-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2em clamp(20px, 3vw, 40px); max-width: 940px; margin: 2em 0; }
 .run-gallery figure { margin: 0; }
-.run-gallery a { display: block; }
+.run-gallery figure > a { display: block; }
 .run-gallery img { display: block; width: 100%; height: auto; border-radius: 3px; }
 .run-gallery figcaption { margin-top: .65em; color: var(--muted); line-height: 1.5; }
 .run-gallery figcaption strong { display: block; margin-bottom: .15em; color: var(--ink); }
@@ -98,6 +98,19 @@ main { flex: 1; }
 .carry-views figure, .hardware-layout figure { margin: 0; }
 .spill-detail { width: min(100%, 603px); margin: 1.1em 0; }
 .carry-views img, .hardware-layout img, .spill-detail img { display: block; width: 100%; height: auto; border-radius: 3px; }
+.vision-example { margin: 1.3em 0 1.7em; }
+.vision-example input { accent-color: #216455; width: 1.1rem; height: 1.1rem; margin: 0 .4em 0 0; vertical-align: -.15em; }
+.vision-example label { cursor: pointer; font-size: .94em; font-weight: 550; }
+.vision-example .photo-grid { margin: .65em 0 0; max-width: 100%; }
+.camera-frame { position: relative; }
+.camera-frame svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+#show-masks:not(:checked) ~ #detector-views svg { display: none; }
+.camera-frame polygon { fill: #fc4b343d; stroke: #ff6049; stroke-width: 4; }
+.camera-frame .puddle { fill: #20e4db59; stroke: #006d67; }
+.camera-frame rect { stroke: #132b42; stroke-width: 3; stroke-dasharray: 9 6; fill: none; }
+.camera-frame .target { stroke: #13261f; stroke-width: 7; stroke-linecap: round; filter: drop-shadow(0 0 2px white); }
+.camera-frame .reach { stroke: #1147cc; stroke-width: 6; fill: none; }
+.camera-frame .prompt { stroke: white; stroke-width: 3; fill: #c7008d; }
 .parts-table, .trial-table { width: 100%; border-collapse: collapse; font-size: .91em; line-height: 1.45; }
 :is(.parts-table, .trial-table) :is(th, td) { text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); padding: .55em 0; }
 :is(.parts-table, .trial-table) th { font-weight: 600; }
@@ -114,6 +127,7 @@ main { flex: 1; }
 .map-zoom { display: none; }
 .interface-details summary { width: fit-content; cursor: pointer; }
 .interface-details ul { margin: .7em 0 0; }
+.interface-details > p { margin: .6em 0 0; }
 .interface-details summary:focus-visible, .map-viewport:focus-visible { outline: 3px solid #a43e19; outline-offset: 4px; }
 #teams-content { max-width: 940px; }
 #teams-content p { max-width: 72ch; }

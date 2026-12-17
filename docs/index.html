@@ -45,10 +45,11 @@
         <div id="intro-content" class="report">
           <p>Ember Robotics lent us a TurtleBot3 Burger with a LeRobot SO-101 arm to explore how a mobile robot could clean up a spilled drink.</p>
           <p>Turning toward the rag takes the spill out of view. The robot has to remember where the spill was, park within reach of the cloth and lift it without tipping. A robot retrieving a dropped tool would face the same challenge of choosing where to park.</p>
-          <p>In seven of nine December 9 sessions, the robot made four wiping passes and released the rag. How much of the spill it reached depended on how the cloth hung from the gripper.</p>
+          <p>In seven of nine December 9 recordings, the arm made four wiping passes and released the rag. How much liquid the cloth reached depended on how it hung from the gripper. In <a href="#floor-comparison">one overhead video</a>, the arm finishes its sweep while part of the spill remains untouched.</p>
           <div class="intro-links">
             <a class="watch-link" href="#water-trial">Watch the water trial</a>
-            <a href="#floor-comparison">See where the wipe missed</a>
+            <a href="#perception">How the vision system works</a>
+            <a href="#pickup-check">How a missed grasp led to a retry</a>
           </div>
         </div>
       </div>
@@ -129,9 +130,23 @@
             <li>Lift the rag clear of the floor, keep it in the gripper through the drive, and keep the base upright.</li>
             <li>Bring the cloth into contact with the spill and leave visibly less liquid on the floor.</li>
           </ul>
-          <p>We set a 99% reliability target for arm motions. The December 9 trials let us count how often a grasp needed a second attempt. Evaluating the 99% target would require scoring each arm motion across repeated trials. <a href="#pickup-check">Pickup checks from December 9</a></p>
+          <p>Our design target was 99% reliability for individual arm motions. We logged whether the pickup spot cleared, whether the arm finished its sweeps and whether it returned to rest. These <a href="#trial-results">task milestones</a> do not establish a reliability rate for individual joint motions.</p>
 
           <h3 id="design-choices">Design choices and trade-offs</h3>
+          <h4 id="vision-design">Why use SAM if YOLOE already segments the rag?</h4>
+          <p>When we start across the floor from the rag, YOLOE can recognize its shape and give us an outline directly. Close to the cloth, a single fold can fill the image. If YOLOE loses the rag, we still know where it was at the last stop and how far the wheels have moved. We use that information to tell SAM 2.1 which point in the image to start from. A bad prediction can put the point on the floor, so the controller checks the mask before driving.</p>
+          <p>We also tried YOLOE on spills. It struggled to find the liquid consistently from our low camera angle. We switched to Grounding DINO to locate the spill. Its rectangular box included dry floor, so we gave SAM the box to trace the wet area. <a href="#perception">See the point and box prompts in one run</a>.</p>
+          <div class="photo-grid">
+            <figure>
+              <a href="./media/detection-setup.jpg"><img src="./media/detection-setup.jpg" width="1120" height="910" loading="lazy" alt="Looking over the robot's arm toward a green rag on the left and a small puddle farther ahead on the right."></a>
+              <figcaption><strong>From above</strong>We can see the shape of the puddle and the folds in the towel.</figcaption>
+            </figure>
+            <figure>
+              <a href="./media/detection-laptop.jpg"><img src="./media/detection-laptop.jpg" width="1020" height="828" loading="lazy" alt="A laptop displays a red cloth mask, a narrow cyan spill mask and a blue ring below them."></a>
+              <figcaption><strong>From 5.5 cm above the floor</strong>The spill looks like a narrow strip. The blue ring marks where the gripper can reach.</figcaption>
+            </figure>
+          </div>
+
           <h4>Use the base to line up the grasp</h4>
           <p>Our first camera-to-arm calibration missed the floor target by 3–4 cm, enough for the jaws to close beside the rag. We guided the gripper down by hand and recorded where it touched, about 20 cm in front of the camera. Now the base parks with the rag under that spot, and the arm can repeat the same reach. It takes several short moves to line up, but we can check the rag's position between moves. <a href="#grasp-calibration">How we measured the reach</a></p>
 
@@ -183,8 +198,9 @@
         <div class="section-links" role="navigation" aria-label="Implementation sections">
           <a href="#hardware">Hardware</a>
           <a href="#package-communication">Communication</a>
-          <a href="#perception">Detection</a>
+          <a href="#perception">Vision</a>
           <a href="#grasp-calibration">Calibration</a>
+          <a href="#feedback-control">Motion control</a>
           <a href="#cleaning-sequence">Full workflow</a>
         </div>
         <div id="implementation-content" class="report">
@@ -230,27 +246,68 @@
             </ul>
           </details>
           <h4 id="wheel-feedback">How the laptop knows a wheel move finished</h4>
+          <p>The laptop requests one turn or straight drive at a time. About every 50 ms, the Pi subtracts the motion reported by <code>/odom</code> from the requested motion and adjusts <code>/cmd_vel</code>. It slows as the error shrinks and commands a stop when the remaining distance falls below 3 mm or the remaining turn falls below 0.7°. The Pi checks odometry again after the wheels coast. Wheel slip can still leave the robot off target. <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/robot/drive_server.py#L114-L171">Drive loop</a></p>
           <p>After a restart on the lab network, the Pi's clock could be hours behind the laptop's. The laptop now saves the Pi's previous motion report before sending a drive or turn command. It waits until the wheels have stopped and the Pi reports a new result. If a status reply gets lost, the laptop asks for status again for about three seconds. It sends the motion command only once. <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/commit/9c396e522cf70de4940a1d54cb787f7ee92ac8e5">Wheel feedback change</a></p>
 
-          <h3 id="perception">Finding the rag and the spill</h3>
-          <p>The Raspberry Pi streams C922 frames to our GPU laptop. On the laptop, YOLOE looks for the rag and Grounding DINO periodically checks the same feed for a spill while the wheels are still. At floor level the rag has a raised edge the gripper can catch, while the liquid can look like a thin streak of reflected light. We use pretrained models for both and convert their outlines to positions on the floor. <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/demo.py">Camera and detection loop</a></p>
-          <div class="photo-grid" id="detector-views">
-            <figure>
-              <a href="./media/detection-setup.jpg"><img src="./media/detection-setup.jpg" width="1120" height="910" loading="lazy" alt="Looking over the robot's arm toward a green rag on the left and a small puddle farther ahead on the right."></a>
-              <figcaption><strong>The test surface</strong>From above, the water is a pale patch to the right of the rag. At camera height it looks like a narrow strip.</figcaption>
-            </figure>
-            <figure>
-              <a href="./media/detection-laptop.jpg"><img src="./media/detection-laptop.jpg" width="1020" height="828" loading="lazy" alt="A laptop displays a red cloth mask, a narrow cyan spill mask and a blue ring below them."></a>
-              <figcaption><strong>The laptop display</strong>Red marks the rag and cyan marks the spill. The blue ring shows where the gripper can reach the floor.</figcaption>
-            </figure>
+          <h3 id="perception">How the robot chooses a grasp and a wiping target</h3>
+          <p>Our laptop runs three pretrained models on one webcam stream. We use the rag’s <strong>near edge</strong> to choose where to grasp and the spill’s <strong>center</strong> to choose where to wipe. Toggle the outlines to compare the recorded measurements with the raw images from our <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/demo_runs/2026-12-09_233255/events.jsonl">last December 9 run</a>.</p>
+          <div class="vision-example">
+            <input type="checkbox" id="show-masks" aria-controls="detector-views" checked>
+            <label for="show-masks">Show outlines and targets</label>
+            <div class="photo-grid three-up" id="detector-views">
+              <figure>
+                <a class="camera-frame" href="./media/rag-yoloe.jpg">
+                  <img loading="lazy" src="./media/rag-yoloe.jpg" width="640" height="480" alt="At the first stop the rag is on the right, well beyond the gripper’s reach.">
+                  <svg viewBox="0 0 640 480" aria-hidden="true">
+                    <polygon points="637,117 637,129 623,147 619,143 614,142 586,127 577,126 576,124 570,123 568,121 568,116 576,108 576,105 580,98 582,86 574,67 574,64 566,49 561,46 526,44 513,35 494,35 461,52 448,53 439,56 429,55 426,53 415,53 407,57 390,74 376,81 363,91 349,98 331,113 312,125 305,133 303,138 303,153 307,159 317,167 345,167 359,177 364,178 377,186 425,186 442,190 498,189 507,187 517,180 533,181 539,185 557,186 566,190 582,194 618,195 623,192 636,168 635,158 623,147 628,141 637,141"/>
+                    <circle class="reach" cx="311" cy="270" r="12"/>
+                    <path class="target" d="M448 157l24 24m0-24l-24 24"/>
+                  </svg>
+                </a>
+                <figcaption><strong>YOLOE · 23:37:29</strong>The cross marks the grasp point. The robot needs to turn right to line it up with the blue reach circle. <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/demo_runs/2026-12-09_233255/frames/0010_233729_approach_the_rag_rag_measure_SUCCESS.json">Frame 10</a></figcaption>
+              </figure>
+              <figure>
+                <a class="camera-frame" href="./media/rag-sam.jpg">
+                  <img loading="lazy" src="./media/rag-sam.jpg" width="640" height="480" alt="Close to the robot, the towel extends past both sides of the camera image. The pink point lies on a fold near the front edge.">
+                  <svg viewBox="0 0 640 480" aria-hidden="true">
+                    <polygon points="0,2 0,319 21,320 29,325 36,326 53,333 71,334 94,338 125,337 133,341 145,340 153,337 167,337 193,329 210,320 212,316 226,304 232,306 236,305 240,308 243,307 244,310 272,314 284,313 299,302 314,281 314,272 312,271 309,262 305,258 304,253 300,250 298,245 299,242 296,240 301,239 304,244 305,250 311,250 318,256 320,254 326,257 355,256 361,254 364,255 375,283 378,287 384,290 400,292 431,291 433,295 431,299 432,300 429,302 435,306 432,308 437,315 445,319 446,321 449,320 450,321 448,323 450,323 451,325 458,327 461,326 461,328 463,327 467,331 478,335 481,333 487,336 488,338 501,341 506,344 511,344 513,346 516,345 521,348 531,349 535,351 543,350 548,353 556,352 571,354 593,354 596,352 598,353 607,351 614,342 617,321 619,317 629,308 629,304 633,301 636,296 635,293 639,289 639,247 636,244 637,242 635,240 633,233 620,224 614,217 611,217 607,211 598,203 594,202 587,196 579,192 573,191 561,185 549,176 543,173 539,174 533,172 514,158 505,157 503,155 495,153 476,153 474,151 465,150 461,147 456,146 453,142 449,140 440,138 438,135 434,133 432,129 435,109 443,106 449,101 458,84 464,60 466,58 466,47 462,32 463,22 458,8 452,1 3,0"/>
+                    <circle class="reach" cx="311" cy="270" r="12"/>
+                    <circle class="prompt" cx="284" cy="249" r="8"/>
+                    <path class="target" d="M304 225l24 24m0-24l-24 24"/>
+                  </svg>
+                </a>
+                <figcaption><strong>SAM with a point · 23:38:09</strong>The pink dot is the predicted point on the rag. SAM traces the fold around it. The grasp is now 4.7 cm beyond reach. <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/demo_runs/2026-12-09_233255/frames/0027_233809_approach_the_rag_rag_measure_SUCCESS.json">Frame 27</a></figcaption>
+              </figure>
+              <figure>
+                <a class="camera-frame" href="./media/spill-return.jpg">
+                  <img loading="lazy" src="./media/spill-return.jpg" width="640" height="480" alt="The camera sees the puddle again. The detector’s rectangular box includes dry floor around the irregular wet area.">
+                  <svg viewBox="0 0 640 480" aria-hidden="true">
+                    <rect x="76.26" y="229.98" width="418.48" height="96.59"/>
+                    <polygon class="puddle" points="483,273 480,269 459,264 435,254 354,240 322,237 246,239 238,240 221,247 177,252 174,255 176,258 176,263 174,265 159,268 153,271 153,273 157,277 155,281 145,283 132,290 79,300 78,302 84,305 120,313 131,312 136,310 152,310 170,315 206,317 219,314 240,316 271,314 295,318 304,313 337,314 358,312 405,317 431,317 452,311 477,310 479,308 478,302 471,299 463,298 459,295 465,289 478,282 482,278"/>
+                    <path class="target" d="M295 260l24 24m0-24l-24 24"/>
+                  </svg>
+                </a>
+                <figcaption><strong>SAM with a box · 23:39:04</strong>After pickup, Grounding DINO finds the dashed box. SAM traces the puddle. Its center is 19.7 cm ahead. <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/demo_runs/2026-12-09_233255/frames/0050_233904_go_to_the_spill_spill_seen_SUCCESS.json">Frame 50</a></figcaption>
+              </figure>
+            </div>
           </div>
-          <h4>The rag</h4>
-          <p><code>rag_finder.py</code> asks YOLOE for a <code>blanket</code>. From the outline, it finds where the fabric meets the floor and picks a grasp point 10 cm inside the near edge. Up close the rag can fill the image. If YOLOE loses it, we use wheel motion since the last sighting to predict a point on the cloth and give that point to SAM 2.1 to trace a new outline. <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/rag_finder.py">Rag detector</a></p>
-          <h4>The spill</h4>
-          <p><code>spill_finder.py</code> gives Grounding DINO the prompt <code>a puddle.</code> It discards boxes that reach the horizon or overlap too much of the rag. SAM 2.1 traces the liquid inside the selected box. We project that outline onto the floor and use its center as the wiping target. <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/spill_finder.py">Spill detector</a></p>
+
+          <h4 id="rag-detection">When does SAM take over from YOLOE?</h4>
+          <p>We used the text prompt <code>blanket</code> because it worked more consistently on our towel than <code>rag</code>. In frame 10, YOLOE scored the towel at 0.114. That cleared our 0.10 threshold, so the controller used YOLOE’s mask directly and skipped SAM for the rag.</p>
+          <p>If the score falls below 0.10, a weak outline can still supply a point inside the fabric. Another option, used in frame 27, is to predict the point from a previous measurement. We start 5 cm inside the last measured edge, account for the robot’s travel and rotation, then project the point into the new image. SAM traces the cloth around that point. If neither source supplies a usable point, the robot <a href="#pickup-check">looks again</a>.</p>
+          <details class="interface-details">
+            <summary>How we reject a patch of floor</summary>
+            <p>For each candidate point on the cloth, we give SAM a second point at pixel (320, 465) where we expect bare floor. A mask must exclude that pixel, cover more than 2% and less than 85% of the frame, and have a predicted mask quality of at least 0.60. This check can reject real fabric if the towel covers that floor pixel. SAM’s mask quality and YOLOE’s detection score measure different things.</p>
+            <p><a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/rag_finder.py#L130-L163">Model selection</a> · <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/picker.py#L254-L263">Updating the point after a move</a> · <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/sam.py#L34-L61">Mask checks</a></p>
+          </details>
+
+          <h4 id="spill-detection">Why give SAM a box for the spill?</h4>
+          <p>The spill can look like a thin reflection from the webcam. While the wheels are still, the laptop prompts Grounding DINO with <code>a puddle.</code> We discard boxes with scores below 0.32, boxes that reach the horizon and boxes that overlap too much of the rag. In frame 50, DINO scored the selected box at 0.55.</p>
+          <p>SAM traces the liquid inside that box. We project the outline onto the floor and compute the centroid of the resulting polygon. If SAM returns no usable outline, we project the four box corners instead. <a href="#vision-results">How much did the two estimates differ?</a></p>
+          <p><a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/spill_finder.py#L106-L140">Spill selection</a> · <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/demo.py#L105-L142">Camera loop</a></p>
           <figure class="spill-detail">
-            <img src="./media/spill-detection-detail.jpg" width="603" height="192" loading="lazy" alt="A close-up of a test spill. A blue rectangle encloses the puddle and some dry floor. A red contour follows the liquid inside the rectangle.">
-            <figcaption>In this test image the blue detection box includes dry floor above and below the puddle. The red outline gives us a tighter boundary to project onto the floor.</figcaption>
+            <img src="./media/spill-detection-detail.jpg" width="603" height="192" loading="lazy" alt="An earlier spill test. The blue detection rectangle includes dry floor above and below the red liquid contour.">
+            <figcaption>In an earlier test, the blue box included strips of dry floor on both sides of the spill. The red outline follows the liquid.</figcaption>
           </figure>
 
           <h3 id="grasp-calibration">Calibration</h3>
@@ -268,7 +325,12 @@
             </figure>
           </div>
           <h4>2. Locate the floor</h4>
-          <p>We taped ArUco markers of known size flat on the floor to measure the camera's height and tilt. For each target pixel, <code>floor.py</code> corrects lens distortion and intersects the viewing ray with the floor plane. This gives us distances forward and left of the camera. We remove the markers for cleaning runs. <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/floor.py">Floor projection</a></p>
+          <p>We taped ArUco markers flat on the floor to measure the camera’s height and tilt, then removed them. The known floor plane lets us estimate distance from a single image, provided the point we choose lies on the floor. We use the bottom edge of the towel because the top of a fold can sit several centimeters above that plane.</p>
+          <details class="interface-details">
+            <summary>How a pixel becomes a floor position</summary>
+            <p>After correcting lens distortion, we have a viewing ray <var>r</var>. Let <var>n</var> be the unit vector pointing up in camera coordinates and <var>h</var> the camera height. The floor satisfies <var>n</var> · <var>p</var> = −<var>h</var>. Substituting <var>p</var> = <var>t</var><var>r</var> gives <var>t</var> = −<var>h</var> / (<var>n</var> · <var>r</var>). We keep downward rays and express the intersection in meters forward and left of the camera.</p>
+            <p>Near the horizon, the denominator approaches zero. With our calibration, moving one pixel up along the centerline changes the estimated range by about 2.7 cm at 1 m, but only 1.2 mm at 20 cm. That is why we measure again as the base gets closer. <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/floor.py#L46-L70">Ray projection</a> · <a href="#calibration-files">Calibration data</a></p>
+          </details>
           <h4>3. Teach the gripper's reach</h4>
           <p>We guided the closed jaws down by hand until the tips touched the center of marker 10, recording the joint angles along the way. That spot was 19.9 cm forward and 0.6 cm right of the camera, near pixel (311, 271). The base lines up the rag with that point before the arm repeats the reach. <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/pick_setup.json">Measured position and joint path</a></p>
           <div class="photo-grid" id="gripper-photo">
@@ -282,8 +344,25 @@
             </figure>
           </div>
 
+          <h3 id="feedback-control">From a camera measurement to a wheel command</h3>
+          <p>We aim 10 cm into the towel along the middle of its visible width. A corner can stick out, so we estimate the near edge from a narrow band around that direction. At each stop the laptop requests six fresh frames and needs at least three valid grasp estimates. It uses their median to decide how far to turn or drive. <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/rag_finder.py#L187-L213">Grasp geometry</a> · <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/picker.py#L273-L308">Combining frames</a></p>
+          <p>When the grasp point is more than 35 cm ahead, the controller requests 70% of the planned forward step, capped at 25 cm, then looks again. If the next move would put the near edge below the picture, we stop short to measure again. Once the edge is close to the bottom of the image, we finish the approach on wheel odometry.</p>
+          <p>In <a href="#detector-views">frame 27</a>, the median grasp position was 24.6 cm ahead. The jaws reach 19.9 cm, so the base requested <strong>24.6 − 19.9 = 4.7 cm</strong> of forward motion. The wheels reported 4.6 cm. <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/demo_runs/2026-12-09_233255/events.jsonl#L27-L29">Measurement and drive log</a></p>
+          <details class="interface-details">
+            <summary>What happens when we lose the rag?</summary>
+            <p>If we have already located the rag and then miss it in three consecutive measurements, the base backs up 10 cm for a wider view. If we can still measure the rag but its near edge is cut off in most frames, we back up 8 cm. Before the first sighting there is no position to fall back on, so the controller asks the operator to put the rag in view. <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/picker.py#L470-L502">Recovery logic</a> · <a href="#pickup-check">A recorded recovery</a></p>
+          </details>
+          <h4 id="arm-control">How low to close the jaws</h4>
+          <p>We estimate the height of a fold by assuming its top is as far away as the grasp point. The arm follows the joint angles we taught by hand. Forward kinematics gives the tip height along that path, and a binary search between two poses finds the joint angles for the desired height. <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/arm_path.py#L27-L59">Arm path interpolation</a></p>
+          <p>The jaws first aim halfway down the fold. A tall fold behind the grasp point can make us close too high. If the camera still sees the rag at the pickup spot, we realign and try a quarter of the estimated height. A third attempt targets 1 cm above the floor. The arm can stop descending early when the joints fall behind the command, a sign of contact. <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/robot_link.py#L138-L171">Contact check</a> · <a href="#pickup-check">A missed grasp and retry</a></p>
           <h4 id="wipe-reach">Where the cloth touches down</h4>
-          <p>The cloth hangs back toward the robot as the jaws come down. For a wipe, the controller now aims the base 4 cm closer to the spill so the cloth can reach the center. It uses the same adjustment to calculate how far to turn the arm sideways. The distance is adjustable in centimeters with <code>--wipe-closer</code>. <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/commit/3fb5df4bd6669fd95d2f70c688baa2ddf7aee884">Wipe approach change</a></p>
+          <p>We save the spill center in the wheel odometry frame, accounting for the camera sitting about 8 cm ahead of the axle. We keep that position fixed while approaching the rag. After pickup, we transform the saved point back into camera coordinates. In the final December 9 run, this put the spill 19 cm to our left, outside the image. The base turned 60° left and the webcam found the spill 19.7 cm ahead. <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/floor.py#L92-L112">Coordinate transforms</a> · <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/demo_runs/2026-12-09_233255/events.jsonl#L46-L50">Turn and reacquisition</a></p>
+          <details class="interface-details">
+            <summary>Why keep the spill position fixed during pickup?</summary>
+            <p>On the way to the towel, the detector sometimes drew a box across the entire width of the image. In <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/demo_runs/2026-12-09_233255/events.jsonl#L17">frame 17</a>, that detection put the spill 2 cm to the right. Wheel odometry placed the original spill 19 cm to the left. Keeping the saved position prevented a 21 cm sideways shift in our target.</p>
+            <p>Once the robot is carrying the rag, it can update the target with the wheels stopped and the arm folded. A shift of more than 15 cm needs a second sighting within 15 cm of the new location and within 20 seconds. We reject shifts over 40 cm even if they repeat. <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/picker.py#L312-L339">How the controller checks a new sighting</a></p>
+          </details>
+          <p>The cloth hangs toward the wheels, so in that run we shortened the assumed reach by 4 cm, from 19.9 to 15.9 cm for a straight approach. The controller requested another 3.8 cm of travel. The arm then lowered the cloth to the height at which the jaws had closed and swept 18° to either side of the target. A different fold can change where the cloth lands, but the offset stays fixed. <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/demo_runs/2026-12-09_233255/events.jsonl#L51-L69">Return and wipe log</a> · <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/picker.py#L638-L672">Stopping rule</a></p>
 
           <h3 id="cleaning-sequence">One cleaning run, step by step</h3>
           <p><code>picker.py</code> sequences the moves. The operator can advance one step at a time or switch to automatic mode. <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/picker.py">Cleaning controller</a></p>
@@ -299,7 +378,7 @@
           </figure>
           <ol>
             <li>With both targets visible, the operator starts the run. The controller saves the spill's center in wheel-odometry coordinates so it can return after turning toward the rag.</li>
-            <li>The base turns and drives in short steps, checking the grasp point between moves. Once the rag's near edge drops below the image, wheel odometry guides the final approach.</li>
+            <li>The base turns and drives in short steps, checking the grasp point between moves. Wheel odometry guides the final step when the edge is about to leave the image.</li>
             <li>The arm follows the taught path, closes its jaws and lifts the rag. It turns the cloth aside and folds. The camera checks the pickup spot. If the cloth is still there, the controller tries a lower grasp, up to three attempts in total.</li>
             <li>The robot drives toward the saved spill position and corrects it when the camera sees the liquid again. Near the spill the base drives straight until the cloth can reach it, and the arm turns to take up the sideways offset.</li>
             <li>The gripper lowers to the height where it closed on the cloth. The arm sweeps across the spill four times in alternating directions, releases the rag there and folds to rest.</li>
@@ -319,6 +398,13 @@
       </header>
       <div class="content">
         <div id="results-content">
+          <div class="section-links" role="navigation" aria-label="Results sections">
+            <a href="#floor-comparison">Wipe coverage</a>
+            <a href="#trial-results">Trial counts</a>
+            <a href="#pickup-check">Recovery sequence</a>
+            <a href="#vision-results">Vision records</a>
+            <a href="#december-7">December 7 demo</a>
+          </div>
           <div class="report">
             <h3 id="floor-comparison">Where the cloth landed</h3>
             <p>On December 9, the robot finished four wiping passes and released the rag in seven of nine recorded sessions. The videos show why we also need to check the floor. The gripper can finish its path while the cloth misses part of the spill.</p>
@@ -357,31 +443,59 @@
             <p><a href="#dark-spill">Watch the 30-second overhead clip</a>. In <a href="https://drive.google.com/file/d/13vIVmUTVUg291n1R7X53kyZ5BLzhFC9P/view?usp=drivesdk">another dark-spill recording</a>, a teammate lifts the cloth near the end, revealing residue underneath. We did not measure the volume of liquid left after each run.</p>
           </div>
           <div class="report">
-            <h3 id="trial-results">December 8 and 9 trials</h3>
-            <p>We counted how far the robot got in each recording, including setup sessions and runs we stopped by hand. Each row shows the number of sessions that reached that point.</p>
+            <h3 id="trial-results">How far did the robot get?</h3>
+            <p>We counted each recording once per milestone, including setup sessions and manual stops. The logs tell us which actions the robot completed. We used the overhead videos to check where the cloth touched the spill.</p>
             <table class="trial-table" aria-labelledby="trial-results">
               <thead><tr><th scope="col">Recorded milestone</th><th scope="col">Dec 8</th><th scope="col">Dec 9</th></tr></thead>
               <tbody>
                 <tr><th scope="row">Sessions recorded</th><td>7</td><td>9</td></tr>
-                <tr><th scope="row">Camera confirmed a pickup</th><td>0</td><td>8</td></tr>
+                <tr><th scope="row">Attempted a grasp</th><td>0</td><td>8</td></tr>
+                <tr><th scope="row">Passed the camera check on the first grasp</th><td>0</td><td>5</td></tr>
+                <tr><th scope="row">Passed the camera check within two grasps</th><td>0</td><td>8</td></tr>
                 <tr><th scope="row">Finished four sweeps and released the rag</th><td>0</td><td>7</td></tr>
                 <tr><th scope="row">Returned the arm to rest after release</th><td>0</td><td>5</td></tr>
               </tbody>
             </table>
-            <p>Two December 8 sessions timed out while approaching the rag. On December 9, two sessions ended with a manual stop after the gripper opened. In the five that continued through arm rest, the time from saving the spill position to finishing ranged from 2 minutes 7 seconds to 3 minutes 46 seconds. <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/tree/d65246fdc930cb7d846665e671057aef4e080afd/demo_runs">Trial archive</a> · <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/demo_runs/2026-12-09_222907/events.jsonl">Example of a manual stop</a></p>
+            <p>Five December 9 runs went from saving the spill position to returning the arm to rest. They took between 2 minutes 7 seconds and 3 minutes 46 seconds. The other four recordings include a startup stop and three manual stops.</p>
+            <details class="interface-details">
+              <summary>Where the other recordings ended</summary>
+              <ul>
+                <li>On December 8, two sessions timed out during the approach. The other five ended before a recorded grasp attempt. <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/tree/d65246fdc930cb7d846665e671057aef4e080afd/demo_runs">Trial archive</a></li>
+                <li>On December 9, the controller <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/demo_runs/2026-12-09_225903/events.jsonl#L2">blocked one start</a> because the arm was still unfolded.</li>
+                <li>We stopped one run <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/demo_runs/2026-12-09_230051/events.jsonl#L73-L77">before the first sweep</a>. In the <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/demo_runs/2026-12-09_222907/events.jsonl#L83-L88">22:29 session</a> and the <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/demo_runs/2026-12-09_223431/events.jsonl#L64-L69">22:34 session</a>, we stopped after release but before the arm returned to rest.</li>
+              </ul>
+            </details>
 
-            <h4 id="pickup-check">When the first grasp missed</h4>
-            <p>Five of the eight December 9 pickups passed the camera check on the first try. In the other three, the rag was still on the floor, so the controller lowered the jaws for a second grasp. All three passed the next check. These frames show one of those retries through the robot's webcam. <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/demo_runs/2026-12-09_215409/events.jsonl">Pickup and retry log</a></p>
+            <h3 id="pickup-check">Two recoveries in one run</h3>
+            <p>Five of eight first grasps passed the camera check on December 9. The remaining three passed after a lower second grasp. In the first run, the robot had to recover twice. It lost track of the towel on approach and then closed the jaws without picking it up.</p>
             <div class="run-gallery">
               <figure>
+                <a href="./media/rag-lost.jpg"><img src="./media/rag-lost.jpg" width="640" height="480" loading="lazy" alt="A crumpled towel fills the upper part of the frame and extends beyond its top edge."></a>
+                <figcaption><strong>21:57:19 · Lost track</strong>The rag is visible, but the controller could not estimate a grasp point in <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/demo_runs/2026-12-09_215409/events.jsonl#L18-L21">three consecutive measurements</a>.</figcaption>
+              </figure>
+              <figure>
+                <a href="./media/rag-reacquired.jpg"><img src="./media/rag-reacquired.jpg" width="640" height="480" loading="lazy" alt="After backing up, the camera sees the whole towel with a strip of floor in front of it."></a>
+                <figcaption><strong>21:57:24 · Reacquired the rag</strong>The wheels reported <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/demo_runs/2026-12-09_215409/events.jsonl#L22-L25">9.9 cm of backward travel</a>. All six new frames gave a grasp estimate. The median target was 41 cm ahead.</figcaption>
+              </figure>
+              <figure>
                 <a href="./media/pickup-first-miss.jpg"><img src="./media/pickup-first-miss.jpg" width="640" height="480" loading="lazy" alt="A pale folded rag still covers the pickup spot in front of the webcam."></a>
-                <figcaption><strong>After the first grasp</strong> The arm has already lifted and folded aside. The rag stayed on the floor.</figcaption>
+                <figcaption><strong>21:58:30 · Missed the grasp</strong>The jaws closed <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/demo_runs/2026-12-09_215409/events.jsonl#L42-L49">4.6 cm above the floor</a>. After the arm folded aside, the camera still saw the towel at the pickup spot.</figcaption>
               </figure>
               <figure>
                 <a href="./media/pickup-second-clear.jpg"><img src="./media/pickup-second-clear.jpg" width="640" height="480" loading="lazy" alt="The same webcam now sees the bare light-colored surface where the rag lay."></a>
-                <figcaption><strong>After the second grasp</strong> A minute later, the pickup spot was clear. The controller started the return to the spill.</figcaption>
+                <figcaption><strong>21:59:29 · Retried lower</strong>The jaws closed <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/demo_runs/2026-12-09_215409/events.jsonl#L58-L68">2.3 cm above the floor</a>. This time the pickup spot was clear, so the controller started the return to the spill.</figcaption>
               </figure>
             </div>
+            <p>For the <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/picker.py#L617-L631">pickup check</a>, we look for the rag again after the arm folds aside. If we detect it within 12 cm of the pickup spot or see its near edge cut off in most frames, we retry. A missed detection or a rag pushed out of view can also leave the spot looking clear. This check cannot confirm a secure grip.</p>
+
+            <h3 id="vision-results">What the vision records show</h3>
+            <p><strong>Rag tracking.</strong> In all eight December 9 approaches that reached a grasp, the first saved measurement showed a YOLOE mask. The last one before the first grasp showed SAM using a point predicted from wheel motion. The logs show when the controller used each model. They cannot tell us how many pickups would have worked with YOLOE alone.</p>
+            <p><strong>Spill location.</strong> We used the saved detections at the start of those eight runs to compare the DINO box with the SAM mask. On the floor, the box covered about twice the estimated area of the mask, yet their centers were typically only a few millimeters apart. The true spill boundaries were never measured, so we cannot rank the two estimates by accuracy.</p>
+            <details class="interface-details">
+              <summary>How we compared the box and mask in eight recordings</summary>
+              <p>For each <code>spill_fixed</code> event we projected the four box corners onto the calibrated floor and calculated the polygon’s area and centroid. We compared those values with the area and centroid logged for the mask. The median of the eight box-to-mask area ratios was <strong>2.16</strong>. The median distance between paired centroids was <strong>4.2 mm</strong>.</p>
+              <p><a href="./media/dec9-vision.csv" download>Download the measurements and source links (CSV)</a> · <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/spill_finder.py#L88-L104">Floor area and centroid calculation</a></p>
+            </details>
 
             <h3 id="december-7">December 7 demonstration</h3>
             <p>On December 7, the robot picked up the rag on its first attempt, carried it to the spill and made four alternating wiping passes. It released the rag over the spill and folded the arm. About 2 minutes 21 seconds elapsed from the moment the controller saved the spill position to the end of the run. <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/679bb869e8894c861dac30ad02d29f6a0991b581/demo_runs/2026-12-07_202502/events.jsonl">Read the event log.</a></p>
@@ -421,21 +535,13 @@
       </header>
       <div class="content">
         <div id="conclusion-content" class="report">
-          <h3>How well did it clean?</h3>
-          <p>The robot could find both targets with one webcam, pick up the rag, return to the spill and wipe. In seven of nine December 9 sessions it completed all four sweeps and released the cloth. The <a href="#floor-comparison">overhead footage</a> also shows a clear limit. A sweep could leave part of the spill untouched, even when the arm finished every move.</p>
-          <h3>Where to park for pickup</h3>
-          <p>Our original camera-to-arm calibration was off by 3–4 cm near the floor. At that scale the gripper could land beside the cloth. We guided the arm down by hand and recorded where the jaws actually touched. The base could then line up the rag with that spot. On December 7, the first grasp lifted the rag. On December 9, the camera caught three first grasps that left the cloth behind. Each time a lower second grasp cleared the pickup spot. <a href="#pickup-check">See a missed grasp and its retry.</a></p>
-
-          <h3>What interrupted a run</h3>
-          <p>In an early trial the battery ran out while the robot was carrying the rag. A long fold could also drag on the floor and catch under a wheel. Turning the arm aside kept the webcam clear, but the length of fabric hanging below the jaws still depended on where the robot grabbed it.</p>
-          <p>On December 7, the robot briefly lost sight of the spill on the return trip. Saving the spill position at the start gave it a direction to turn until the camera picked it up again. <a href="#run-frames">See the return to the spill.</a></p>
-
-          <h3>Where the cloth lands</h3>
-          <p>With the jaws aimed at the center of the spill, the hanging cloth came down on its near edge. The last December 9 run used a stopping point 4 cm closer and reached all four passes, release and rest. To find out how much the adjustment helped, we need to measure the water left on the floor. <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/tree/d65246fdc930cb7d846665e671057aef4e080afd/demo_runs/2026-12-09_233255">Final run settings and event log</a></p>
-
-          <h3>What we would test next</h3>
-          <p>We would compare our current grasp point with one chosen by detecting a raised crease. With flat, folded and bunched towels, we would count first attempts that hold through the drive and check how much cloth drags near the wheels.</p>
-          <p>For each wipe test, we would start with a known amount of liquid, lift the rag after the fourth pass and weigh a dry pad before and after blotting the floor. The change in mass would tell us how much liquid remained. We would also test wet and dry patches under the same glare to find out when reflections fool the detector.</p>
+          <h3>Where feedback helped</h3>
+          <p>With one webcam, the robot could lose sight of a target and still continue. On the way to the rag, the base could back up for a wider view. After a missed grasp, it could lower the jaws and try again. On the way back, the saved spill position told the base which way to turn until the puddle came back into view. <a href="#pickup-check">Pickup recovery</a> · <a href="#run-frames">Return to the spill</a></p>
+          <h3>What the robot could not check</h3>
+          <p>We controlled where the jaws went. The cloth could hang back, drag near a wheel or land short of the spill. In the <a href="#dark-spill">dark liquid video</a>, the arm finished its sweeps while the far side of the spill stayed wet. The controller used the same four sweeps regardless of the remaining liquid.</p>
+          <p>In our <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/tree/d65246fdc930cb7d846665e671057aef4e080afd/demo_runs/2026-12-09_233255">last recorded run</a>, we moved the stopping point 4 cm closer to compensate for the cloth hanging back. The robot completed the sequence. We did not measure how much liquid remained, so we cannot say how much the adjustment helped.</p>
+          <h3>What we would change</h3>
+          <p>We would add a check that the cloth stays in the gripper during the drive. After wiping, we would lift it clear of the spill so the camera could inspect the floor before the robot decides to stop.</p>
         </div>
       </div>
     </section>
@@ -542,6 +648,7 @@
               <ul>
                 <li><a href="#water-trial">Water trial with chapter links</a> · <a href="#dark-spill">Overhead wiping clip</a> · <a href="#project-video">Original demo</a></li>
                 <li><a href="#floor-comparison">Frames from the two trials</a> · <a href="https://drive.google.com/drive/folders/1ySTGTDTTve2BW0JaaguV-XUlmrFgYnEe">Team photos and raw recordings on Google Drive</a></li>
+                <li><a href="#vision-results">December 9 vision analysis</a> · <a href="./media/dec9-vision.csv" download>Recorded detector choices and spill measurements (CSV)</a></li>
                 <li>December 7 demonstration · <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/679bb869e8894c861dac30ad02d29f6a0991b581/demo_runs/2026-12-07_202502/events.jsonl">event log</a> and <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/tree/679bb869e8894c861dac30ad02d29f6a0991b581/demo_runs/2026-12-07_202502/frames">original photos with labels</a></li>
                 <li>December 9 final run · <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/demo_runs/2026-12-09_233255/run.json">settings for the 4 cm adjustment</a> and <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/demo_runs/2026-12-09_233255/events.jsonl">recorded sequence</a></li>
                 <li><a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/tree/d65246fdc930cb7d846665e671057aef4e080afd/demo_runs">All recorded trials</a> and <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/demo_runs/README.md">guide to the recorded fields</a></li>
