@@ -129,6 +129,13 @@ main { flex: 1; }
 .interface-details ul { margin: .7em 0 0; }
 .interface-details > p { margin: .6em 0 0; }
 .interface-details summary:focus-visible, .map-viewport:focus-visible { outline: 3px solid #a43e19; outline-offset: 4px; }
+.simulation-example { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 1em clamp(20px, 3vw, 44px); align-items: start; margin: 1.35em 0; }
+.simulation-example figure, .simulation-example p:last-child { margin: 0; }
+.simulation-example video { display: block; width: 100%; height: auto; border-radius: 4px; background: var(--ink); }
+.simulation-example figcaption { margin-top: .55em; font-size: .95rem; line-height: 1.5; color: var(--muted); }
+.simulation-example h4 { margin-top: 0; }
+.interface-details .parts-table, .report .simulation-links { margin-top: .9em; }
+.simulation-links { font-size: .92em; }
 #teams-content { max-width: 940px; }
 #teams-content p { max-width: 72ch; }
 .team-photo { display: block; margin-top: 1.35em; }
@@ -166,7 +173,7 @@ footer { margin-top: auto; border-top: 1px solid var(--line); }
   .package-map:has(.map-zoom input:checked) .map-viewport img { min-width: 1040px; }
 }
 @media (max-width: 780px) {
-  .hardware-layout { grid-template-columns: 1fr; max-width: 72ch; }
+  .hardware-layout, .simulation-example { grid-template-columns: 1fr; max-width: 72ch; }
   .intro-layout, .video-story, #dark-spill { grid-template-columns: 1fr; }
   .intro-photo { grid-column: auto; grid-row: auto; justify-self: center; max-width: 360px; }
   .video-story { gap: 1.4em; }

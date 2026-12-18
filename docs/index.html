@@ -202,6 +202,7 @@
           <a href="#grasp-calibration">Calibration</a>
           <a href="#feedback-control">Motion control</a>
           <a href="#cleaning-sequence">Full workflow</a>
+          <a href="#simulation">Simulation</a>
         </div>
         <div id="implementation-content" class="report">
           <h3 id="hardware">Hardware and parts</h3>
@@ -384,6 +385,40 @@
             <li>The gripper lowers to the height where it closed on the cloth. The arm sweeps across the spill four times in alternating directions, releases the rag there and folds to rest.</li>
           </ol>
           <p><a href="#run-frames">December 7 camera frames</a> · <a href="#trial-results">December 8 and 9 results</a> · <a href="#source-files">Source code and launch files</a></p>
+
+          <h3 id="simulation">Testing without the TurtleBot</h3>
+          <p>After our last lab session, we built a simulator so we could keep developing and testing our controller without the TurtleBot. We followed the approach from EECS 106A Homework 10 by running each scenario on a laptop, recording the base pose and arm joint angles, and replaying the motion in Swift.</p>
+          <div class="simulation-example">
+            <figure>
+              <video controls playsinline preload="none" width="960" height="640" poster="./media/swift-replay.jpg" aria-label="Simulation of a missed pickup and a brief camera outage" aria-describedby="simulation-caption">
+                <source src="./media/swift-replay.mp4" type="video/mp4">
+                <a href="./media/swift-replay.mp4">Download the Swift replay</a>
+              </video>
+              <figcaption id="simulation-caption">Swift replay at 8× speed. The green square marks the pickup spot and the blue circle marks the spill. Both markers stay fixed.</figcaption>
+            </figure>
+            <div>
+              <h4>What if the camera cuts out after a grasp?</h4>
+              <p>Our original controller could mistake a missing camera feed for a clear pickup spot. We changed it to wait for six fresh frames and check once more without moving if the evidence is unclear.</p>
+              <p>In the replay, we restore the feed after the first check. All six detections still place the towel at the pickup spot, so the arm tries again at 2.0 cm above the floor, down from 3.9 cm. When we keep the camera offline for both checks, the robot stops.</p>
+            </div>
+          </div>
+          <p>We tested the revised pickup check in simulation only. We took the starting pose and target locations from <a href="#pickup-check">a December 9 run</a> and fed simulated detections to our pickup and drive code. These tests tell us when the controller retries or stops. Measuring grip reliability and liquid removal still requires the physical robot.</p>
+          <details class="interface-details">
+            <summary>Controller decisions in all seven simulations</summary>
+            <table class="parts-table" aria-label="Controller behavior with simulated inputs">
+              <thead><tr><th scope="col">Test condition</th><th scope="col">Controller response</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Clear pickup spot</th><td>Proceed after one grasp and command four sweeps.</td></tr>
+                <tr><th scope="row">First grasp misses</th><td>Retry lower, then proceed when the spot looks clear.</td></tr>
+                <tr><th scope="row">Brief camera outage</th><td>Wait in place, confirm the miss and retry lower.</td></tr>
+                <tr><th scope="row">Camera stays offline</th><td>Stop after two inconclusive checks.</td></tr>
+                <tr><th scope="row">Frozen frame</th><td>Count the repeated frame once and stop after the recheck.</td></tr>
+                <tr><th scope="row">Three missed grasps</th><td>Stop after the third attempt without wiping.</td></tr>
+                <tr><th scope="row">Lost wheel odometry</th><td>Stop the base during approach, before the first grasp.</td></tr>
+              </tbody>
+            </table>
+          </details>
+          <p class="simulation-links"><a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project#offline-controller-simulation">Run the simulator</a> · <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/979bb866a1e0ffe4037154fba23b711ac6c13d8d/laptop/tests/turtlebot_swift.py">Simulation code</a> · <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/979bb866a1e0ffe4037154fba23b711ac6c13d8d/laptop/picker.py#L650-L681">Revised pickup check</a></p>
         </div>
       </div>
     </section>
@@ -486,7 +521,7 @@
                 <figcaption><strong>21:59:29 · Retried lower</strong>The jaws closed <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/demo_runs/2026-12-09_215409/events.jsonl#L58-L68">2.3 cm above the floor</a>. This time the pickup spot was clear, so the controller started the return to the spill.</figcaption>
               </figure>
             </div>
-            <p>For the <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/picker.py#L617-L631">pickup check</a>, we look for the rag again after the arm folds aside. If we detect it within 12 cm of the pickup spot or see its near edge cut off in most frames, we retry. A missed detection or a rag pushed out of view can also leave the spot looking clear. This check cannot confirm a secure grip.</p>
+            <p>For the <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/picker.py#L617-L631">pickup check</a> in these trials, we looked for the rag again after the arm folded aside. If we detected it within 12 cm of the pickup spot or saw its near edge cut off in most frames, we retried. A missed detection or a rag pushed out of view could also leave the spot looking clear. This check could not confirm a secure grip. We later <a href="#simulation">tested a revised check in simulation</a>.</p>
 
             <h3 id="vision-results">What the vision records show</h3>
             <p><strong>Rag tracking.</strong> In all eight December 9 approaches that reached a grasp, the first saved measurement showed a YOLOE mask. The last one before the first grasp showed SAM using a point predicted from wheel motion. The logs show when the controller used each model. They cannot tell us how many pickups would have worked with YOLOE alone.</p>
@@ -613,6 +648,7 @@
             <dt>Code and launch files</dt>
             <dd id="source-files">
               <ul>
+                <li><a href="#simulation">Swift replay</a> · <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project#offline-controller-simulation">Offline simulation instructions</a> · <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/979bb866a1e0ffe4037154fba23b711ac6c13d8d/laptop/tests/test_pickup.py">Pickup tests</a></li>
                 <li><a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/demo.py">Demo entry point</a> and <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/picker.py">pickup and wipe controller</a></li>
                 <li><a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/rag_finder.py">Rag detector</a> and <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/spill_finder.py">spill detector</a></li>
                 <li><a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/robot/tag_follow.py">Camera and arm service</a> and <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/robot/drive_server.py">wheel controller</a></li>

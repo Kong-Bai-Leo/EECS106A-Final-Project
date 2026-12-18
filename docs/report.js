@@ -19,11 +19,9 @@ function highlightSection() {
   }
   if (next === current) return;
 
-  if (current.section.id === 'video') {
-    videos.forEach(video => {
-      if (video !== document.pictureInPictureElement) video.pause();
-    });
-  }
+  current.section.querySelectorAll('video').forEach(video => {
+    if (video !== document.pictureInPictureElement) video.pause();
+  });
   current.link.removeAttribute('aria-current');
   current = next;
   current.link.setAttribute('aria-current', 'location');
