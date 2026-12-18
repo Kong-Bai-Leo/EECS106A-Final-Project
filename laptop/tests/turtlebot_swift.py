@@ -78,7 +78,7 @@ drive = load_drive()
 
 
 class Simulation:
-    def __init__(self, case, *, missed_frames=None):
+    def __init__(self, case, *, missed_frames=None, smooth=True):
         self.case = case
         self.x, self.y = START["x"], START["y"]
         self.yaw = math.radians(START["yaw_deg"])
@@ -101,6 +101,7 @@ class Simulation:
         a = self.arm = fake_robot.FakeRobot.__new__(fake_robot.FakeRobot)
         a.lock, a.hiccups, a.status_count = threading.Lock(), False, 0
         a.mode, a.torque, a.speed, a.target = "idle", False, 30.0, None
+        a.smooth, a.trajectory, a.path_id = smooth, None, 0
         a.t_arm, a.q, a.cmd = self.now, list(fake_robot.REST), list(fake_robot.REST)
         a.note = lambda *a, **k: None
         d = self.base = drive.Drive.__new__(drive.Drive)
@@ -318,11 +319,11 @@ EXPECTED = {
 }
 
 
-def exercise():
+def exercise(*, smooth=True):
     results = []
     print("Scenario                         pickup  repick  rechecks  wipes  drop error   decision")
     for case, (initial, repicks, checks, wipes, label) in EXPECTED.items():
-        s = Simulation(case).run()
+        s = Simulation(case, smooth=smooth).run()
         done = s.pk.state.startswith("DONE")
         error = math.dist(s.drops[1], TOWEL) if len(s.drops) == 2 else None
         distance = f"{error * 1000:.1f} mm" if error is not None else "-"
@@ -367,11 +368,11 @@ def exercise():
     return results
 
 
-def sweep_misses():
+def sweep_misses(*, smooth=True):
     """With the rag still on the floor, suppress the first N detector outputs after lifting."""
     print("Missed frames  Initial grasps  Wipe commands  Decision")
     for n in range(13):
-        s = Simulation("first miss", missed_frames=n).run()
+        s = Simulation("first miss", missed_frames=n, smooth=smooth).run()
         went_to_spill = any(phase == "go to the spill" for _, phase, *_ in s.commands)
         # Two six-frame checks allow at most nine missed detections before
         # fewer than three observations remain to confirm the miss.
@@ -386,7 +387,7 @@ def sweep_misses():
         print(f"{n:>13}  {s.initial_grasps:>14}  {s.wipes:>13}  {decision}")
 
 
-def replay(runs, show):
+def replay(runs, show, speed=6):
     """Swift renders outputs after simulation, as in HW10. It never drives a motor."""
     import swift
     import spatialgeometry as sg
@@ -446,7 +447,7 @@ def replay(runs, show):
             if state.startswith("DONE") and len(s.drops) == 2:
                 state = f"Rag returned. Simulated drop error {math.dist(s.drops[1], TOWEL) * 1000:.1f} mm."
             label.label = (
-                f"{s.case} · {r[0]:.1f} s · 6×<br>{state}<br>"
+                f"{s.case} · {r[0]:.1f} s · {speed:g}×<br>{state}<br>"
                 "Green: pickup and return target · Blue: spill<br>Simulated observations · No contact model"
             )
 
@@ -486,7 +487,7 @@ def replay(runs, show):
             s = runs[current]
             now = monotonic()
             if playing:
-                elapsed = min(s.now, elapsed + 6 * (now - before))
+                elapsed = min(s.now, elapsed + speed * (now - before))
                 if elapsed >= s.now:
                     playing = False
                     toggle.label = "Play"
@@ -508,6 +509,8 @@ def replay(runs, show):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--legacy-arm", action="store_true", help="Replay the original stop at every pose")
+    parser.add_argument("--speed", type=int, choices=(1, 2, 3, 6), default=6, help="Swift playback speed")
     viewer = parser.add_mutually_exclusive_group()
     viewer.add_argument("--view", action="store_true", help="Open the interactive Swift viewer")
     viewer.add_argument(
@@ -520,8 +523,8 @@ if __name__ == "__main__":
     if not __debug__:
         parser.error("Run without -O so the simulation checks are active.")
     if options.sweep_misses:
-        sweep_misses()
+        sweep_misses(smooth=not options.legacy_arm)
     else:
-        runs = exercise()
+        runs = exercise(smooth=not options.legacy_arm)
         if options.view or options.check_viewer:
-            replay(runs, options.view)
+            replay(runs, options.view, options.speed)

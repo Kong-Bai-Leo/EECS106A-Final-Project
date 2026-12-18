@@ -15,9 +15,9 @@ Then open http://<robot-ip>:8080 on a laptop on the same Wi-Fi and follow the st
   2. Follow: hold up any other tag. The arm puts the point between its jaw tips a set distance in front
      of the tag (the "standoff"), and keeps doing so as the tag moves.
 
-Other programs can also move the arm to given joint angles: /cmd/pose/<6 angles in degrees>[/<deg per s>]
-(mode "move"; torque stays on at the end). The cloth picker on the laptop uses it. A pose is refused while
-the TurtleBot's wheels are moving (drive_server.py, port 8081, says so).
+The picker uses /cmd/pose/<6 angles in degrees>[/<deg per s>] for individual poses and
+/cmd/path/<deg per s>/<pose>/<pose>/... for smooth joint paths. Both stay in "move" mode with torque
+on at the end. Both are refused while drive_server.py on port 8081 reports wheel motion.
 
 Needs the camera calibration (c922_640x480.yaml, valid with autofocus off at its fixed focus) and
 LeRobot's arm calibration (ember_arm.json). Results go to ~/tagfollow/. Needs only OpenCV, numpy and
@@ -51,6 +51,7 @@ except ImportError:        # (not on Windows, where only the tests run)
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))          # also when run with python -I, which leaves the script's folder out
 import so101_kinematics as kin  # noqa: E402
+from arm_trajectory import JointTrajectory, parse_path  # noqa: E402
 
 OUT = Path.home() / "tagfollow"
 
@@ -545,6 +546,7 @@ class App:
         self.lock = threading.RLock()  # re-entrant: the Ctrl-C handler may run while the main thread holds it
         self.mode = "idle"             # idle | calib | solving | autocal | follow | hold | rest | move
         self.move_goal, self.move_speed = None, np.radians(MOVE_SPEED_DEG)   # for mode "move"
+        self.path_goals, self.trajectory, self.path_id = None, None, 0
         self.torque_on = False
         self.exiting = False
         self.message = "Ready. Arm is limp (torque off)."
@@ -579,7 +581,7 @@ class App:
     def command(self, path):
         parts = path.strip("/").split("/")
         cmd, arg = parts[0], (parts[1] if len(parts) > 1 else "")
-        driving = cmd == "pose" and wheels_moving()        # asked before taking the lock (it's a web request)
+        driving = cmd in ("pose", "path") and wheels_moving()  # before the lock (it's a web request)
         with self.lock:
             busy = self.mode in ("solving", "autocal")
             if cmd not in ("standoff_up", "standoff_down", "speed_up", "speed_down"):
@@ -628,25 +630,34 @@ class App:
                 self.q_target = self.q_cmd.copy()
                 self.q_target[:5] = np.clip(np.radians(REST_DEG), self.lim[:5, 0], self.lim[:5, 1])
                 self.message = "Going to rest; torque turns off when it gets there."
-            elif cmd == "pose" and not busy:
-                # /cmd/pose/<6 angles, degrees, comma-separated>[/<top speed, deg/s>]: a straight line in joint
-                # space at that speed; the torque stays on at the end
+            elif cmd in ("pose", "path") and not busy:
+                # /cmd/pose/<angles>[/<speed>] or /cmd/path/<speed>/<angles>/<angles>/...
                 try:
-                    q = np.radians([float(v) for v in arg.split(",")])
-                    sp = float(parts[2]) if len(parts) > 2 else MOVE_SPEED_DEG
-                    if len(q) != 6 or not np.all(np.isfinite(q)) or not np.isfinite(sp):
-                        raise ValueError
+                    if cmd == "path":
+                        goals, sp = parse_path(parts[1:])
+                    else:
+                        goals = np.array([[float(v) for v in arg.split(",")]])
+                        sp = float(parts[2]) if len(parts) > 2 else MOVE_SPEED_DEG
+                        if goals.shape != (1, 6) or not np.isfinite(goals).all() or not np.isfinite(sp):
+                            raise ValueError
                 except ValueError:
-                    self.message = f"Bad pose command: {path}"
+                    self.message = f"Bad {cmd} command: {path}"
                     return
                 if driving:
                     self.message = "Pose refused: the wheels are moving."
                     return
-                self.move_goal = np.clip(q, self.lim[:, 0], self.lim[:, 1])
+                goals = np.clip(np.radians(goals), self.lim[:, 0], self.lim[:, 1])
+                self.move_goal = goals[-1]
+                self.path_goals = goals if cmd == "path" else None
+                self.trajectory = None  # initialize from the actual command when torque is on
                 self.move_speed = np.radians(float(np.clip(sp, 5, 60)))
                 self.mode, self.last_poll = "move", time.time()
                 if self.q_cmd is not None:
                     self.q_target = self.move_goal.copy()
+                if cmd == "path":
+                    self.path_id += 1
+                    self.message = "Following a joint path."
+                    return self.path_id
                 self.message = "Moving to a pose."
             elif cmd == "relax" and self.mode in ("follow", "hold", "rest", "autocal", "move"):
                 self.mode, self.message = "idle", "Torque off: the arm is limp."
@@ -678,6 +689,18 @@ class App:
                 self.message = "Arm control hit an error and restarted (details in tag_follow.log)."
                 time.sleep(0.5)
 
+    def advance_command(self, period):
+        """Advance one servo tick, without jumping ahead after an I/O stall. Called under the lock."""
+        if self.mode == "move" and self.path_goals is not None:
+            if self.trajectory is None:
+                self.trajectory = JointTrajectory(self.q_cmd, self.path_goals, self.move_speed)
+            self.q_cmd = self.trajectory.step(period)
+        else:
+            speed = {"rest": REST_SPEED, "autocal": AUTOCAL_SPEED, "move": self.move_speed}.get(self.mode, self.speed)
+            err = self.q_target - self.q_cmd
+            biggest = np.abs(err).max()
+            self.q_cmd += err * (min(1.0, speed * period / biggest) if biggest > 0 else 0.0)
+
     def _control_loop(self):
         period = 1.0 / CONTROL_HZ
         n, t_hz, t_health, fails, rest_done_t, blocked_t = 0, time.time(), 0.0, 0, None, None
@@ -696,7 +719,7 @@ class App:
                 if fails == 15:
                     log(f"arm not answering: {e}")
                     self.message = f"Arm not answering ({e}): check the arm battery and USB cable."
-                    if self.mode in ("follow", "autocal"):
+                    if self.mode in ("follow", "autocal", "move"):
                         self.command("hold")
                 if fails % 15 == 0:            # about twice a second: the USB adapter may be back
                     try:
@@ -731,11 +754,9 @@ class App:
                     with self.lock:
                         self.q_cmd = self.q_target = None
                 if self.torque_on:
-                    with self.lock:          # straight line in joint space: all joints arrive together
-                        speed = {"rest": REST_SPEED, "autocal": AUTOCAL_SPEED, "move": self.move_speed}.get(mode, self.speed)
-                        err = self.q_target - self.q_cmd
-                        biggest = np.abs(err).max()
-                        self.q_cmd += err * (min(1.0, speed * period / biggest) if biggest > 0 else 0.0)
+                    with self.lock:
+                        mode = self.mode
+                        self.advance_command(period)
                         cmd, left = self.q_cmd.copy(), np.abs(self.q_target - self.q_cmd).max()
                         # once there, slowly add whatever offset makes the joints really reach the goal
                         # (the servos sag a little under the arm's weight); not in rest or auto-calibration
@@ -1276,10 +1297,17 @@ class App:
                  f"Follow: target {'any tag' if self.target_id is None else 'ID %d' % self.target_id}, "
                  f"standoff {self.standoff * 100:.0f} cm, speed {np.degrees(self.speed):.0f} deg/s.   {self.goal_text}",
                  self.message]
-        qt, qc = self.q_target, self.q_cmd
-        arrived = bool(self.torque_on and qt is not None and qc is not None
-                       and np.abs(qt - qc).max() < np.radians(0.3))
-        return {"mode": self.mode, "torque": self.torque_on, "samples": len(self.samples),
+        with self.lock:
+            qt, qc, mode = self.q_target, self.q_cmd, self.mode
+            path = mode == "move" and self.path_goals is not None
+            # A wipe starts and ends at the center. Proximity alone cannot signal completion.
+            arrived = bool(self.torque_on and qt is not None and qc is not None
+                           and (not path or (self.trajectory is not None and self.trajectory.done))
+                           and np.abs(qt - qc).max() < np.radians(0.3))
+            path_id = self.path_id if path else None
+            index = self.trajectory.index if path and self.trajectory is not None else 0
+        return {"mode": mode, "torque": self.torque_on, "samples": len(self.samples),
+                "path_id": path_id, "path_index": index,
                 "q_deg": None if q is None else np.round(np.degrees(q), 1).tolist(),
                 "target_deg": None if qt is None else np.round(np.degrees(qt), 1).tolist(), "arrived": arrived,
                 "cmd_deg": None if qc is None else np.round(np.degrees(qc), 1).tolist(),
@@ -1343,8 +1371,11 @@ def make_handler(app):
                 app.last_poll = time.time()
                 self.send(json.dumps(app.status()).encode(), "application/json")
             elif self.path.startswith("/cmd/"):
-                app.command(self.path[5:])
-                self.send(json.dumps(app.status()).encode(), "application/json")
+                started = app.command(self.path[5:])
+                status = app.status()
+                if started is not None:
+                    status["path_started"] = started
+                self.send(json.dumps(status).encode(), "application/json")
             elif self.path.split("?")[0] == "/frame.jpg":          # undrawn camera frame, for detectors
                 body, headers = app.raw_jpeg()
                 self.send(body, "image/jpeg", headers)

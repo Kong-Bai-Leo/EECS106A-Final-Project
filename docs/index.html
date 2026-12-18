@@ -7,6 +7,7 @@
   <title>Introduction · cleaning turtle bot</title>
   <link rel="stylesheet" href="./style.css">
   <script src="./report.js" defer></script>
+  <script src="./trajectory.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -69,6 +70,7 @@
           <a href="#dark-spill">Dark spill</a>
           <a href="#project-video">Original demo</a>
           <a href="#rag-return-results">Rag return in Swift</a>
+          <a href="#trajectory-smoothing">Arm motion comparison</a>
         </div>
         <section id="water-trial" class="video-story" aria-labelledby="water-title">
           <div class="report">
@@ -206,6 +208,7 @@
           <a href="#cleaning-sequence">Full workflow</a>
           <a href="#rag-return">Rag return</a>
           <a href="#simulation">Simulation</a>
+          <a href="#trajectory-smoothing">Trajectory smoothing</a>
         </div>
         <div id="implementation-content" class="report">
           <h3 id="hardware">Hardware and parts</h3>
@@ -249,8 +252,9 @@
               <li><strong>Standalone arm.</strong> With the follower launch, <code>so101_ros2_bridge</code> subscribes to <code>/follower/joint_commands</code> (Float64MultiArray, radians) and publishes <code>/follower/joint_states_raw</code> (JointState, positions and velocities). <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/arm/src/so101_ros2_bridge/so101_ros2_bridge/bridge/bridge.py">Follower bridge</a></li>
             </ul>
           </details>
-          <h4 id="wheel-feedback">How the laptop knows a wheel move finished</h4>
-          <p>The laptop requests one turn or straight drive at a time. About every 50 ms, the Pi subtracts the motion reported by <code>/odom</code> from the requested motion and adjusts <code>/cmd_vel</code>. It slows as the error shrinks and commands a stop when the remaining distance falls below 3 mm or the remaining turn falls below 0.7°. The Pi checks odometry again after the wheels coast. Wheel slip can still leave the robot off target. <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/robot/drive_server.py#L114-L171">Drive loop</a></p>
+          <h4 id="wheel-feedback">Proportional feedback from wheel odometry</h4>
+          <p>The laptop requests one turn or straight drive at a time. About every 50 ms, the Pi subtracts the motion reported by <code>/odom</code> from the request. This error sets the speed in <code>/cmd_vel</code>. Between the speed limits, halving the remaining angle halves the requested turning speed. For a straight drive, we add a small speed offset to the proportional term.</p>
+          <p>The Pi commands a stop within 3 mm of the requested distance or 0.7° of the requested turn. It checks odometry again after the wheels coast. These thresholds tell us when to stop the motors. Wheel slip can still leave the robot off target. <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/robot/drive_server.py#L114-L171">Drive loop</a></p>
           <p>On December 8, the base <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/demo_runs/2026-12-08_163019/events.jsonl#L7-L10">turned 11.4°</a> but the laptop timed out. After a restart, the Pi’s clock lagged behind the laptop’s, so even a new motion report looked old. The laptop now saves the Pi’s previous report and waits for it to change and the wheels to stop. If a reply gets lost, the laptop retries the status request for up to three seconds. It sends the motion command only once. <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/commit/9c396e522cf70de4940a1d54cb787f7ee92ac8e5">Wheel feedback change</a></p>
 
           <h3 id="perception">How the robot chooses a grasp and a wiping target</h3>
@@ -356,11 +360,17 @@
             <summary>What happens when we lose the rag?</summary>
             <p>If we have already located the rag and then miss it in three consecutive measurements, the base backs up 10 cm for a wider view. If we can still measure the rag but its near edge is cut off in most frames, we back up 8 cm. Before the first sighting there is no position to fall back on, so the controller asks the operator to put the rag in view. <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/picker.py#L470-L502">Recovery logic</a> · <a href="#pickup-check">A recorded recovery</a></p>
           </details>
-          <h4 id="arm-control">How low to close the jaws</h4>
-          <p>We estimate the height of a fold by assuming its top is as far away as the grasp point. The arm follows the joint angles we taught by hand. Forward kinematics gives the tip height along that path, and a binary search between two poses finds the joint angles for the desired height. <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/arm_path.py#L27-L59">Arm path interpolation</a></p>
+          <h4 id="arm-control">Setting the grasp height with forward kinematics</h4>
+          <p>We estimate the height of a fold by assuming its top is as far away as the grasp point. To find the jaw height at each pose we taught by hand, we multiply the transforms from the arm base to the gripper. We subtract the tip height at our recorded floor touch to get clearance above the floor. <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/robot/so101_kinematics.py#L54-L71">Forward kinematics</a></p>
+          <p>The midpoint between two joint angles need not put the jaws halfway between two heights. We use <strong>joint-space interpolation</strong> between the two taught poses that bracket the target height. We average the angles, recompute the tip height and keep the half of the path that contains the target. This binary search lets us adjust where the jaws close while following the taught reach. <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/arm_path.py#L27-L59">Arm path interpolation</a></p>
           <p>The jaws first aim halfway down the fold. A tall fold behind the grasp point can make us close too high. If the camera still sees the rag at the pickup spot, we realign and try a quarter of the estimated height. A third attempt targets 1 cm above the floor. The arm can stop descending early when the joints fall behind the command, a sign of contact. <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/robot_link.py#L138-L171">Contact check</a> · <a href="#pickup-check">A missed grasp and retry</a></p>
-          <h4 id="wipe-reach">Where the cloth touches down</h4>
-          <p>We save the spill center in the wheel odometry frame, accounting for the camera sitting about 8 cm ahead of the axle. We keep that position fixed while approaching the rag. After pickup, we transform the saved point back into camera coordinates. In the final December 9 run, this put the spill 19 cm to our left, outside the image. The base turned 60° left and the webcam found the spill 19.7 cm ahead. <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/floor.py#L92-L112">Coordinate transforms</a> · <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/demo_runs/2026-12-09_233255/events.jsonl#L46-L50">Turn and reacquisition</a></p>
+          <details class="interface-details" id="tag-kinematics">
+            <summary>Where do inverse kinematics and the Jacobian enter?</summary>
+            <p>The separate ArUco tracking mode gives the arm a 3D target. Its inverse kinematics solver perturbs one joint at a time and recomputes the gripper pose. These changes form a numerical Jacobian that predicts how each joint affects the tip. The solver uses damped least squares to reduce the error within joint limits. During cleaning, the base aligns the rag with the taught reach, so we only need to select a height along that path. <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/robot/so101_kinematics.py#L74-L126">Tag tracking solver</a></p>
+          </details>
+          <h4 id="wipe-reach">Coordinate transforms for targets outside the image</h4>
+          <p>The webcam sits about 8 cm ahead of the axle. We rotate the measured forward and left distances by the robot’s heading, then add the camera’s position in the odometry frame. This saves the spill center at a fixed point while the robot goes to pick up the rag. We use the same transform to remember the <a href="#rag-return">rag’s starting point</a>.</p>
+          <p>After pickup we apply the inverse transform using the robot’s new pose. In the final December 9 run, this put the spill 19 cm to our left, outside the image. The base turned 60° left and the webcam found the spill 19.7 cm ahead. <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/floor.py#L92-L112">Coordinate transforms</a> · <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/demo_runs/2026-12-09_233255/events.jsonl#L46-L50">Turn and reacquisition</a></p>
           <details class="interface-details">
             <summary>Why keep the spill position fixed during pickup?</summary>
             <p>On the way to the towel, the detector sometimes drew a box across the entire width of the image. In <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/demo_runs/2026-12-09_233255/events.jsonl#L17">frame 17</a>, that detection put the spill 2 cm to the right. Wheel odometry placed the original spill 19 cm to the left. Keeping the saved position prevented a 21 cm sideways shift in our target.</p>
@@ -416,6 +426,11 @@
                 <td>Our demo ended with the wet rag on the floor. Once the robot picked it up, the camera had no landmark for its original spot.</td>
                 <td>We save the first grasp point in wheel odometry coordinates. After wiping, the robot <a href="#rag-return">finds the rag again and takes it back</a>.</td>
               </tr>
+              <tr>
+                <th scope="row">Smoothing the arm motion <span class="simulation-only">Simulation only</span></th>
+                <td>The arm stopped at every taught pose, even when the next pose continued in the same direction.</td>
+                <td>We carried joint velocity through intermediate poses and eased into each reversal. <a href="#trajectory-smoothing">Compare the two trajectories</a>.</td>
+              </tr>
             </tbody>
           </table>
 
@@ -451,7 +466,8 @@
           <p><a href="#rag-return-results">Watch the full Swift replay and compare drop errors</a></p>
 
           <h3 id="simulation">Testing without the TurtleBot</h3>
-          <p>After our final presentation, we still wanted to polish our project. We built a simulator inspired by EECS 106A Homework 10 so we could keep developing and testing our controller without the TurtleBot. We run each scenario on a laptop, record the base pose and arm joint angles, and replay the motion in Swift.</p>
+          <p>After our final presentation, we still wanted to polish our project. We built a simulator so we could keep testing the cleaning controller without access to the TurtleBot. We record the base pose and arm angles during each run, then replay them in Swift to see how the robot responded.</p>
+          <p>We use <strong>forward Euler integration</strong> to update the base pose in steps of at most 50 ms. In each step, the base travels at the commanded linear speed along its current heading. The angular speed determines the change in heading. We feed the new pose back to the <a href="#wheel-feedback">wheel controller</a> as odometry. The simulated arm follows its joint commands exactly.</p>
           <div class="simulation-example">
             <figure>
               <video controls playsinline preload="none" width="960" height="640" poster="./media/swift-replay.jpg" aria-label="Simulation of a missed pickup and a brief camera outage" aria-describedby="simulation-caption">
@@ -493,6 +509,78 @@
             </table>
           </details>
           <p class="simulation-links"><a href="#rag-return-results">Rag return tests</a> · <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project#offline-controller-simulation">Run the simulator</a> · <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/main/laptop/tests/turtlebot_swift.py">Simulation code</a> · <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/main/laptop/picker.py#L742-L789">Revised pickup check</a></p>
+
+          <h3 id="trajectory-smoothing">Smoothing the arm trajectory</h3>
+          <p><strong class="simulation-only">Simulation only.</strong> On the original reach, we sent each taught pose separately and waited 0.30 seconds after each move. The arm paused several times on its way to the rag. We kept the same poses and speed limits and used a quintic velocity ramp to let each joint move through a waypoint when its direction stayed the same.</p>
+          <figure class="motion-demo" aria-labelledby="trajectory-smoothing">
+            <div class="motion-toolbar">
+              <div class="motion-picker" role="group" aria-label="Compare an arm movement" hidden>
+                <button type="button" data-motion="reach" aria-pressed="false">Reach</button>
+                <button type="button" data-motion="wipe" aria-pressed="true">Wipe</button>
+                <button type="button" data-motion="fold" aria-pressed="false">Fold</button>
+              </div>
+              <span id="motion-note" aria-live="polite">Watch the arm slow down and reverse at the ends of each 36° stroke.</span>
+            </div>
+            <div class="motion-pair">
+              <div class="motion-label before"><strong>Before</strong> Stop at each pose</div>
+              <div class="motion-label after"><strong>After</strong> Continuous motion</div>
+              <div class="motion-screen">
+                <video id="motion-video" controls muted playsinline preload="none" width="2400" height="800"
+                       poster="./media/trajectory/wipe.jpg" src="./media/trajectory/wipe.mp4"
+                       aria-label="Swift comparison of original and smoothed arm motion" aria-describedby="motion-note motion-caption">
+                  <a href="./media/trajectory/wipe.mp4">Watch the wiping comparison</a>
+                </video>
+              </div>
+              <div class="motion-second" aria-hidden="true">
+                <img src="./media/trajectory/wipe.jpg" width="2400" height="800" loading="lazy" alt="">
+                <canvas width="1200" height="800" hidden></canvas>
+              </div>
+            </div>
+            <div class="motion-controls" hidden>
+              <button type="button" id="motion-play" aria-controls="motion-video">Play</button>
+              <input id="motion-seek" type="range" min="0" max="9.65" step="0.05" value="0" aria-label="Clip time in seconds">
+              <span id="motion-clock">0.00 / 9.65 s</span>
+              <select id="motion-rate" aria-label="Playback speed">
+                <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option>
+              </select>
+              <a id="motion-open" href="./media/trajectory/wipe.mp4">Full size</a>
+            </div>
+            <noscript><a href="./media/trajectory/reach.mp4">Compare the reach</a> · <a href="./media/trajectory/fold.mp4">Compare the fold</a></noscript>
+            <div class="motion-chart">
+              <strong id="motion-joint">Pan velocity (°/s)</strong>
+              <div class="motion-plot">
+                <div class="motion-scale" aria-hidden="true"><span>25</span><span>0</span><span>−25</span></div>
+                <div class="motion-traces">
+                  <img src="./media/trajectory/wipe.svg" alt="The original pan velocity drops abruptly to zero at each edge. The smoothed velocity curves through zero before the next sweep.">
+                  <div class="motion-ticks" aria-hidden="true"><span>0 s</span><span>2 s</span><span>4 s</span><span>6 s</span><span>8 s</span></div>
+                </div>
+              </div>
+            </div>
+            <figcaption id="motion-caption">Each pair starts at the same action in the two Swift runs. The dashed orange line shows the original joint velocity. The solid green line shows the smoothed velocity. Each frame spans 50 ms of simulated time.</figcaption>
+          </figure>
+
+          <h4>How the arm changes direction</h4>
+          <p>At the edge of a wipe, the pan joint slows to zero over 0.30 seconds and then accelerates into the next stroke. Both runs reached 25°/s during wiping. Peak pan acceleration fell from 500 to 151°/s², and the four sweeps took 9.3 seconds instead of 9.4. The arm still pauses for contact checks, gripping and visual confirmation.</p>
+          <details class="interface-details">
+            <summary>How we set the velocity with a quintic polynomial</summary>
+            <p>Let <var>u</var> run from 0 to 1 during a ramp. We use <var>s</var>(<var>u</var>) = 10<var>u</var>³ − 15<var>u</var>⁴ + 6<var>u</var>⁵ to blend the starting and ending velocities. The first and second derivatives of this curve vanish at both ends, so acceleration and jerk reach zero where each ramp joins a constant speed.</p>
+            <p>For a turn from rest to 25°/s, the velocity reaches 12.5°/s halfway through the ramp. We integrate velocity to get the joint angle. The arm service receives a sequence of poses in one request and advances the trajectory locally, so the timing between poses no longer depends on Wi-Fi replies.</p>
+          </details>
+          <h4 id="trajectory-results">What changed over the full cleaning cycle?</h4>
+          <p>Both runs completed two pickups and four wipes and returned the rag to within 1 cm of its starting point. The smoothed run finished <strong>11 seconds sooner</strong>. Almost all of that time came from removing pauses outside the wiping motion.</p>
+          <table class="trial-table motion-results" aria-labelledby="trajectory-results">
+            <thead><tr><th scope="col">Simulation</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Change</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Cycle time (s)</th><td>194.7</td><td>183.7</td><td>−5.6%</td></tr>
+              <tr><th scope="row">Peak joint speed (°/s)</th><td>30</td><td>30</td><td>0%</td></tr>
+              <tr><th scope="row">Peak acceleration (°/s²)</th><td>600</td><td>200</td><td>−66.7%</td></tr>
+              <tr><th scope="row">RMS jerk (°/s³)</th><td>1,520.2</td><td>214.5</td><td>−85.9%</td></tr>
+              <tr><th scope="row">Rag return error (mm)</th><td>9.58</td><td>9.58</td><td>0%</td></tr>
+            </tbody>
+          </table>
+          <p>Jerk measures how quickly acceleration changes. We used finite differences of the recorded joint angles to estimate velocity, acceleration and jerk in sequence. Across the five arm joints, excluding the gripper, root mean square (RMS) jerk fell by <strong>85.9%</strong>. The simulator assumes ideal servos. We could not test whether the smoother commands reduced vibration or improved wiping on the real robot.</p>
+          <p class="simulation-links">Full Swift recordings · <a href="./media/trajectory/before.mp4">Before</a> · <a href="./media/trajectory/after.mp4">After</a><br>
+            Joint angles and base poses · <a href="./media/trajectory/before.csv" download>Before (CSV)</a> · <a href="./media/trajectory/after.csv" download>After (CSV)</a></p>
         </div>
       </div>
     </section>
@@ -647,7 +735,7 @@
                   <li><a href="./media/rag-return.mp4#t=18"><time datetime="PT18S">0:18</time> Pick up again</a></li>
                   <li><a href="./media/rag-return.mp4#t=25"><time datetime="PT25S">0:25</time> Return</a></li>
                 </ol>
-                <figcaption id="return-caption">Standard run at 6× speed. The green square marks the original grasp point. The blue circle marks the spill. Both stay fixed as the base and arm move.</figcaption>
+                <figcaption id="return-caption">Standard run at 6× speed, before <a href="#trajectory-smoothing">trajectory smoothing</a>. The green square marks the original grasp point. The blue circle marks the spill. Both stay fixed as the base and arm move.</figcaption>
               </figure>
               <div>
                 <h4 id="drop-error">Simulated drop error</h4>
@@ -809,6 +897,7 @@
                 <li><a href="#floor-comparison">Frames from the two trials</a> · <a href="https://drive.google.com/drive/folders/1ySTGTDTTve2BW0JaaguV-XUlmrFgYnEe">Team photos and raw recordings on Google Drive</a></li>
                 <li><a href="#vision-results">December 9 vision analysis</a> · <a href="./media/dec9-vision.csv" download>Recorded detector choices and spill measurements (CSV)</a></li>
                 <li><a href="#rag-return-results">Rag return simulation</a> · <a href="./media/rag-return.mp4" download>Swift recording (MP4)</a> · <a href="./media/return-simulation.csv" download>Controller results for 23 scenarios (CSV)</a></li>
+                <li><a href="#trajectory-smoothing">Arm trajectory comparison</a> · <a href="./media/trajectory/reach.mp4" download>Reach (MP4)</a> · <a href="./media/trajectory/wipe.mp4" download>Wipe (MP4)</a> · <a href="./media/trajectory/fold.mp4" download>Fold (MP4)</a></li>
                 <li>December 7 demonstration · <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/679bb869e8894c861dac30ad02d29f6a0991b581/demo_runs/2026-12-07_202502/events.jsonl">event log</a> and <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/tree/679bb869e8894c861dac30ad02d29f6a0991b581/demo_runs/2026-12-07_202502/frames">original photos with labels</a></li>
                 <li>December 9 final run · <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/demo_runs/2026-12-09_233255/run.json">settings for the 4 cm adjustment</a> and <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/demo_runs/2026-12-09_233255/events.jsonl">recorded sequence</a></li>
                 <li><a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/tree/d65246fdc930cb7d846665e671057aef4e080afd/demo_runs">All recorded trials</a> and <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/demo_runs/README.md">guide to the recorded fields</a></li>

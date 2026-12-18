@@ -260,6 +260,19 @@ class Picker:
     def move_arm(self, angles, speed):
         return self.arm.move(angles, speed, now=self.arm_status.get("q_deg"))
 
+    def move_path(self, poses, speed, reached=None):
+        """Follow a reach, lift, turn, fold or wipe with one gripper target throughout."""
+        if not poses:
+            return
+        status = self.arm_status
+        if "path_id" in status and status.get("q_deg") is not None:
+            self.arm.move_path(poses, speed, status["q_deg"], reached)
+        else:  # older tag_follow servers only accept a single pose at a time
+            for i, pose in enumerate(poses, 1):
+                self.move_arm(pose, speed)
+                if reached is not None:
+                    reached(i)
+
     def stationary_odom(self):
         """Read the base directly. The background poll can still describe the previous wheel step."""
         self.check_stop()
@@ -684,9 +697,8 @@ class Picker:
         angles = self.arm_status.get("q_deg")
         if angles is not None and abs(angles[0] - pan) > 5:      # still turned aside after an earlier try
             self.state = "turning the folded arm to the front"
-            self.move_arm([pan, *S["rest_deg"][1:5], closed], CARRY_TURN_SPEED)
-        for p in out:
-            self.move_arm(pose(p, closed), ARM_SPEED)
+            self.move_path([[pan, *S["rest_deg"][1:5], closed]], CARRY_TURN_SPEED)
+        self.move_path([pose(p, closed) for p in out], ARM_SPEED)
         self.state = "opening the gripper"
         self.move_arm(pose(at_open, opened), 40)
         self.record_arm(f"try{attempt}_1_open", f"gripper open {z_open * 100:.0f} cm above the floor, over the rag")
@@ -718,8 +730,7 @@ class Picker:
             "about the same as nothing)")
 
         self.state = f"gripper closed ({grip:.0f} deg): lifting straight up"
-        for p in [*reversed(down[:-1]), at_open]:
-            self.move_arm(pose(p, squeeze), 15)
+        self.move_path([pose(p, squeeze) for p in [*reversed(down[:-1]), at_open]], 15)
         self.record_arm(f"try{attempt}_5_lifted", "lifted straight up")
         # Turn aside while the arm is still raised over the spot, and only then fold: folding first swung the
         # hanging towel back over the camera, where it caught and was pulled out of the gripper. Folded and
@@ -727,13 +738,12 @@ class Picker:
         carry = self.args.carry_pan
         i_turn, at_turn = self.path.at_height(max(CARRY_TURN_Z, z_open))
         self.state = "lifting the rag high above the spot"
-        for p in [*(self.path.points[k] for k in range(i_open, i_turn, -1)), at_turn]:
-            self.move_arm(pose(p, squeeze), CARRY_TURN_SPEED)
+        lift = [*self.path.points[i_open:i_turn:-1], at_turn]
+        self.move_path([pose(p, squeeze) for p in lift], CARRY_TURN_SPEED)
         self.state = f"turning the raised arm {carry:+.0f} deg aside, then folding it there"
-        self.move_arm([carry, *[float(v) for v in at_turn], roll, squeeze], CARRY_TURN_SPEED)
-        for k in range(i_turn, -1, -1):
-            self.move_arm([carry, *[float(v) for v in self.path.points[k]], roll, squeeze], CARRY_TURN_SPEED)
-        self.move_arm([carry, *S["rest_deg"][1:5], squeeze], CARRY_TURN_SPEED)
+        self.move_path([[carry, *at_turn, roll, squeeze]], CARRY_TURN_SPEED)
+        fold = [[carry, *p, roll, squeeze] for p in self.path.points[i_turn::-1]]
+        self.move_path([*fold, [carry, *S["rest_deg"][1:5], squeeze]], CARRY_TURN_SPEED)
         self.record_arm(f"try{attempt}_6_aside", f"arm folded and turned {carry:+.0f} deg aside")
 
         time.sleep(0.5)
@@ -919,13 +929,13 @@ class Picker:
             self.check_return_position()
         # the reverse of putting it away: up at the side, turn while high, then down (the rag never passes the camera)
         self.state = "raising the rag at the side"
-        for p in [*self.path.points[:i_turn + 1], at_turn]:
-            self.move_arm([carry, *[float(v) for v in p], roll, squeeze], CARRY_TURN_SPEED)
+        rise = [*self.path.points[:i_turn + 1], at_turn]
+        self.move_path([[carry, *p, roll, squeeze] for p in rise], CARRY_TURN_SPEED)
         self.state = f"turning the raised rag over {target} (pan {pan:+.0f} deg)"
-        self.move_arm([pan, *[float(v) for v in at_turn], roll, squeeze], CARRY_TURN_SPEED)
+        self.move_path([[pan, *at_turn, roll, squeeze]], CARRY_TURN_SPEED)
         self.state = f"lowering the rag onto {target} (jaw tips {z_wipe * 100:.1f} cm up, as in the pick)"
-        for p in [*self.path.points[i_turn + 1:i_wipe + 1], at_wipe]:
-            self.move_arm([pan, *[float(v) for v in p], roll, squeeze], LOWER_SPEED)
+        descent = [*self.path.points[i_turn + 1:i_wipe + 1], at_wipe]
+        self.move_path([[pan, *p, roll, squeeze] for p in descent], LOWER_SPEED)
         time.sleep(0.5)
         self.record_arm(f"{action}_1_down", f"rag lowered onto {target} (pan {pan:+.0f} deg, jaw tips "
                         f"{z_wipe * 100:.1f} cm up: {how})")
@@ -937,13 +947,17 @@ class Picker:
 
         if wipe:
             self.state = "wiping: to one side of the spill"
-            self.move_arm(at_pan(pan - WIPE_HALF_DEG), WIPE_SPEED)
-            for k in range(WIPES):
-                self.state = f"wiping {k + 1}/{WIPES}"
-                to = pan + WIPE_HALF_DEG if k % 2 == 0 else pan - WIPE_HALF_DEG
-                self.move_arm(at_pan(to), WIPE_SPEED)
-                self.record(f"wipe_{k + 1}", True, f"sweep {k + 1}/{WIPES}: pan {2 * pan - to:+.0f} -> {to:+.0f} deg")
-            self.move_arm(at_pan(pan), WIPE_SPEED)
+            ends = [pan + (-1 if k % 2 == 0 else 1) * WIPE_HALF_DEG for k in range(WIPES + 1)]
+
+            def reached(i):
+                # The first edge sets up the stroke. Returning to center adds no wipe.
+                if 2 <= i <= len(ends):
+                    self.record(f"wipe_{i - 1}", True,
+                                f"sweep {i - 1}/{WIPES}: pan {ends[i - 2]:+.0f} -> {ends[i - 1]:+.0f} deg")
+                if i <= WIPES:
+                    self.state = f"wiping {i}/{WIPES}"
+
+            self.move_path([at_pan(a) for a in [*ends, pan]], WIPE_SPEED, reached)
             self.record_arm("wipe_2_done", f"{WIPES} wipes done")
             self.phase = "drop the rag after wiping"
             self.confirm(f"{WIPES} wipes done: drop the rag and fold the arm")
@@ -957,9 +971,8 @@ class Picker:
         time.sleep(0.8)
         self.record("dropped" if wipe else "rag_returned", True, f"gripper opened over {target}")
         self.state = "lifting the open gripper out of the rag and folding the arm"
-        for k in range(i_wipe, -1, -1):
-            self.move_arm([pan, *[float(v) for v in self.path.points[k]], roll, opened], ARM_SPEED)
-        self.move_arm([0.0, *S["rest_deg"][1:5], closed], ARM_SPEED)
+        self.move_path([[pan, *p, roll, opened] for p in self.path.points[i_wipe::-1]], ARM_SPEED)
+        self.move_path([[0.0, *S["rest_deg"][1:5], closed]], ARM_SPEED)
         if wipe and self.rag_origin_odom is not None:
             self.record_arm("wipe_3_folded", "arm folded for the next pickup")
             return

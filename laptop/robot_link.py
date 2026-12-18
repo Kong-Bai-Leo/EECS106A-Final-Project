@@ -109,6 +109,46 @@ class Arm:
     def _send(self, angles, speed):
         get_json(self.url + "/cmd/pose/" + angles_url(angles) + f"/{speed:g}")
 
+    def move_path(self, poses, speed, now, reached=None):
+        """Send the whole path once. The robot clocks the servo ticks, independent of Wi-Fi latency."""
+        if self.stop_requested():
+            raise Stopped()
+        points = [now, *poses]
+        travel = sum(max(abs(x - y) for x, y in zip(a, b)) for a, b in zip(points, poses))
+        limit = 8 + 2 * (travel / speed + len(poses))
+        path = "/".join(angles_url(pose) for pose in poses)
+        start = time.monotonic()
+        reported = 0
+        try:
+            reply = get_json(f"{self.url}/cmd/path/{speed:g}/{path}")
+            path_id = reply.get("path_started")
+            if path_id is None:
+                raise Failed(reply.get("message", "arm path refused"))
+            while True:
+                time.sleep(0.1)
+                if self.stop_requested():
+                    self.hold()
+                    raise Stopped()
+                s = self.status()
+                if s["mode"] != "move" or s.get("path_id") != path_id:
+                    raise Failed(f"arm path interrupted: {s['message']}")
+                while reported < s["path_index"]:
+                    reported += 1
+                    if reached is not None:
+                        reached(reported)
+                if s["arrived"] and reported == len(poses):
+                    break
+                if time.monotonic() - start > limit:
+                    self.hold()
+                    raise Failed("arm path took too long")
+        except (Stopped, Failed):
+            raise  # already held, refused, or replaced by another command
+        except Exception:
+            # An unfinished path could continue during background status polls.
+            self.hold()
+            raise
+        time.sleep(0.3)  # settle only at the end of the action
+
     def move(self, angles, speed, now=None):
         """Move to `angles` at `speed` deg/s and wait until there. `now`: the current angles, if known (they
         set how long the move may take)."""

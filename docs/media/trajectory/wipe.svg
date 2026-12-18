@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 965 120" preserveAspectRatio="none">
+  <title>Pan velocity during four wipes, degrees per second</title>
+  <desc>Orange dashes show the original run. The solid green line shows the smoothed run. Both sample the same action every 50 milliseconds.</desc>
+  <path d="M0 10V110" stroke="#dedfd9" vector-effect="non-scaling-stroke"/>
+  <path d="M200 10V110" stroke="#dedfd9" vector-effect="non-scaling-stroke"/>
+  <path d="M400 10V110" stroke="#dedfd9" vector-effect="non-scaling-stroke"/>
+  <path d="M600 10V110" stroke="#dedfd9" vector-effect="non-scaling-stroke"/>
+  <path d="M800 10V110" stroke="#dedfd9" vector-effect="non-scaling-stroke"/>
+  <path d="M0 10H965" stroke="#dedfd9" vector-effect="non-scaling-stroke"/>
+  <path d="M0 60H965" stroke="#a8b0a9" vector-effect="non-scaling-stroke"/>
+  <path d="M0 110H965" stroke="#dedfd9" vector-effect="non-scaling-stroke"/>
+  <!-- before.csv, starting at 85.9 s -->
+  <polyline points="2.5,60 22.5,60 27.5,110 92.5,110 97.5,80 102.5,60 132.5,60 137.5,10 272.5,10 277.5,20 282.5,60 312.5,60 317.5,110 452.5,110 457.5,100 462.5,60 492.5,60 497.5,10 632.5,10 637.5,20 642.5,60 672.5,60 677.5,110 812.5,110 817.5,100 822.5,60 852.5,60 857.5,10 922.5,10 927.5,40 932.5,60 957.5,60" fill="none" stroke="#b04a22" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke" stroke-dasharray="5 4"/>
+  <!-- after.csv, starting at 82.0 s -->
+  <polyline points="2.5,60 22.5,60 27.5,60.469 32.5,65.498 37.5,77.47 42.5,92.53 47.5,104.502 52.5,109.531 57.5,110 92.5,110 97.5,109.934 102.5,107.379 107.5,98.007 112.5,83.467 117.5,69.564 122.5,61.635 127.5,59.947 132.5,57.379 137.5,48.007 142.5,33.467 147.5,19.564 152.5,11.635 157.5,10.014 162.5,10 267.5,10 272.5,10.201 277.5,13.906 282.5,24.643 287.5,39.571 292.5,52.611 297.5,59.07 302.5,60.2 307.5,63.906 312.5,74.643 317.5,89.571 322.5,102.611 327.5,109.07 332.5,109.999 337.5,110 442.5,110 447.5,109.531 452.5,104.502 457.5,92.53 462.5,77.47 467.5,65.498 472.5,60.469 477.5,59.531 482.5,54.502 487.5,42.53 492.5,27.47 497.5,15.498 502.5,10.469 507.5,10 612.5,10 617.5,10.001 622.5,10.93 627.5,17.389 632.5,30.429 637.5,45.357 642.5,56.094 647.5,59.8 652.5,60.93 657.5,67.389 662.5,80.429 667.5,95.357 672.5,106.094 677.5,109.799 682.5,110 787.5,110 792.5,109.986 797.5,108.365 802.5,100.436 807.5,86.533 812.5,71.993 817.5,62.621 822.5,60.053 827.5,58.365 832.5,50.436 837.5,36.533 842.5,21.993 847.5,12.621 852.5,10.066 857.5,10 892.5,10 897.5,10.469 902.5,15.498 907.5,27.47 912.5,42.53 917.5,54.502 922.5,59.531 927.5,60 957.5,60" fill="none" stroke="#006c5c" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+</svg>

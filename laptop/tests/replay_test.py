@@ -101,6 +101,9 @@ def same(a, b):
         return abs(a["asked"] - b["asked"]) <= (0.002 if a["cmd"] == "move" else 0.5)
     if a["cmd"] == "pose":
         return a["speed"] == b["speed"] and max(abs(x - y) for x, y in zip(a["target"], b["target"])) <= 0.5
+    if a["cmd"] == "path":
+        return (a["speed"] == b["speed"] and len(a["targets"]) == len(b["targets"])
+                and all(abs(x - y) <= 0.5 for p, q in zip(a["targets"], b["targets"]) for x, y in zip(p, q)))
     return True
 
 

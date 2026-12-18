@@ -1,7 +1,7 @@
 """A fake robot for testing the demo on the laptop alone: it replays a recorded run (demo_runs/<run>/).
 
 Used by replay_test.py. It answers like the robot's two servers:
-  arm and camera (tag_follow.py):  /status, /frame.jpg, /cmd/pose/<6 angles>/<speed>, /cmd/rest, /cmd/hold
+  arm and camera (tag_follow.py):  /status, /frame.jpg, /cmd/pose, /cmd/path, /cmd/rest, /cmd/hold
   wheels (drive_server.py):        /status, /move?d=, /turn?deg=, /stop
 The camera picture it serves is the recorded picture taken closest to where the fake robot is now: the same
 odometry and arm pose. When the demo asks for a wheel move that the recording also made, the fake moves by
@@ -12,11 +12,15 @@ its clock without internet), and Wi-Fi hiccups (every 15th status reply comes 1.
 """
 import json
 import math
+import sys
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "robot"))
+from arm_trajectory import JointTrajectory, parse_path  # noqa: E402
 
 REST = [0.0, -102.8, 94.9, 45.0, 0.0, -61.5]
 FPS = 15
@@ -37,6 +41,7 @@ class FakeRobot:
         self.q = [float(v) for v in start["arm_deg"]]
         self.cmd = list(self.q)
         self.target, self.speed, self.mode, self.torque = None, 30.0, "idle", False
+        self.smooth, self.trajectory, self.path_id = True, None, 0
         self.moving, self.last_move, self.seq = False, None, 0
         self.lock = threading.Lock()
         self.log = open(log_path, "w", encoding="utf-8")
@@ -70,6 +75,10 @@ class FakeRobot:
         dt, self.t_arm = now - self.t_arm, now
         if self.target is None:
             return
+        if self.trajectory is not None:
+            self.cmd = self.trajectory.step(dt).tolist()
+            self.q = list(self.cmd)
+            return
         for j in range(6):
             d = self.target[j] - self.cmd[j]
             self.cmd[j] += max(-self.speed * dt, min(self.speed * dt, d))
@@ -78,6 +87,8 @@ class FakeRobot:
             self.mode, self.torque, self.target = "idle", False, None
 
     def arrived(self):
+        if self.trajectory is not None:
+            return self.trajectory.done
         return self.target is not None and max(abs(a - b) for a, b in zip(self.cmd, self.target)) < 0.05
 
     def arm_request(self, path, query):
@@ -89,23 +100,38 @@ class FakeRobot:
         with self.lock:
             self.step_arm()
             if parts[0] == "status":
-                return {"mode": self.mode, "torque": self.torque, "q_deg": [round(v, 2) for v in self.q],
-                        "cmd_deg": [round(v, 2) for v in self.cmd], "target_deg": self.target,
-                        "arrived": self.arrived(), "message": f"fake arm: {self.mode}"}
+                status = {"mode": self.mode, "torque": self.torque, "q_deg": [round(v, 2) for v in self.q],
+                          "cmd_deg": [round(v, 2) for v in self.cmd], "target_deg": self.target,
+                          "arrived": self.arrived(), "message": f"fake arm: {self.mode}"}
+                if self.smooth:
+                    status.update(path_id=self.path_id if self.trajectory else None,
+                                  path_index=self.trajectory.index if self.trajectory else 0)
+                return status
+        if self.smooth and parts[:2] == ["cmd", "path"]:
+            points, speed = parse_path(parts[2:])
+            self.note("path", targets=points.tolist(), speed=speed)
+            with self.lock:
+                self.trajectory = JointTrajectory(self.cmd, points, speed)
+                self.target, self.mode, self.torque = points[-1].tolist(), "move", True
+                self.path_id += 1
+                return {"path_started": self.path_id}
         if parts[:2] == ["cmd", "pose"]:
             target = [float(v) for v in parts[2].split(",")]
             self.note("pose", target=target, speed=float(parts[3]))
             with self.lock:
+                self.trajectory = None
                 self.target, self.speed, self.mode, self.torque = target, float(parts[3]), "move", True
             return {"ok": True}
         if parts[:2] == ["cmd", "rest"]:
             self.note("rest")
             with self.lock:
+                self.trajectory = None
                 self.target, self.speed, self.mode = list(REST), 30.0, "rest"
             return {"ok": True}
         if parts[:2] == ["cmd", "hold"]:
             self.note("hold")
             with self.lock:
+                self.trajectory = None
                 self.target, self.mode = list(self.cmd), "hold"
             return {"ok": True}
         return {"error": "unknown request " + path}

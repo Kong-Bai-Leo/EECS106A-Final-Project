@@ -143,6 +143,7 @@ robot/                 runs on the robot, in ~/tagfollow
   drive_stop.sh        stops them
   start_on_robot.sh    starts whatever isn't running (start_picker.sh sends it over SSH)
   so101_kinematics.py  the arm's forward and inverse kinematics (the laptop uses it too)
+  arm_trajectory.py    joint velocity ramps shared by the arm server and the simulator
   floor_check.py       measures the floor plane from tags lying on the floor (setup)
   refit_floor.py       refits the camera-to-arm calibration to the measured floor
   cam_to_arm.json, calib_samples.json   the camera-to-arm calibration and its samples
@@ -196,7 +197,7 @@ mode, not by this demo. The demo uses the taught reach spot instead: at the floo
   `aruco_tag_sizes.yaml`). After changing a file in `robot/`, copy it over and restart the server it belongs to,
   for example:
   ```bash
-  scp robot/tag_follow.py ember@<robot ip>:~/tagfollow/
+  scp robot/tag_follow.py robot/arm_trajectory.py robot/drive_server.py ember@<robot ip>:~/tagfollow/
   ```
   Don't copy `cam_to_arm.json` or `calib_samples.json` over the robot's own: tag_follow.py writes them there.
 - `tag_follow.py` runs in `~/arm-venv` (LeRobot's environment). `drive_server.py` runs in the Docker container
@@ -258,6 +259,28 @@ python laptop/tests/turtlebot_swift.py --view
 
 Choose a scenario in the **Test** menu. Green marks the original pickup and return point. Blue marks the spill.
 Use `--check-viewer` to check all 23 animations without opening a browser.
+
+**Arm motion comparison.** Run these from the repository root. The first command reports the
+same clear-spot scenario twice. The next two replay the original and smoothed motion at real speed.
+
+```bash
+python laptop/tests/compare_trajectories.py
+python laptop/tests/turtlebot_swift.py --view --speed 1 --legacy-arm
+python laptop/tests/turtlebot_swift.py --view --speed 1
+```
+
+The picker sends a sequence of taught poses in one request when the arm server supports paths.
+Older servers still receive one pose at a time. Each joint keeps moving through waypoints in the
+same direction and slows to zero before reversing. A 0.30 s quintic velocity ramp smooths each
+transition. The controller keeps separate actions for contact sensing during pickup, gripping,
+visual checks and release. The wheel server blocks driving until the path finishes.
+
+The comparison calculates speed, acceleration and jerk by successive finite differences at the
+midpoints of the recorded time intervals. Arm metrics cover the five motion joints over the full
+run. Pan metrics cover the wipe from first contact height through recentering. The original
+simulator moves each joint independently toward each pose. The hardware uses coordinated linear
+steps for single poses. These numbers describe ideal simulated commands only. The smooth paths
+have not been tested on the physical robot.
 
 ### Recorded camera frames
 

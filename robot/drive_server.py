@@ -51,6 +51,9 @@ def arm_check():
         return False, f"cannot read the arm's state ({e})"
     if s.get("mode") in ("follow", "autocal", "calib", "solving"):
         return False, f"the arm is busy ({s.get('mode')})"
+    if s.get("path_id") is not None and not s.get("arrived"):
+        # A path can leave the folded pose and come back to it.
+        return False, "the arm is following a path"
     if not folded(s.get("q_deg")):
         q = s.get("q_deg") or [None] * 3
         return False, f"the arm is not folded at rest (lift {q[1]}, elbow {q[2]})"
