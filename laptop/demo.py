@@ -138,8 +138,7 @@ def watch(camera, picker, rag_finder, spill_finder, prompt):
                     record_kind = "spill_seen" if spill is not None else "spill_none"
 
             found = place_on_floor(rag, pk.floor)
-            with pk.lock:
-                pk.results.append((meta.get("seq", 0), found))
+            pk.note_rag(meta.get("seq", 0), picture, found)
             fps_count += 1
             if time.time() - fps_time >= 1.0:
                 fps, fps_count, fps_time = fps_count / (time.time() - fps_time), 0, time.time()

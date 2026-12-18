@@ -13,9 +13,10 @@ user's go-ahead before every step (SPACE in the window, or nothing in automatic 
      wheel odometry: by then the rag's near edge has gone below the picture.
   2. Pick: the arm unfolds along its taught path (arm_path.py) to just above the rag's top, opens, goes straight
      down to half the rag's height (stopping early if the rag pushes back), closes and lifts straight up. High
-     above the spot it turns 90 degrees aside and only then folds, so the hanging rag never covers the
-     camera. The camera then checks that the rag has left the floor (the gripper's angle can't tell: a
-     squeezed towel lets it close almost fully). Up to 3 tries, closing lower each time.
+     above the spot it turns 90 degrees aside before folding to keep the hanging rag away from the
+     camera. Check the pickup spot with the arm out of view. A clear spot suggests a pickup but cannot
+     prove the grip. Recheck an uncertain view without moving. Retry a confirmed miss up to twice, lower
+     each time.
   3. Go to the spill: turn back toward where the spill is remembered and drive until it sits on the reach spot.
      Close to it the robot no longer turns: it drives straight, and the arm's base (pan) turns to the spill.
   4. Wipe: the arm rises at the side, turns over the spill while high, lowers the rag to the height where the
@@ -43,6 +44,7 @@ TOL_LEFT_M = 0.03         # ...and sideways (the arm's pan takes up what is left
 FAR_M = 0.35              # beyond this, go only 70 % of the way per step (floor distances are less sure far out)
 MAX_STEP_M, MAX_TURN_DEG = 0.25, 30
 MEASURE_FRAMES, MEASURE_MIN = 6, 3   # a measurement looks at 6 fresh pictures and needs the rag in 3
+MEASURE_TIMEOUT_S = 12.0
 GUESS_DEPTH_M = 0.05      # SAM's point goes this far beyond the rag's last measured near edge
 
 # picking it up
@@ -56,6 +58,7 @@ GRIP_SQUEEZE_DEG = 8.5    # close this far past where the jaws touch (tag_follow
 CARRY_TURN_SPEED = 20     # deg/s: carrying the rag up, aside and folding there
 CARRY_TURN_Z = 0.27       # the raised arm turns aside with its jaw tips this high, before folding
 LEFT_BEHIND_M = 0.12      # after a pick, a rag seen this close to the reach spot was not picked up
+PICKUP_CHECKS = 2         # one fresh look and one stationary recheck if the first is inconclusive
 
 # the spill
 SPILL_CONFIRM_M = 0.15    # a spill seen somewhere new counts once seen again within this distance...
@@ -270,21 +273,48 @@ class Picker:
 
     # ---- measuring the rag
 
-    def measure(self):
-        """Where the rag is: the median over a few fresh pictures taken after the robot stopped.
-        {"seen", "hidden", "frames"} plus, if seen, "grasp", "edge_fwd", "found", "spread_cm", "top_z", "top_cut"."""
+    def note_rag(self, seq, picture, found):
+        """Count each usable camera exposure once, even if the Pi serves the same JPEG twice."""
+        if not seq or picture is None or camera_covered(picture):
+            return
+        with self.lock:
+            if not self.results or seq > self.results[-1][0]:
+                self.results.append((seq, found))
+
+    def _rag_frames(self):
+        """Only use frames captured after the robot settled, including frames with no detection."""
         time.sleep(0.6)
-        first = self.camera.latest()[1].get("seq", 0)
-        got, t0 = [], time.time()
+        # Enable the full detector before taking the sequence cutoff. Otherwise a
+        # frame on which SAM was skipped between measurements could look clear.
         self.measuring = True
         try:
-            while len(got) < MEASURE_FRAMES and time.time() - t0 < 12:
+            first = self.camera.latest()[1].get("seq", 0)
+            with self.lock:
+                self.results.clear()
+            got = []
+            deadline = time.monotonic() + MEASURE_TIMEOUT_S
+            while time.monotonic() < deadline:
                 self.check_stop()
                 with self.lock:
                     got = [found for seq, found in self.results if seq > first]
+                if len(got) >= MEASURE_FRAMES:
+                    break
                 time.sleep(0.05)
         finally:
             self.measuring = False
+        return got[:MEASURE_FRAMES]
+
+    def measure(self):
+        """Estimate the grasp point from fresh frames while approaching the rag."""
+        got = self._rag_frames()
+        if len(got) < MEASURE_MIN:
+            # No camera feed must not trigger the automatic backup used for a lost rag.
+            self.measured = None
+            raise Failed(f"only {len(got)} usable camera frames during approach")
+        return self._estimate_rag(got)
+
+    def _estimate_rag(self, got):
+        """Update the grasp point and the next SAM prompt from a stationary measurement."""
         ok = [f for f in got if f is not None and f.get("grasp") is not None]
         if any(f["src"] != "sam_pred" for f in ok):
             self.rag_seen = True                # seen for real: SAM may now follow it from predictions
@@ -532,7 +562,7 @@ class Picker:
     # ---- 2. pick it up
 
     def pick(self, m, attempt):
-        """Reach down, close on the rag, lift it and fold the arm aside. Returns True if the rag left the floor."""
+        """Reach down, close the jaws, lift and fold aside. Return the camera's pickup check."""
         S = self.setup
         closed, opened = S["gripper_deg"]["closed"], S["gripper_deg"]["open"]
         squeeze = closed - GRIP_SQUEEZE_DEG
@@ -615,20 +645,40 @@ class Picker:
         self.record_arm(f"try{attempt}_6_aside", f"arm folded and turned {carry:+.0f} deg aside")
 
         time.sleep(0.5)
-        if camera_covered(self.camera.latest()[0]):
-            raise Failed("the camera is covered after the pick (the rag hanging over it?): can't check the floor")
-        self.state = "looking whether the rag is still on the floor"
-        after = self.measure()
-        still = after["seen"] and (after["hidden"] or float(np.hypot(*(after["grasp"] - self.spot))) < LEFT_BEHIND_M)
-        log(f"after the pick: rag {'still on the floor' if still else 'not on the floor at the spot'} "
-            f"({'seen' if after['seen'] else 'not seen'}{', near edge below the picture' if after['hidden'] else ''}"
-            + (f", grasp point {after['grasp'][0] * 100:.1f} cm ahead {after['grasp'][1] * 100:+.1f} left"
-               if after["seen"] else "") + ")")
-        self.state = ("arm folded and turned aside: "
-                      + ("MISSED, the rag is still on the floor" if still else "holding the rag"))
-        self.record("pick_result", not still, "missed: the rag is still on the floor at the spot" if still else
-                    "holding the rag (it is no longer on the floor at the spot)")
-        return not still
+        return self.check_pickup()
+
+    def check_pickup(self):
+        """Return True for a clear spot, False for a miss. An unknown result must not start either motion."""
+        self.measured = None
+        for check in range(1, PICKUP_CHECKS + 1):
+            self.state = f"checking the pickup spot ({check}/{PICKUP_CHECKS})"
+            frames = self._rag_frames()
+            self.check_stop()
+            detected = [f for f in frames if f is not None]
+            located = [f for f in detected if f["grasp"] is not None]
+            near = sum(math.dist(f["grasp"], self.spot) < LEFT_BEHIND_M for f in located)
+            clipped = sum(f["hidden"] for f in detected)
+            evidence = (f"{len(frames)}/{MEASURE_FRAMES} frames, {len(detected)} detections, "
+                        f"{near} near, {clipped} clipped")
+
+            if len(frames) == MEASURE_FRAMES:
+                if not detected:
+                    self.state = "pickup spot looks clear"
+                    self.record("pick_result", True, f"{self.state} ({evidence})")
+                    return True
+                # Count actual sightings near the spot. Two clusters far to either side
+                # can have a median at the spot even if no frame puts the rag there.
+                at_spot = near >= MEASURE_MIN and near > len(detected) / 2
+                if at_spot or (len(located) >= MEASURE_MIN and clipped > len(frames) / 2):
+                    self._estimate_rag(frames)
+                    self.state = "missed the rag at the pickup spot"
+                    self.record("pick_result", False, f"{self.state} ({evidence})")
+                    return False
+
+            self.state = f"pickup uncertain ({evidence})"
+            log(self.state)
+            self.record("pick_check", None, self.state)
+        raise Failed("pickup uncertain after rechecking the floor. Check the camera and gripper")
 
     def record_arm(self, name, outcome):
         self.record("arm_" + name, True, outcome)

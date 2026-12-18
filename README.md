@@ -21,8 +21,9 @@ camera and moves the arm and wheels when the laptop asks.
    sits on the floor spot the arm can reach. It measures again after every step.
 4. **Pick.** The arm unfolds along a path taught by hand. It opens above the rag, goes straight down to half the
    rag's height (stopping early if the rag pushes back) and closes. Then it lifts the rag straight up, turns it
-   90 degrees aside while high, and folds. That way the hanging rag never covers the camera. The camera then
-   checks that the rag has left the floor. If it hasn't, the robot tries again, up to 3 times, lower each time.
+   90 degrees aside while high, and folds. The controller checks six fresh camera frames. If the rag is still at
+   the pickup spot, it tries a lower grasp (up to three grasps total). If the view is incomplete or ambiguous,
+   it checks once more without moving, then stops if still uncertain. A clear spot cannot prove a secure grip.
 5. **Go to the spill.** Grounding DINO (prompt "a puddle.") boxes the spill and SAM outlines it. The robot turns
    back toward the remembered spill and drives up to it. Close to it, the robot only drives straight and the arm's
    base turns toward the spill instead. It drives 4 cm further than the gripper's reach would need: the hanging rag
@@ -120,7 +121,7 @@ laptop/                the demo, runs on the laptop (sam3 conda environment)
   pick_setup.json      the floor plane, the reach spot, the taught path, gripper and rest angles
   setup_backups/       earlier pick_setup.json files
   models/              YOLOE's weights (not in git)
-  tests/               a fake robot that replays a recorded run, to test the demo without the robot
+  tests/               pickup tests, offline controller simulation with Swift playback, recorded-run replay
 
 robot/                 runs on the robot, in ~/tagfollow
   tag_follow.py        port 8080: camera pictures, arm state and arm moves; also a web page for the
@@ -197,6 +198,38 @@ floor positions, odometry, arm joints and battery. It also saves a time-lapse of
 describes the format. `demo_runs/2026-12-07_202502` is a complete successful run.
 
 ## Testing without the robot
+
+### Offline controller simulation
+
+We followed the EECS 106A HW10 workflow of running repeatable tests and replaying the resulting motion
+in Swift. The simulator runs the project's pickup and drive code on a laptop. It uses the starting pose
+and target positions from [a December 9 run](demo_runs/2026-12-09_215409/events.jsonl), a simulated
+base, ideal arm servos and scripted detections. It needs no ROS installation, GPU or robot connection.
+
+Run these commands from the repository root in a Python 3.11 environment. Skip the first line if NumPy
+and OpenCV are already installed.
+
+```bash
+python -m pip install numpy==2.2.6 opencv-python-headless==4.12.0.88
+python -m unittest discover -s laptop/tests
+python laptop/tests/turtlebot_swift.py
+```
+
+The seven scenarios cover a clear pickup spot, one miss, a brief camera outage, a persistent outage,
+a repeated frame, three misses and lost odometry. Each checks the controller's decisions and motion
+commands. The simulation does not run the vision models or measure cloth contact or liquid removal.
+
+For 3D playback, use the HW10 environment with OpenCV installed or add Swift to the environment above.
+
+```bash
+python -m pip install "roboticstoolbox-python[swift]==1.4.2" swift-sim==2.1.0
+python laptop/tests/turtlebot_swift.py --view
+```
+
+Choose a scenario in the **Test** menu. Green marks the pickup target and blue marks the spill.
+Use `--check-viewer` instead of `--view` to check all seven animations without opening a browser.
+
+### Recorded camera frames
 
 - **See the detectors on saved pictures** (or live, without moving anything):
   ```bash
