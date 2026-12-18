@@ -1,8 +1,9 @@
 """Test the cleaning controller offline and optionally replay its motion in Swift.
 
 The test-then-replay workflow follows the EECS 106A HW10 simulator. We model
-wheel motion and ideal arm servos, with scripted detector observations. These
-tests check control decisions, not grasp quality or liquid removal.
+wheel motion and ideal arm servos, with scripted detector observations and
+recorded camera snapshots. These tests check control decisions, not grasp
+quality or liquid removal.
 All robot communication stays in this process.
 """
 
@@ -18,6 +19,7 @@ from types import SimpleNamespace as NS
 from unittest.mock import patch
 from urllib.parse import urlparse, parse_qs
 
+import cv2
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -36,6 +38,20 @@ START = events[8]["odom"]
 TOWEL = camera_to_odom(events[49]["odom"], events[49]["rag_measured"]["grasp_m"])
 SPILL = np.array(events[77]["spill_remembered_odom_m"])
 HEIGHT = events[49]["rag_measured"]["top_height_m"]
+
+
+def recorded_image(n):
+    path = LOG.parent / events[n]["raw"]
+    image = cv2.imread(str(path))
+    if image is None:
+        raise FileNotFoundError(path)
+    return image
+
+
+# Real C922 views from before the reach, after the miss, and after the retry.
+# The simulator advances the frame number. It does not synthesize fabric or run a detector.
+BEFORE, LEFT_BEHIND, CLEAR = (recorded_image(n) for n in (35, 49, 68))
+OVEREXPOSED = np.full_like(CLEAR, 255)
 
 
 def load_drive():
@@ -62,7 +78,7 @@ drive = load_drive()
 
 
 class Simulation:
-    def __init__(self, case):
+    def __init__(self, case, *, missed_frames=None):
         self.case = case
         self.x, self.y = START["x"], START["y"]
         self.yaw = math.radians(START["yaw_deg"])
@@ -71,7 +87,15 @@ class Simulation:
         self.inspect = False
         self.frozen_seq = None
         self.closed, self.trace, self.commands, self.notices, self.states = [], [], [], [], []
-        self.image = np.full((16, 16, 3), 140, np.uint8)
+        self.towel = TOWEL.copy()
+        self.spill = SPILL + [0.55, -0.49] if case == "long return" else SPILL
+        self.drops, self.grasp_errors = [], []
+        self.initial_grasps = 0
+        self.image = BEFORE
+        self.first_views = 0
+        self.missed_frames = missed_frames if missed_frames is not None else {
+            "six missed detections": 6, "persistent missed detections": math.inf, "false clear then miss": 6,
+        }.get(case, 0)
         self.down_since = None
         # Use the repository's simulated servo without starting its HTTP servers.
         a = self.arm = fake_robot.FakeRobot.__new__(fake_robot.FakeRobot)
@@ -87,7 +111,7 @@ class Simulation:
             robot="sim://arm",
             drive="sim://base",
             auto=True,
-            holding=False,
+            holding=case == "start holding",
             spill_at=None,
             grip_fractions=picker.GRIP_FRACTIONS,
             carry_pan=90.0,
@@ -105,7 +129,8 @@ class Simulation:
         self.v, self.w = twist.linear.x, twist.angular.z
         if self.v or self.w:
             assert drive.folded(self.arm.q), "base commanded while arm unfolded"
-            if self.case == "lost odometry" and self.down_since is None:
+            returning = self.case == "return odometry lost" and self.pk.phase == "return the rag"
+            if self.down_since is None and (self.case == "lost odometry" or returning):
                 self.down_since = self.now
 
     def request(self, url, timeout=None):
@@ -126,10 +151,34 @@ class Simulation:
         ok, msg = self.base.start(kind, amount)
         return {"ok": ok, "message": msg}
 
+    def floor_point(self, *, carrying):
+        """Nominal jaw or rag location from the simulated base and pan, independent of the requested target."""
+        touch = SETUP["touch_deg"]
+        axis = np.array([touch["pan_axis_fwd_m"], 0.0])
+        radius = np.array(SETUP["spot"]["ground_m"]) - axis
+        if carrying:
+            radius[0] -= self.pk.args.wipe_closer / 100
+        angle = math.radians(touch["pose"][0] - self.arm.q[0])
+        c, s = math.cos(angle), math.sin(angle)
+        local = axis + np.array([[c, -s], [s, c]]) @ radius
+        return camera_to_odom(dict(x=self.x, y=self.y, yaw_deg=math.degrees(self.yaw)), local)
+
     def record(self, kind, ok=None, outcome=""):
         self.notices.append((self.now, kind, outcome))
         if kind.endswith("_4_closed"):
             self.closed.append(self.pk.path.tip_height(self.pk.closed_at))
+            self.grasp_errors.append(math.dist(self.floor_point(carrying=False), self.towel))
+            if not self.drops:
+                self.initial_grasps += 1
+        if kind in ("dropped", "rag_returned"):
+            assert self.arm.q[5] == SETUP["gripper_deg"]["open"]
+            self.towel = self.floor_point(carrying=True)
+            self.drops.append(self.towel.copy())
+            if kind == "dropped":
+                if self.case == "rag shifted":
+                    self.towel += [0.025, 0.045]
+                if self.case == "unrelated rag":
+                    self.towel += [0.30, 0.0]
         if kind.endswith("_6_aside"):
             self.inspect = True
         if kind == "pick_check":
@@ -154,13 +203,19 @@ class Simulation:
         o = pk.drive_status["odom"]
         if pk.spill_check_wanted or pk.phase == "start":
             pk.spill_check_wanted = False
-            rel = odom_to_camera(o, SPILL)
+            rel = odom_to_camera(o, self.spill)
             visible = rel[0] > 0 and abs(rel[1]) < 0.45 * rel[0]
             pk.note_spill({"centre_m": rel} if visible else None, o, self.now)
         if not (pk.measuring or pk.phase == "start"):
             return
-        # All camera faults start after the first grasp, once the arm is aside.
+        if self.case == "approach camera loss" and self.commands:
+            return
+        if self.case == "camera lost after wipe" and self.drops:
+            return
+        # Keep the scene and detector output separate. In particular, the cloth can
+        # still be visible in the pixels while the detector returns no result.
         first = self.inspect and len(self.closed) == 1
+        repick = self.inspect and bool(self.drops)
         if first and (self.case == "camera offline" or (self.case == "brief outage" and not self.retry_checks)):
             return
         if first and self.case == "frozen frame":
@@ -169,14 +224,34 @@ class Simulation:
             self.seq = self.frozen_seq
         else:
             self.seq += 1
-        # Inject observations only. The controller decides whether to move or retry.
-        seen = (
-            not self.inspect
-            or self.case == "three misses"
-            or (first and self.case in ("first miss", "brief outage"))
-        )
-        g = odom_to_camera(o, TOWEL)
-        found = dict(src="sim", grasp=g, edge_fwd=g[0] - 0.10, hidden=False, top_z=HEIGHT, top_cut=False)
+        if first:
+            self.first_views += 1
+        suppressed = ((first and self.first_views <= self.missed_frames)
+                      or (repick and self.case == "uncertain after wipe"))
+        missed = self.case == "three misses" or (
+            first and (self.case in ("first miss", "brief outage") or self.missed_frames > 0)
+        ) or (repick and (self.case in ("uncertain after wipe", "three repick misses")
+                          or (self.case == "repick miss" and len(self.closed) == self.initial_grasps + 1)))
+        if not self.inspect:
+            self.image = LEFT_BEHIND if self.closed else BEFORE
+        elif self.case == "overexposed view":
+            self.image = OVEREXPOSED
+        elif missed and not (suppressed and self.case == "false clear then miss"):
+            self.image = LEFT_BEHIND
+        else:
+            self.image = CLEAR
+        seen = not self.inspect or (missed and not suppressed) or self.case == "false positive on floor"
+        if self.drops and self.case == "rag missing after wipe":
+            seen = False
+        g = odom_to_camera(o, self.towel)
+        # After release the cloth starts so close that only a clipped outline is available.
+        hidden = bool(self.drops) and not self.inspect and g[0] - 0.10 < picker.EDGE_SEEN_M
+        if hidden:
+            # Emulate a close-up with no YOLOE box. SAM needs a prompt near the new cloth location.
+            seen = seen and pk.rag_seen and math.dist(pk.rag_guess, g) < 0.10
+        height = HEIGHT * 0.75 if self.drops and self.case == "rag shifted" else HEIGHT
+        found = dict(src="sam_pred" if hidden else "sim", grasp=None if hidden else g, edge_fwd=g[0] - 0.10,
+                     hidden=hidden, top_z=height, top_cut=False)
         pk.note_rag(self.seq, self.image, found if seen else None)
 
     def advance(self, seconds):
@@ -215,45 +290,100 @@ class Simulation:
 
 
 # Expected controller decisions under specified synthetic input, not physical trial results.
+# Initial attempts, post-wipe attempts, inconclusive checks, sweeps and final state.
 EXPECTED = {
-    "clear spot": (1, 0, 4, "DONE"),
-    "first miss": (2, 0, 4, "DONE"),
-    "brief outage": (2, 1, 4, "DONE"),
-    "camera offline": (1, 2, 0, "STOPPED: pickup uncertain"),
-    "frozen frame": (1, 2, 0, "STOPPED: pickup uncertain"),
-    "three misses": (3, 0, 0, "gave up"),
-    "lost odometry": (0, 0, 0, "STOPPED: drive step: odometry stopped"),
+    "clear spot": (1, 1, 0, 4, "DONE"),
+    "first miss": (2, 1, 0, 4, "DONE"),
+    "six missed detections": (2, 1, 1, 4, "DONE"),
+    "persistent missed detections": (1, 0, 2, 0, "STOPPED: pickup uncertain"),
+    "false clear then miss": (2, 1, 0, 4, "DONE"),
+    "false positive on floor": (1, 0, 2, 0, "STOPPED: pickup uncertain"),
+    "brief outage": (2, 1, 1, 4, "DONE"),
+    "camera offline": (1, 0, 2, 0, "STOPPED: pickup uncertain"),
+    "frozen frame": (1, 0, 2, 0, "STOPPED: pickup uncertain"),
+    "overexposed view": (1, 0, 2, 0, "STOPPED: pickup uncertain"),
+    "approach camera loss": (0, 0, 0, 0, "STOPPED: only 0 usable camera frames"),
+    "three misses": (3, 0, 0, 0, "gave up"),
+    "lost odometry": (0, 0, 0, 0, "STOPPED: drive step: odometry stopped"),
+    "long return": (1, 1, 0, 4, "DONE"),
+    "rag shifted": (1, 1, 0, 4, "DONE"),
+    "repick miss": (1, 2, 0, 4, "DONE"),
+    "three repick misses": (1, 3, 0, 4, "gave up"),
+    "uncertain after wipe": (1, 1, 2, 4, "STOPPED: pickup uncertain"),
+    "rag missing after wipe": (1, 0, 0, 4, "STOPPED: rag not found"),
+    "unrelated rag": (1, 0, 0, 4, "STOPPED: detected rag too far"),
+    "camera lost after wipe": (1, 0, 0, 4, "STOPPED: only 0 usable camera frames"),
+    "return odometry lost": (1, 1, 0, 4, "STOPPED: drive step: odometry stopped"),
+    "start holding": (0, 0, 0, 4, "DONE"),
 }
 
 
 def exercise():
     results = []
-    print("Synthetic inputs                  grasps  uncertain checks  wipe commands  decision")
-    for case, (n, checks, wipes, label) in EXPECTED.items():
+    print("Scenario                         pickup  repick  rechecks  wipes  drop error   decision")
+    for case, (initial, repicks, checks, wipes, label) in EXPECTED.items():
         s = Simulation(case).run()
-        decision = "sequence complete" if s.pk.state.startswith("DONE") else s.pk.state
-        print(f"{case:<31} {len(s.closed):>7} {s.retry_checks:>17} {s.wipes:>14}  {decision}")
-        assert (len(s.closed), s.retry_checks, s.wipes) == (n, checks, wipes), case
+        done = s.pk.state.startswith("DONE")
+        error = math.dist(s.drops[1], TOWEL) if len(s.drops) == 2 else None
+        distance = f"{error * 1000:.1f} mm" if error is not None else "-"
+        decision = "sequence complete" if done else s.pk.state
+        print(f"{case:<31} {s.initial_grasps:>7} {len(s.closed) - s.initial_grasps:>7} "
+              f"{s.retry_checks:>9} {s.wipes:>6}  {distance:>10}   {decision}")
+        assert (s.initial_grasps, len(s.closed) - s.initial_grasps, s.retry_checks, s.wipes) == (
+            initial, repicks, checks, wipes), case
         assert s.pk.state.startswith(label), case
         assert s.v == s.w == 0 and np.isfinite(s.trace).all()
-        assert bool([cmd for cmd in s.commands if cmd[1] == "go to the spill"]) == bool(wipes)
-        if len(s.closed) > 1:
-            assert all(np.diff(s.closed) < 0)
-        for when, event, _ in s.notices:
-            if event.endswith("_4_closed") or event == "arm_wipe_1_down":
-                # Check the nominal reach spot in the simulated world, independent of
-                # the display geometry. This says nothing about fabric contact.
-                row = s.trace[np.argmin(abs(s.trace[:, 0] - when))]
-                o = dict(x=row[1], y=row[2], yaw_deg=math.degrees(row[3]))
-                if event.endswith("_4_closed"):
-                    assert np.linalg.norm(camera_to_odom(o, s.pk.spot) - TOWEL) < 0.015
-                else:
-                    assert np.linalg.norm(camera_to_odom(o, s.pk.rag_spot) - SPILL) < 0.03
-        if case in ("frozen frame", "camera offline"):
-            cutoff = next(t for t, k, msg in s.notices if k.endswith("_6_aside"))
+        assert any(phase == "go to the spill" for _, phase, *_ in s.commands) == bool(wipes)
+        assert all(err < 0.015 for err in s.grasp_errors), case
+        for attempts in (s.closed[:initial], s.closed[initial:]):
+            assert all(np.diff(attempts) < 0), case
+        if initial:
+            assert math.dist(s.pk.rag_origin_odom, TOWEL) < 0.001, case
+            assert sum(kind == "rag_origin" for _, kind, _ in s.notices) == 1
+        if wipes:
+            assert math.dist(s.drops[0], s.spill) < 0.03
+        if done:
+            assert drive.folded(s.arm.q) and not s.pk.holding and not s.arm.torque
+        returning = [cmd for cmd in s.commands if cmd[1] == "return the rag"]
+        if done and initial:
+            assert error is not None and error <= picker.RETURN_TOL_M, case
+            height = HEIGHT * 0.75 if case == "rag shifted" else HEIGHT
+            assert abs(s.closed[initial] - height * picker.GRIP_FRACTIONS[0]) < 0.001, case
+            assert returning and s.notices[-1][1] == "done"
+        else:
+            assert len(s.drops) == int(bool(wipes)), "no release at an unverified location"
+            assert bool(returning) == (case == "return odometry lost")
+        if case == "long return":
+            assert returning[0][2] == "a" and any(kind == "d" for _, _, kind, _ in returning)
+        if label == "STOPPED: pickup uncertain":
+            cutoff = max(t for t, k, _ in s.notices if k.endswith("_6_aside"))
+            assert not any(t >= cutoff for t, *_ in s.commands)
+        if case == "approach camera loss":
+            assert len(s.commands) == 1, "a missing feed must not cause a backup"
+        if case in ("camera lost after wipe", "rag missing after wipe", "unrelated rag"):
+            cutoff = next(t for t, k, _ in s.notices if k == "dropped")
             assert not any(t >= cutoff for t, *_ in s.commands)
         results.append(s)
     return results
+
+
+def sweep_misses():
+    """With the rag still on the floor, suppress the first N detector outputs after lifting."""
+    print("Missed frames  Initial grasps  Wipe commands  Decision")
+    for n in range(13):
+        s = Simulation("first miss", missed_frames=n).run()
+        went_to_spill = any(phase == "go to the spill" for _, phase, *_ in s.commands)
+        # Two six-frame checks allow at most nine missed detections before
+        # fewer than three observations remain to confirm the miss.
+        if n <= 9:
+            assert s.pk.state.startswith("DONE") and s.initial_grasps == 2 and s.closed[1] < s.closed[0], n
+            assert went_to_spill and s.wipes == 4 and len(s.drops) == 2, n
+            decision = "retry lower, wipe and return rag"
+        else:
+            assert s.pk.state.startswith("STOPPED: pickup uncertain") and len(s.closed) == 1, n
+            assert not went_to_spill and s.wipes == 0, n
+            decision = "stop in place"
+        print(f"{n:>13}  {s.initial_grasps:>14}  {s.wipes:>13}  {decision}")
 
 
 def replay(runs, show):
@@ -271,7 +401,8 @@ def replay(runs, show):
         orange, blue, green = [0.96, 0.40, 0.10], [0.10, 0.53, 0.99], [0.20, 0.76, 0.39]
         dark, silver = [0.15, 0.18, 0.21], [0.68, 0.76, 0.82]
         # The fixed markers are test targets, not simulated cloth or fluid.
-        env.add_shape(sg.Cylinder(0.044, 0.003, pose=SE3(*SPILL, 0.002), color=blue), name="Spill target")
+        spill = sg.Cylinder(0.044, 0.003, pose=SE3(*SPILL, 0.002), color=blue)
+        env.add_shape(spill, name="Spill target")
         env.add_shape(sg.Cuboid([0.092, 0.075, 0.004], pose=SE3(*TOWEL, 0.003), color=green), name="Pickup target")
         body = sg.Cuboid([0.20, 0.145, 0.088], color=dark)
         deck = sg.Cuboid([0.212, 0.16, 0.012], color=silver)
@@ -295,6 +426,7 @@ def replay(runs, show):
 
         def draw(s, i):
             r = s.trace[i]
+            spill.T = SE3(*s.spill, 0.002)
             base = SE3(r[1], r[2], 0) * SE3.Rz(r[3])
             body.T, deck.T = base * SE3(0, 0, 0.08), base * SE3(0, 0, 0.13)
             camera.T = base * SE3(0.08, 0, 0.055)
@@ -310,14 +442,12 @@ def replay(runs, show):
             gap = 0.007 + 0.019 * np.clip((r[9] + 62) / 47, 0, 1)
             for sign, finger in zip((-1, 1), fingers):
                 finger.T = poses[-1] * SE3(sign * gap, 0, -0.018)
-            state = s.states[i]
-            if state.startswith("DONE"):
-                state = "Four sweeps commanded. Arm at rest."
-            if i == len(s.trace) - 1 and not s.pk.state.startswith("DONE"):
-                state = s.pk.state
+            state = s.pk.state if i == len(s.trace) - 1 else s.states[i]
+            if state.startswith("DONE") and len(s.drops) == 2:
+                state = f"Rag returned. Simulated drop error {math.dist(s.drops[1], TOWEL) * 1000:.1f} mm."
             label.label = (
                 f"{s.case} · {r[0]:.1f} s · 6×<br>{state}<br>"
-                "Green: pickup target · Blue: spill target<br>Simulated observations · No contact model"
+                "Green: pickup and return target · Blue: spill<br>Simulated observations · No contact model"
             )
 
         draw(runs[0], 0)
@@ -383,9 +513,15 @@ if __name__ == "__main__":
     viewer.add_argument(
         "--check-viewer", action="store_true", help="Check Swift playback without opening a browser"
     )
+    viewer.add_argument(
+        "--sweep-misses", action="store_true", help="Test 0 to 12 consecutive misses by the detector"
+    )
     options = parser.parse_args()
     if not __debug__:
         parser.error("Run without -O so the simulation checks are active.")
-    runs = exercise()
-    if options.view or options.check_viewer:
-        replay(runs, options.view)
+    if options.sweep_misses:
+        sweep_misses()
+    else:
+        runs = exercise()
+        if options.view or options.check_viewer:
+            replay(runs, options.view)

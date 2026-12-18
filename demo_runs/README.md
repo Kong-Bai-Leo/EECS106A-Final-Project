@@ -18,7 +18,11 @@ The demo writes these automatically (`--no-record` turns it off, `--record-dir` 
 
 ### Stages
 
-`start` → `approach the rag` → `pick the rag (try N)` → `go to the spill` → `wipe the spill` → `drop the rag and rest` → `done`
+The December hardware recordings end after the initial pickup, wipe and release. The current full sequence continues through a second pickup and return, tested in simulation.
+
+`start` → `approach the rag` → `pick the rag (try N)` → `go to the spill` → `wipe the spill` → `drop the rag after wiping` → `find the rag after wiping` → `pick after wiping (try N)` → `return the rag` → `place the rag at its origin` → `done`
+
+The `rag_origin` event saves the first grasp location. The `dropped` and `rag_returned` events record the gripper opening over the spill and the estimated origin, respectively.
 
 At the first go-ahead (SPACE or `a`), a `spill_fixed` picture records where the spill is remembered. That is the
 last sighting before the go-ahead, and it isn't changed until the rag is held. The wipe pictures (`wipe_1_down`)
@@ -43,6 +47,7 @@ say how high the jaws are: as high as where they closed on the rag in the pick (
   - `grasp_m`: the grasp point, 10 cm inside its near edge, in the middle.
   - `near_edge_fwd_m`, `top_height_m`.
   - Floor positions are `[forward, left]` in metres from the point on the floor under the camera.
+- `rag_origin_odom_m` stores the initial grasp point as odometry x and y in metres for the current run.
 - `spill_check`: the latest spill check.
   - `detector`: Grounding DINO with the prompt "a puddle." for the box, then SAM 2.1 for the outline.
   - `found`, `score`, `box_px`, `outline_px`, `centre_m`, `area_m2`.

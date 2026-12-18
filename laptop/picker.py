@@ -1,4 +1,4 @@
-"""The demo's job, step by step: pick up the rag, take it to the spill, wipe the spill, drop the rag, rest.
+"""The demo's job, step by step: pick up the rag, wipe the spill, pick up the rag again and return it.
 
 The Picker runs in its own thread. The main thread (demo.py) keeps looking at the camera pictures and hands it
 what it sees: where the rag lies (self.results) and the latest spill check (note_spill). The picker waits for the
@@ -14,25 +14,28 @@ user's go-ahead before every step (SPACE in the window, or nothing in automatic 
   2. Pick: the arm unfolds along its taught path (arm_path.py) to just above the rag's top, opens, goes straight
      down to half the rag's height (stopping early if the rag pushes back), closes and lifts straight up. High
      above the spot it turns 90 degrees aside before folding to keep the hanging rag away from the
-     camera. Check the pickup spot with the arm out of view. A clear spot suggests a pickup but cannot
-     prove the grip. Recheck an uncertain view without moving. Retry a confirmed miss up to twice, lower
-     each time.
+     camera. Compare the spot with its pre-grasp appearance. Require two fresh batches with no rag
+     detections and a drop in contrast before leaving. This cannot prove the grip. Recheck an uncertain
+     view without moving. Retry a confirmed miss up to twice, lower each time.
   3. Go to the spill: turn back toward where the spill is remembered and drive until it sits on the reach spot.
      Close to it the robot no longer turns: it drives straight, and the arm's base (pan) turns to the spill.
   4. Wipe: the arm rises at the side, turns over the spill while high, lowers the rag to the height where the
-     gripper closed on it in the pick, sweeps it left and right 4 times, opens (the rag stays on the spill),
-     folds, and goes to rest with the torque off.
+     gripper closed on it in the pick, sweeps it left and right 4 times, opens and folds.
+  5. Find the dropped rag again, repeat the checked pickup and drive back to the original grasp point in
+     odometry coordinates. Lower and release the rag without wiping again. Skip this step with --holding,
+     which starts after the original pickup.
 """
 import math
 import threading
 import time
 from collections import deque
+from typing import NamedTuple
 
 import numpy as np
 
 from arm_path import ArmPath
 from floor import CAMERA_AHEAD_M, camera_to_odom, odom_to_camera
-from rag_finder import camera_covered
+from rag_finder import camera_covered, pickup_contrast
 from recorder import outline_json
 from robot_link import Arm, Failed, Stopped, Wheels, get_json
 
@@ -43,6 +46,7 @@ TOL_FWD_M = 0.012         # lined up when the grasp point is this close to the r
 TOL_LEFT_M = 0.03         # ...and sideways (the arm's pan takes up what is left sideways)
 FAR_M = 0.35              # beyond this, go only 70 % of the way per step (floor distances are less sure far out)
 MAX_STEP_M, MAX_TURN_DEG = 0.25, 30
+MAX_ODOM_AGE_S = 0.5      # same freshness limit as drive_server.py
 MEASURE_FRAMES, MEASURE_MIN = 6, 3   # a measurement looks at 6 fresh pictures and needs the rag in 3
 MEASURE_TIMEOUT_S = 12.0
 GUESS_DEPTH_M = 0.05      # SAM's point goes this far beyond the rag's last measured near edge
@@ -58,7 +62,11 @@ GRIP_SQUEEZE_DEG = 8.5    # close this far past where the jaws touch (tag_follow
 CARRY_TURN_SPEED = 20     # deg/s: carrying the rag up, aside and folding there
 CARRY_TURN_Z = 0.27       # the raised arm turns aside with its jaw tips this high, before folding
 LEFT_BEHIND_M = 0.12      # after a pick, a rag seen this close to the reach spot was not picked up
-PICKUP_CHECKS = 2         # one fresh look and one stationary recheck if the first is inconclusive
+MAX_UNCERTAIN_CHECKS = 2
+CLEAR_CHECKS = 2          # consecutive batches, each with independent evidence from the image
+# Grayscale standard deviations for the textured towel and smooth test floor.
+MIN_RAG_CONTRAST = 15.0
+MAX_FLOOR_CONTRAST = 10.0
 
 # the spill
 SPILL_CONFIRM_M = 0.15    # a spill seen somewhere new counts once seen again within this distance...
@@ -84,10 +92,17 @@ WIPE_HALF_DEG = 18.0      # each wipe sweeps the pan from this far one side of t
                           # (about 11 cm either side at the reach spot, 35 cm from the pan axis)
 WIPES = 4
 WIPE_SPEED = 25           # deg/s
+RETURN_TOL_M = 0.015      # allowable odometry error at the calibrated rag landing point
 
 
 class MeasureAgain(Exception):
     """The user pressed r while the arm was folded: look again before the next step."""
+
+
+class RagFrame(NamedTuple):
+    seq: int
+    found: dict | None
+    contrast: float | None
 
 
 def log(text):
@@ -129,21 +144,21 @@ class Picker:
         self.arm_status, self.drive_status = {}, {}
 
         # the rag
-        self.results = deque(maxlen=50)         # (picture number, where the rag lies or None), from the main thread
+        self.results = deque(maxlen=50)         # RagFrame samples from the main thread
         self.lock = threading.Lock()
         self.measured = None                    # the last measurement
         self.measuring = False
-        # where SAM's point goes when YOLOE loses the rag: just beyond the last grasp point, moved along with the
-        # robot's steps. It means something only once YOLOE has seen the rag (rag_seen).
+        # SAM can follow a previous sighting or the known release point through measured wheel steps.
         self.rag_guess = self.spot + [0.03, 0.0]
         self.rag_seen = False
         self.sam_point_px = None                # SAM's last point, for the window
         self.rag_height = None                  # (the rag's height above the floor, only a lower bound?)
         self.holding = args.holding             # the rag is in the gripper
         self.closed_at = None                   # lift, elbow, wrist where the gripper closed on the rag
+        self.rag_origin_odom = None             # first grasp point, fixed before the first reach
 
         # the spill
-        self.spill_enabled = False              # set by demo.py when the spill finder is loaded
+        self.spill_enabled = False              # set by demo.py when loaded, cleared after wiping
         self.spill_check = None                 # the latest check: (time, the spill or None, all candidates)
         self.spill_check_wanted = False         # asks the main thread for a check on the next picture
         self.spill_checked_time = 0.0           # time of the last check made with the robot still
@@ -225,6 +240,8 @@ class Picker:
                 check.update(score=spill["score"], box_px=spill["box"], outline_px=outline_json(spill["outline"]),
                              centre_m=spill["centre_m"], area_m2=spill["area_m2"])
             out["spill_check"] = check
+        if self.rag_origin_odom is not None:
+            out["rag_origin_odom_m"] = self.rag_origin_odom
         if self.spill_odom is not None:
             out["spill_remembered_odom_m"] = self.spill_odom
             odom = self.drive_status.get("odom")
@@ -242,6 +259,27 @@ class Picker:
 
     def move_arm(self, angles, speed):
         return self.arm.move(angles, speed, now=self.arm_status.get("q_deg"))
+
+    def stationary_odom(self):
+        """Read the base directly. The background poll can still describe the previous wheel step."""
+        self.check_stop()
+        status = self.wheels.status()
+        odom, age = status.get("odom"), status.get("odom_age_s")
+        if (status.get("moving") or not isinstance(age, (float, int)) or not 0 <= age <= MAX_ODOM_AGE_S
+                or not isinstance(odom, dict)
+                or not all(isinstance(odom.get(k), (float, int)) and math.isfinite(odom[k])
+                           for k in ("x", "y", "yaw_deg"))):
+            raise Failed("rag return requires fresh odometry with the wheels stopped")
+        return odom
+
+    def remember_rag_origin(self, grasp):
+        """Freeze the last visible grasp point before the first pick, even if that pick moves the rag."""
+        if not self.spill_enabled or self.rag_origin_odom is not None:
+            return
+        if not np.isfinite(grasp).all():
+            raise Failed("invalid rag position")
+        self.rag_origin_odom = camera_to_odom(self.stationary_odom(), grasp)
+        self.record("rag_origin", True, f"original grasp point in odometry (m): {self.rag_origin_odom}")
 
     def drive_step(self, kind, amount):
         """Drive ("move", metres) or turn ("turn", degrees, + left), record it, and move SAM's guess along."""
@@ -277,11 +315,13 @@ class Picker:
         """Count each usable camera exposure once, even if the Pi serves the same JPEG twice."""
         if not seq or picture is None or camera_covered(picture):
             return
+        # Pair the detector result with pixels from that exact exposure, never camera.latest().
+        contrast = pickup_contrast(picture, self.setup["spot"]["pixel"])
         with self.lock:
-            if not self.results or seq > self.results[-1][0]:
-                self.results.append((seq, found))
+            if not self.results or seq > self.results[-1].seq:
+                self.results.append(RagFrame(seq, found, contrast))
 
-    def _rag_frames(self):
+    def _rag_frames(self, count=MEASURE_FRAMES):
         """Only use frames captured after the robot settled, including frames with no detection."""
         time.sleep(0.6)
         # Enable the full detector before taking the sequence cutoff. Otherwise a
@@ -290,23 +330,25 @@ class Picker:
         try:
             first = self.camera.latest()[1].get("seq", 0)
             with self.lock:
+                if self.results:
+                    first = max(first, self.results[-1].seq)
                 self.results.clear()
             got = []
             deadline = time.monotonic() + MEASURE_TIMEOUT_S
             while time.monotonic() < deadline:
                 self.check_stop()
                 with self.lock:
-                    got = [found for seq, found in self.results if seq > first]
-                if len(got) >= MEASURE_FRAMES:
+                    got = [frame for frame in self.results if frame.seq > first]
+                if len(got) >= count:
                     break
                 time.sleep(0.05)
         finally:
             self.measuring = False
-        return got[:MEASURE_FRAMES]
+        return got[:count]
 
     def measure(self):
         """Estimate the grasp point from fresh frames while approaching the rag."""
-        got = self._rag_frames()
+        got = [frame.found for frame in self._rag_frames()]
         if len(got) < MEASURE_MIN:
             # No camera feed must not trigger the automatic backup used for a lost rag.
             self.measured = None
@@ -436,23 +478,8 @@ class Picker:
             if self.spill_enabled and self.spill_odom is None:
                 self.look_for_spill_at_start()
             self.fix_spill(final=True)
-            if not self.holding:
-                self.phase = "approach the rag"
-                attempt = 1
-                while attempt <= 3:
-                    m = self.approach()
-                    try:
-                        self.holding = self.pick(m, attempt)
-                    except MeasureAgain:
-                        continue
-                    if self.holding:
-                        break
-                    self.confirm("missed. Measure again and retry")
-                    attempt += 1
-                if not self.holding:
-                    self.state = "gave up after 3 tries"
-                    self.record("gave_up", False, self.state)
-                    return
+            if not self.holding and not self.get_rag():
+                return
             if not self.spill_enabled:
                 self.state = (f"DONE: holding the rag, arm folded and turned {self.args.carry_pan:+.0f} deg aside "
                               "(torque on). 'Go to rest' on the robot's page lets go.")
@@ -461,8 +488,26 @@ class Picker:
             rel = self.go_to_spill()
             self.phase = "wipe the spill"
             self.wipe(rel)
+            self.spill_enabled = False
+            if self.rag_origin_odom is not None:
+                self.phase = "find the rag after wiping"
+                dropped_at = camera_to_odom(self.stationary_odom(), rel)
+                # The released cloth can fill the image. Give SAM a new point to look at,
+                # but measure a fresh outline before reaching and discard the old fold height.
+                self.measured = self.rag_height = self.closed_at = self.sam_point_px = None
+                self.rag_guess = np.array(rel, float)
+                self.rag_seen = True
+                if not self.get_rag(dropped_at):
+                    return
+                self.phase = "return the rag"
+                target = self.go_to_rag_origin()
+                self.phase = "place the rag at its origin"
+                self.place_rag(target, wipe=False)
+                result = "released the rag at the estimated original position"
+            else:
+                result = "dropped the rag there"
             self.phase = "done"
-            self.state = f"DONE: wiped the spill {WIPES} times, dropped the rag there, arm at rest"
+            self.state = f"DONE: wiped the spill {WIPES} times, {result}, arm at rest"
             self.record("done", True, self.state)
         except Stopped:
             self.state = "STOPPED (q). Wheels stopped; the arm holds where it is."
@@ -497,7 +542,27 @@ class Picker:
 
     # ---- 1. approach the rag
 
-    def approach(self):
+    def get_rag(self, dropped_at=None):
+        """Both pickups need fresh measurements, their own retry count and the same clearance check."""
+        attempt = 1
+        while attempt <= 3:
+            self.phase = "approach the rag" if dropped_at is None else "find the rag after wiping"
+            m = self.approach(dropped_at)
+            self.phase = f"pick the rag (try {attempt})" if dropped_at is None else f"pick after wiping (try {attempt})"
+            try:
+                self.holding = self.pick(m, attempt)
+            except MeasureAgain:
+                continue
+            if self.holding:
+                return True
+            if attempt < 3:
+                self.confirm("missed. Measure again and retry")
+            attempt += 1
+        self.state = "gave up after 3 tries" if dropped_at is None else "gave up after 3 post-wipe pickup attempts"
+        self.record("gave_up", False, self.state)
+        return False
+
+    def approach(self, dropped_at=None):
         """Turn and drive until the rag's grasp point is on the reach spot. Returns the last measurement."""
         steps, misses, seen_once = 0, 0, False
         while steps < 20:
@@ -511,10 +576,25 @@ class Picker:
                 outcome = f"rag not found ({m['frames']} frames looked at)"
             self.record("rag_measure", bool(m["seen"]), outcome)
             try:
+                if dropped_at is not None:
+                    expected = odom_to_camera(self.stationary_odom(), dropped_at)
+                    if m["hidden"]:
+                        # On release the near edge can be below the camera. Allow a short retreat,
+                        # even when the clipped outline gives no usable grasp point yet.
+                        if expected[0] > self.spot[0] + 0.04:
+                            raise Failed("rag still clipped after backing away from the spill")
+                        self.confirm("rag below the picture after wiping: back up 8 cm", can_measure_again=True)
+                        self.drive_step("move", -0.08)
+                        steps += 1
+                        continue
+                    if m["seen"] and not math.dist(m["grasp"], expected) <= LEFT_BEHIND_M:
+                        raise Failed("detected rag too far from the release point")
                 if not m["seen"]:
                     misses += 1
                     if misses < 3:
                         continue                             # look again before doing anything
+                    if dropped_at is not None:
+                        raise Failed("rag not found after wiping")
                     misses = 0
                     if not seen_once:                        # never seen: wait for the user to put it in view
                         self.confirm("no rag in view: put the rag (and the spill) in front of the robot, then SPACE "
@@ -539,11 +619,13 @@ class Picker:
                     self.drive_step("turn", turn)
                     continue
                 if abs(off_fwd) < TOL_FWD_M:
+                    self.remember_rag_origin(grasp)
                     return m
                 if m["edge_fwd"] - off_fwd < EDGE_SEEN_M:    # lined up, the near edge would be below the picture
                     if m["edge_fwd"] <= EDGE_SEEN_M + 0.04:  # measured as close as it can be: finish by odometry
                         self.confirm(f"last move: forward {off_fwd * 100:.1f} cm by wheel odometry (the rag's near "
                                      "edge goes out of view)", can_measure_again=True)
+                        self.remember_rag_origin(grasp)       # grasp belongs to the pre-move camera frame
                         self.drive_step("move", float(np.clip(off_fwd, -MAX_STEP_M, MAX_STEP_M)))
                         return {**m, "blind_m": off_fwd}
                     step = m["edge_fwd"] - (EDGE_SEEN_M + 0.02)   # get close with the edge still in view, measure again
@@ -560,6 +642,16 @@ class Picker:
         raise Failed("did not line up in 20 steps")
 
     # ---- 2. pick it up
+
+    def _pickup_reference(self):
+        """Sample the cloth after the final wheel step, before the arm enters the image."""
+        self.state = "checking the pickup view before reaching"
+        frames = self._rag_frames(MEASURE_MIN)
+        self.check_stop()
+        contrast = [f.contrast for f in frames if f.contrast is not None]
+        if len(contrast) < MEASURE_MIN or min(contrast) < MIN_RAG_CONTRAST:
+            raise Failed("unreliable pickup reference. Check the camera, lighting and rag")
+        return float(np.median(contrast))
 
     def pick(self, m, attempt):
         """Reach down, close the jaws, lift and fold aside. Return the camera's pickup check."""
@@ -586,9 +678,9 @@ class Picker:
         def pose(lift_elbow_wrist, gripper):
             return [pan, *[float(v) for v in lift_elbow_wrist], roll, gripper]
 
-        self.phase = f"pick the rag (try {attempt})"
         self.confirm(f"try {attempt}: unfold the arm over the rag (pan {pan:+.0f} deg, open {z_open * 100:.0f} cm "
                      f"up: rag {'at least ' if cut else ''}{top * 100:.0f} cm tall)", can_measure_again=True)
+        reference = self._pickup_reference()
         angles = self.arm_status.get("q_deg")
         if angles is not None and abs(angles[0] - pan) > 5:      # still turned aside after an earlier try
             self.state = "turning the folded arm to the front"
@@ -645,36 +737,52 @@ class Picker:
         self.record_arm(f"try{attempt}_6_aside", f"arm folded and turned {carry:+.0f} deg aside")
 
         time.sleep(0.5)
-        return self.check_pickup()
+        return self.check_pickup(reference)
 
-    def check_pickup(self):
+    def check_pickup(self, reference):
         """Return True for a clear spot, False for a miss. An unknown result must not start either motion."""
         self.measured = None
-        for check in range(1, PICKUP_CHECKS + 1):
-            self.state = f"checking the pickup spot ({check}/{PICKUP_CHECKS})"
-            frames = self._rag_frames()
+        clear = uncertain = 0
+        # A dark fold and its shadow should disappear together. The absolute limit also
+        # rejects a towel pushed to one side that still leaves contrast in the patch.
+        floor_limit = min(MAX_FLOOR_CONTRAST, reference / 2)
+        while uncertain < MAX_UNCERTAIN_CHECKS:
+            self.state = f"checking the pickup spot ({clear}/{CLEAR_CHECKS} clear, {uncertain} uncertain)"
+            samples = self._rag_frames()
             self.check_stop()
+            frames = [f.found for f in samples]
+            smooth = sum(f.contrast is not None and f.contrast <= floor_limit for f in samples)
             detected = [f for f in frames if f is not None]
             located = [f for f in detected if f["grasp"] is not None]
             near = sum(math.dist(f["grasp"], self.spot) < LEFT_BEHIND_M for f in located)
             clipped = sum(f["hidden"] for f in detected)
             evidence = (f"{len(frames)}/{MEASURE_FRAMES} frames, {len(detected)} detections, "
-                        f"{near} near, {clipped} clipped")
+                        f"{near} near, {clipped} clipped, {smooth} floor-like, "
+                        f"contrast limit {floor_limit:.1f} from {reference:.1f}")
 
-            if len(frames) == MEASURE_FRAMES:
-                if not detected:
+            if len(frames) == MEASURE_FRAMES and all(f.contrast is not None for f in samples):
+                if not detected and smooth == MEASURE_FRAMES:
+                    clear += 1
+                    if clear < CLEAR_CHECKS:
+                        self.record("pick_confirm", None, f"confirming clear spot ({evidence})")
+                        continue
                     self.state = "pickup spot looks clear"
                     self.record("pick_result", True, f"{self.state} ({evidence})")
                     return True
                 # Count actual sightings near the spot. Two clusters far to either side
                 # can have a median at the spot even if no frame puts the rag there.
                 at_spot = near >= MEASURE_MIN and near > len(detected) / 2
-                if at_spot or (len(located) >= MEASURE_MIN and clipped > len(frames) / 2):
+                edge_hidden = len(located) >= MEASURE_MIN and clipped > len(frames) / 2
+                # A detection over a smooth, empty-looking patch is contradictory.
+                # Do not reach again while the gripper could still be holding the rag.
+                if smooth == 0 and (at_spot or edge_hidden):
                     self._estimate_rag(frames)
                     self.state = "missed the rag at the pickup spot"
                     self.record("pick_result", False, f"{self.state} ({evidence})")
                     return False
 
+            clear = 0
+            uncertain += 1
             self.state = f"pickup uncertain ({evidence})"
             log(self.state)
             self.record("pick_check", None, self.state)
@@ -744,17 +852,53 @@ class Picker:
                 continue
         raise Failed("did not reach the spill in 25 steps")
 
-    # ---- 4. wipe
+    # ---- 4 and 5. wipe and return the rag
 
     def wipe(self, rel):
-        """Press the held rag onto the spill at `rel`, sweep it across WIPES times, drop it there, fold the arm and
-        rest."""
+        self.place_rag(rel, wipe=True)
+
+    def rag_origin_relative(self):
+        if self.rag_origin_odom is None:
+            raise Failed("no original rag position recorded")
+        return odom_to_camera(self.stationary_odom(), self.rag_origin_odom)
+
+    def go_to_rag_origin(self):
+        """Align the held rag with the empty pickup spot, using measured base motion after every step."""
+        if not self.holding:
+            raise Failed("cannot return without a checked pickup")
+        for _ in range(25):
+            rel = self.rag_origin_relative()
+            if math.dist(rel, self.rag_spot) <= RETURN_TOL_M:
+                return rel
+            off_fwd, off_left = rel - self.rag_spot
+            turn = (self.turn_toward(rel) + 180) % 360 - 180
+            try:
+                # Even with almost no sideways error the target may be behind the axle.
+                if rel[0] + CAMERA_AHEAD_M < -TOL_FWD_M or (abs(off_left) >= 0.01 and abs(turn) >= 1.0):
+                    step = float(np.clip(turn, -MAX_TURN_DEG, MAX_TURN_DEG))
+                    self.confirm(f"turn {step:+.1f} deg toward the original rag position", can_measure_again=True)
+                    self.drive_step("turn", step)
+                else:
+                    step = float(np.clip(off_fwd, -MAX_STEP_M, MAX_STEP_M))
+                    self.confirm(f"move {step * 100:+.1f} cm to return the rag", can_measure_again=True)
+                    self.drive_step("move", step)
+            except MeasureAgain:
+                continue
+        raise Failed("did not reach the original rag position in 25 steps")
+
+    def check_return_position(self):
+        # A manual confirmation can come long after the base stopped.
+        if math.dist(self.rag_origin_relative(), self.rag_spot) > RETURN_TOL_M:
+            raise Failed("original rag position no longer in reach")
+
+    def place_rag(self, rel, *, wipe):
+        """Lower the rag at its calibrated landing point. Only the spill gets a sweep."""
         S = self.setup
         closed, opened = S["gripper_deg"]["closed"], S["gripper_deg"]["open"]
         squeeze = closed - GRIP_SQUEEZE_DEG
         touch = S["touch_deg"]["pose"]
         roll = touch[4]
-        # the arm's base turns to the spill (pan +: to the right), about its axis behind the camera
+        # The arm turns about its axis behind the camera (positive pan is to the right).
         turn_to = (math.atan2(rel[1], rel[0] + self.pan_back)
                    - math.atan2(self.rag_spot[1], self.rag_spot[0] + self.pan_back))
         pan = float(np.clip(touch[0] - math.degrees(turn_to), -40, 40))
@@ -767,22 +911,23 @@ class Picker:
         else:
             z_wipe, how = WIPE_Z, "default: the pick wasn't part of this run"
             i_wipe, at_wipe = self.path.at_height(WIPE_Z)
-        log(f"wipe: spill {rel[0] * 100:.1f} cm ahead {rel[1] * 100:+.1f} left (the rag comes down "
-            f"{self.args.wipe_closer:.0f} cm nearer than the jaw tips); pan {pan:+.1f}, sweeps "
-            f"+-{WIPE_HALF_DEG:.0f} deg, down to {z_wipe * 100:.1f} cm ({how}) {np.round(at_wipe, 1).tolist()}")
-
-        self.confirm(f"wipe: raise the rag at the side, turn it over the spill (pan {pan:+.0f} deg), press it down")
+        target = "the spill" if wipe else "the original rag position"
+        action = "wipe" if wipe else "return"
+        log(f"{action}: {target} {describe(rel)}, pan {pan:+.1f} deg, down to {z_wipe * 100:.1f} cm ({how})")
+        self.confirm(f"{action}: raise the rag at the side, turn it over {target} (pan {pan:+.0f} deg), lower it")
+        if not wipe:
+            self.check_return_position()
         # the reverse of putting it away: up at the side, turn while high, then down (the rag never passes the camera)
         self.state = "raising the rag at the side"
         for p in [*self.path.points[:i_turn + 1], at_turn]:
             self.move_arm([carry, *[float(v) for v in p], roll, squeeze], CARRY_TURN_SPEED)
-        self.state = f"turning the raised rag over the spill (pan {pan:+.0f} deg)"
+        self.state = f"turning the raised rag over {target} (pan {pan:+.0f} deg)"
         self.move_arm([pan, *[float(v) for v in at_turn], roll, squeeze], CARRY_TURN_SPEED)
-        self.state = f"lowering the rag onto the spill (jaw tips {z_wipe * 100:.1f} cm up, as in the pick)"
+        self.state = f"lowering the rag onto {target} (jaw tips {z_wipe * 100:.1f} cm up, as in the pick)"
         for p in [*self.path.points[i_turn + 1:i_wipe + 1], at_wipe]:
             self.move_arm([pan, *[float(v) for v in p], roll, squeeze], LOWER_SPEED)
         time.sleep(0.5)
-        self.record_arm("wipe_1_down", f"rag lowered onto the spill (pan {pan:+.0f} deg, jaw tips "
+        self.record_arm(f"{action}_1_down", f"rag lowered onto {target} (pan {pan:+.0f} deg, jaw tips "
                         f"{z_wipe * 100:.1f} cm up: {how})")
 
         lift_elbow_wrist = [float(v) for v in at_wipe]
@@ -790,26 +935,33 @@ class Picker:
         def at_pan(p, gripper=squeeze):
             return [p, *lift_elbow_wrist, roll, gripper]
 
-        self.state = "wiping: to one side of the spill"
-        self.move_arm(at_pan(pan - WIPE_HALF_DEG), WIPE_SPEED)
-        for k in range(WIPES):
-            self.state = f"wiping {k + 1}/{WIPES}"
-            to = pan + WIPE_HALF_DEG if k % 2 == 0 else pan - WIPE_HALF_DEG
-            self.move_arm(at_pan(to), WIPE_SPEED)
-            self.record(f"wipe_{k + 1}", True, f"sweep {k + 1}/{WIPES}: pan {2 * pan - to:+.0f} -> {to:+.0f} deg")
-        self.move_arm(at_pan(pan), WIPE_SPEED)
-        self.record_arm("wipe_2_done", f"{WIPES} wipes done")
-
-        self.phase = "drop the rag and rest"
-        self.confirm(f"{WIPES} wipes done: drop the rag and fold the arm to rest")
+        if wipe:
+            self.state = "wiping: to one side of the spill"
+            self.move_arm(at_pan(pan - WIPE_HALF_DEG), WIPE_SPEED)
+            for k in range(WIPES):
+                self.state = f"wiping {k + 1}/{WIPES}"
+                to = pan + WIPE_HALF_DEG if k % 2 == 0 else pan - WIPE_HALF_DEG
+                self.move_arm(at_pan(to), WIPE_SPEED)
+                self.record(f"wipe_{k + 1}", True, f"sweep {k + 1}/{WIPES}: pan {2 * pan - to:+.0f} -> {to:+.0f} deg")
+            self.move_arm(at_pan(pan), WIPE_SPEED)
+            self.record_arm("wipe_2_done", f"{WIPES} wipes done")
+            self.phase = "drop the rag after wiping"
+            self.confirm(f"{WIPES} wipes done: drop the rag and fold the arm")
+        else:
+            self.confirm("release the rag at its original position and fold the arm to rest")
+            self.check_return_position()
         self.state = "dropping the rag"
         self.move_arm(at_pan(pan, opened), 40)
+        self.rag_seen = False
+        self.holding = False
         time.sleep(0.8)
-        self.record("dropped", True, "gripper opened: the rag stays on the spill")
+        self.record("dropped" if wipe else "rag_returned", True, f"gripper opened over {target}")
         self.state = "lifting the open gripper out of the rag and folding the arm"
         for k in range(i_wipe, -1, -1):
             self.move_arm([pan, *[float(v) for v in self.path.points[k]], roll, opened], ARM_SPEED)
         self.move_arm([0.0, *S["rest_deg"][1:5], closed], ARM_SPEED)
-        self.holding = False
+        if wipe and self.rag_origin_odom is not None:
+            self.record_arm("wipe_3_folded", "arm folded for the next pickup")
+            return
         self.arm.rest()                                  # tag_follow's rest mode: the torque goes off once there
-        self.record_arm("wipe_3_rest", "arm at rest, gripper closed, torque off")
+        self.record_arm(f"{action}_3_rest", "arm at rest, gripper closed, torque off")

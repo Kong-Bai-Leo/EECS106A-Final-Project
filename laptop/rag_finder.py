@@ -239,6 +239,25 @@ def place_on_floor(rag, floor):
     return found
 
 
+def pickup_contrast(picture, spot_px):
+    """Grayscale standard deviation near the taught pickup spot, or None for an unusable view.
+
+    On the C922 the near half of a fold extends down toward the bottom of the image.
+    Keep the comparison on that part of the floor, away from the distant background.
+    """
+    if picture is None or picture.shape[:2] != (HEIGHT, WIDTH):
+        return None
+    x, y = (round(v) for v in spot_px)
+    if x < 160 or x + 160 > WIDTH or y < 30 or y + 120 > HEIGHT:
+        return None
+    patch = picture[y - 30:y + 120, x - 160:x + 160]
+    mean, std = cv2.meanStdDev(cv2.cvtColor(patch, cv2.COLOR_BGR2GRAY))
+    # A black, washed-out or blank feed is not evidence of bare floor.
+    if not 45 <= mean.item() <= 235 or std.item() < 0.5:
+        return None
+    return std.item()
+
+
 def camera_covered(picture):
     """Something right on the lens: a dark, flat picture (covered: brightness about 29, 5-95 % spread about 37). A
     plain but lit view is not covered (a white door over a bare floor: brightness 140, spread 55-65)."""

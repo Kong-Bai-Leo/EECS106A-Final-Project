@@ -1,0 +1,24 @@
+simulation_scenario,initial_grasp_attempts,wipes,post_wipe_grasp_attempts,uncertain_checks,return_motion_started,outcome,simulated_drop_dx_mm,simulated_drop_dy_mm,simulated_drop_error_mm,controller_state
+clear spot,1,4,1,0,1,returned,6.989,-6.550,9.6,"DONE: wiped the spill 4 times, released the rag at the estimated original position, arm at rest"
+first miss,2,4,1,0,1,returned,6.989,-6.550,9.6,"DONE: wiped the spill 4 times, released the rag at the estimated original position, arm at rest"
+six missed detections,2,4,1,1,1,returned,6.989,-6.550,9.6,"DONE: wiped the spill 4 times, released the rag at the estimated original position, arm at rest"
+persistent missed detections,1,0,0,2,0,stopped,,,,STOPPED: pickup uncertain after rechecking the floor. Check the camera and gripper
+false clear then miss,2,4,1,0,1,returned,6.989,-6.550,9.6,"DONE: wiped the spill 4 times, released the rag at the estimated original position, arm at rest"
+false positive on floor,1,0,0,2,0,stopped,,,,STOPPED: pickup uncertain after rechecking the floor. Check the camera and gripper
+brief outage,2,4,1,1,1,returned,6.989,-6.550,9.6,"DONE: wiped the spill 4 times, released the rag at the estimated original position, arm at rest"
+camera offline,1,0,0,2,0,stopped,,,,STOPPED: pickup uncertain after rechecking the floor. Check the camera and gripper
+frozen frame,1,0,0,2,0,stopped,,,,STOPPED: pickup uncertain after rechecking the floor. Check the camera and gripper
+overexposed view,1,0,0,2,0,stopped,,,,STOPPED: pickup uncertain after rechecking the floor. Check the camera and gripper
+approach camera loss,0,0,0,0,0,stopped,,,,STOPPED: only 0 usable camera frames during approach
+three misses,3,0,0,0,0,stopped,,,,gave up after 3 tries
+lost odometry,0,0,0,0,0,stopped,,,,STOPPED: drive step: odometry stopped
+long return,1,4,1,0,1,returned,2.579,-0.658,2.7,"DONE: wiped the spill 4 times, released the rag at the estimated original position, arm at rest"
+rag shifted,1,4,1,0,1,returned,6.634,-9.806,11.8,"DONE: wiped the spill 4 times, released the rag at the estimated original position, arm at rest"
+repick miss,1,4,2,0,1,returned,7.052,-6.533,9.6,"DONE: wiped the spill 4 times, released the rag at the estimated original position, arm at rest"
+three repick misses,1,4,3,0,0,stopped,,,,gave up after 3 post-wipe pickup attempts
+uncertain after wipe,1,4,1,2,0,stopped,,,,STOPPED: pickup uncertain after rechecking the floor. Check the camera and gripper
+rag missing after wipe,1,4,0,0,0,stopped,,,,STOPPED: rag not found after wiping
+unrelated rag,1,4,0,0,0,stopped,,,,STOPPED: detected rag too far from the release point
+camera lost after wipe,1,4,0,0,0,stopped,,,,STOPPED: only 0 usable camera frames during approach
+return odometry lost,1,4,1,0,1,stopped,,,,STOPPED: drive step: odometry stopped
+start holding,0,4,0,0,0,no saved origin,,,,"DONE: wiped the spill 4 times, dropped the rag there, arm at rest"

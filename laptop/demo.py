@@ -1,7 +1,8 @@
 """The rag-pick and spill-wipe demo. Runs on the laptop; start it with start_picker.sh in the project folder.
 
 The robot is placed so its camera sees a rag and a spill. On SPACE it picks up the rag, drives to the spill,
-wipes it 4 times, drops the rag on it and folds its arm. picker.py has the steps; this file loads the models,
+wipes it 4 times, releases the rag, picks it up again and takes it back to its original floor position.
+picker.py has the steps. This file loads the models,
 looks at every camera picture and shows the window.
 
 Window keys: SPACE does the next step (shown in yellow), a = automatic from now on, r = measure the rag again
@@ -62,8 +63,8 @@ def parse_args():
     ap.add_argument("--record-dir", default=None, help="where to record the run (default: demo_runs/<date_time>)")
     ap.add_argument("--no-record", action="store_true", help="don't record the run")
     ap.add_argument("--no-spill", action="store_true", help="don't look for the spill; stop after the pick")
-    ap.add_argument("--holding", action="store_true", help="the rag is already held (arm folded, turned aside): "
-                    "go straight to the spill")
+    ap.add_argument("--holding", action="store_true", help="start with the rag already held. Stop after wiping "
+                    "because the original pickup position is unknown")
     ap.add_argument("--spill-at", type=numbers, default=None,
                     help="x,y: where the spill is in odometry coordinates (as logged), when it's out of view")
     return ap.parse_args()
@@ -122,7 +123,7 @@ def watch(camera, picker, rag_finder, spill_finder, prompt):
                 pk.sam_point_px = sam_point
             ms = (time.time() - t1) * 1000
 
-            if (spill_finder is not None and not pk.measuring and not pk.drive_status.get("moving")
+            if (spill_finder is not None and pk.spill_enabled and not pk.measuring and not pk.drive_status.get("moving")
                     and (pk.spill_check_wanted or time.time() - spill_time > CHECK_EVERY_S)):
                 pk.spill_check_wanted = False
                 odom_before = pk.drive_status.get("odom")
@@ -150,7 +151,7 @@ def watch(camera, picker, rag_finder, spill_finder, prompt):
                 log(console_line(pk))
 
             info = f"{prompt} | {ms:.0f} ms | {fps:.1f} fps | frame {meta.get('seq', '?')}"
-            shown = draw_window(picture, rag, candidates, found, pk, info, spill_finder)
+            shown = draw_window(picture, rag, candidates, found, pk, info)
             pk.view = (rag, found, shown)
             if pk.recorder is not None:
                 pk.recorder.window_every_second(shown)

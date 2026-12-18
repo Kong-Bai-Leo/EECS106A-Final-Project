@@ -1,8 +1,9 @@
 # A TurtleBot that wipes up spills
 
-EECS 106A final project. A TurtleBot3 with an SO-101 arm and a webcam finds a rag and a spill on the floor. It
-picks up the rag, drives to the spill, wipes it four times, drops the rag on it and folds its arm. No tags or
-markers are used: the rag and the spill are found by vision models from text prompts ("blanket", "a puddle.").
+EECS 106A final project. A TurtleBot3 with an SO-101 arm and a webcam finds a rag and a spill on the floor.
+It picks up the rag, drives to the spill, wipes it four times and releases the rag. The full controller then
+picks the rag up again and takes it back to its original position. We tested this last part in simulation only.
+The vision models use text prompts ("blanket", "a puddle.").
 
 The heavy lifting (the vision models) runs on a laptop with a GPU. The robot's Raspberry Pi only streams its
 camera and moves the arm and wheels when the laptop asks.
@@ -18,18 +19,29 @@ camera and moves the arm and wheels when the laptop asks.
    Close up, the rag fills the picture and YOLOE loses it. SAM 2.1 then outlines it from a point predicted from
    the last measurement and the robot's moves since.
 3. **Approach.** With the arm folded, the robot turns and drives in small measured steps until the grasp point
-   sits on the floor spot the arm can reach. It measures again after every step.
-4. **Pick.** The arm unfolds along a path taught by hand. It opens above the rag, goes straight down to half the
-   rag's height (stopping early if the rag pushes back) and closes. Then it lifts the rag straight up, turns it
-   90 degrees aside while high, and folds. The controller checks six fresh camera frames. If the rag is still at
-   the pickup spot, it tries a lower grasp (up to three grasps total). If the view is incomplete or ambiguous,
-   it checks once more without moving, then stops if still uncertain. A clear spot cannot prove a secure grip.
+   sits on the floor spot the arm can reach. The controller saves the last visible grasp point in wheel
+   odometry coordinates before the first reach or final blind step. Retries leave this point unchanged.
+4. **Pick.** The camera samples the cloth before each reach. The arm unfolds along a path taught by hand,
+   closes halfway down the fold (earlier if the rag pushes back), lifts straight up, turns 90 degrees aside
+   and folds. The controller checks the pickup spot in batches of six fresh frames. It retries lower on a
+   confirmed miss, up to three attempts per pickup. To leave, it needs two consecutive batches with no detections
+   and a drop in image contrast. It stays still while checking and stops after two inconclusive batches.
+   A clear pickup spot cannot prove a secure grip.
 5. **Go to the spill.** Grounding DINO (prompt "a puddle.") boxes the spill and SAM outlines it. The robot turns
    back toward the remembered spill and drives up to it. Close to it, the robot only drives straight and the arm's
    base turns toward the spill instead. It drives 4 cm further than the gripper's reach would need: the hanging rag
    comes down that much nearer the robot than the gripper (`--wipe-closer`).
 6. **Wipe.** The arm raises the rag at the side, swings it over the spill and presses it down to the height where
-   it gripped the rag. It sweeps left and right 4 times, opens (the rag stays on the spill) and folds to rest.
+   it gripped the rag. It sweeps left and right four times, opens and folds.
+7. **Pick up the rag again.** The controller gives SAM the release location as a starting point and looks
+   for the cloth in fresh images. If the near edge is cut off, the base can back up 8 cm for another look.
+   The controller checks that the new grasp point lies within 12 cm of the release location, estimates the
+   new fold height and repeats the pickup checks. It stops if it cannot locate the rag or verify the pickup.
+8. **Return the rag.** The controller uses fresh wheel odometry after each turn or drive step to line up
+   the hanging cloth with the original grasp point. The window shows the target in green. The controller
+   checks the estimated position before lowering and again before opening the jaws, then folds to rest.
+   The 1.5 cm tolerance applies to the odometry estimate. Wheel slip or a change in how the rag hangs can
+   shift the actual landing point. The controller does not restore the cloth's orientation or avoid obstacles.
 
 Safety interlocks: the wheels refuse to move unless the arm is folded, and the arm refuses to move while the wheels
 turn. If the laptop stops talking to the arm for 3 s, the arm holds still.
@@ -64,8 +76,8 @@ All commands run in **Git Bash** in the project folder.
    If the robot's servers aren't running yet (after a reboot), this starts them over SSH. It asks for the robot's
    password. It also prints the battery voltage, then loads the models (about a minute) and opens the window.
 5. **Place the robot** so the window shows both the rag (red outline) and the spill (cyan). Then press **SPACE**
-   in the window. Nothing moves before that.
-6. **Between tries**, quit the demo (q), put the rag back, and run
+   in the window. Leave the route clear for the return trip. Use SPACE for each step during hardware checks.
+6. **Between tries**, quit the demo (q), reset the rag if necessary, and run
    ```bash
    ./tuck_arm.sh
    ```
@@ -88,7 +100,7 @@ All commands run in **Git Bash** in the project folder.
 |---|---|
 | `--auto` | Don't wait for SPACE before each step |
 | `--no-spill` | Only pick up the rag, then stop (holding it) |
-| `--holding` | The rag is already held (arm folded, turned aside): go straight to the spill |
+| `--holding` | Start with the rag in hand. The controller has no original pickup point and stops after wiping and releasing the cloth. |
 | `--spill-at X,Y` | Where the spill is, in odometry coordinates (as logged), when it's out of view |
 | `--no-record` | Don't record the run |
 | `--grip-fractions 0.5,0.25,0` | Where the gripper closes on tries 1, 2, 3, as a fraction of the rag's height |
@@ -105,7 +117,7 @@ connect_robot.sh       join the lab Wi-Fi, find the robot by its MAC address, lo
 
 laptop/                the demo, runs on the laptop (sam3 conda environment)
   demo.py              entry point: loads the models, watches the camera, draws the window, handles the keys
-  picker.py            the job step by step: approach, pick, go to the spill, wipe
+  picker.py            approach, pick, go to the spill, wipe, pick again and return the rag
   rag_finder.py        YOLOE + SAM for the rag; its near edge, grasp point and height on the floor
   spill_finder.py      Grounding DINO + SAM for the spill; its centre and area on the floor
   sam.py               SAM 2.1: outline from a point or a box
@@ -195,7 +207,7 @@ mode, not by this demo. The demo uses the taught reach spot instead: at the floo
 Every run is recorded in `demo_runs/<date_time>/`. At each step it saves the camera picture, the window (with a
 caption: stage, step, SUCCESS / FAILED / in progress) and the labels as JSON: the rag's and the spill's outlines,
 floor positions, odometry, arm joints and battery. It also saves a time-lapse of the window. `demo_runs/README.md`
-describes the format. `demo_runs/2026-12-07_202502` is a complete successful run.
+describes the format. The recorded hardware runs predate the second pickup and return.
 
 ## Testing without the robot
 
@@ -213,11 +225,29 @@ and OpenCV are already installed.
 python -m pip install numpy==2.2.6 opencv-python-headless==4.12.0.88
 python -m unittest discover -s laptop/tests
 python laptop/tests/turtlebot_swift.py
+python laptop/tests/turtlebot_swift.py --sweep-misses
 ```
 
-The seven scenarios cover a clear pickup spot, one miss, a brief camera outage, a persistent outage,
-a repeated frame, three misses and lost odometry. Each checks the controller's decisions and motion
-commands. The simulation does not run the vision models or measure cloth contact or liquid removal.
+The 23 scenarios cover both pickups, retries, a shifted rag, a return target behind the robot,
+missing or contradictory detections, camera failures and lost odometry. The simulator reuses C922
+snapshots from [events 35, 49 and 68](demo_runs/2026-12-09_215409/events.jsonl)
+to show the cloth before reaching, the missed grasp and the clear spot. It assigns simulated frame
+numbers and controls the detector output separately. These tests exercise decisions and motion commands.
+They do not run the vision models or measure cloth contact, wiping pressure or liquid removal.
+The simulator estimates both drop points from the simulated base pose, arm pan and calibrated cloth
+offset. The reported drop error measures the distance from the second drop to the initial grasp point.
+
+**Missed detections.** With the first grasp scripted to miss, `--sweep-misses` suppresses the first
+0 through 12 detector outputs after the lift. The raw view still shows the rag. With up to nine missed
+detections the controller sees the rag in at least three frames of one batch, retries lower, then wipes
+after the retry and returns the rag. With 10–12 misses it stops before driving to the spill. The run fails if
+the controller leaves on the first attempt. Measuring pickup probability would require repeated physical trials.
+
+**Image check.** We use the grayscale standard deviation in a 320 × 150 pixel patch around the taught
+pickup point, extending 30 pixels above and 120 below it. Three pre-grasp samples must each reach 15.
+After the lift, each clear frame must have contrast at most 10 and at most half the pre-grasp median.
+The check rejects blank and poorly exposed patches. These thresholds reflect our folded towel and
+the smooth floors in the recordings. Patterned flooring or a low-contrast cloth may cause extra stops.
 
 For 3D playback, use the HW10 environment with OpenCV installed or add Swift to the environment above.
 
@@ -226,8 +256,8 @@ python -m pip install "roboticstoolbox-python[swift]==1.4.2" swift-sim==2.1.0
 python laptop/tests/turtlebot_swift.py --view
 ```
 
-Choose a scenario in the **Test** menu. Green marks the pickup target and blue marks the spill.
-Use `--check-viewer` instead of `--view` to check all seven animations without opening a browser.
+Choose a scenario in the **Test** menu. Green marks the original pickup and return point. Blue marks the spill.
+Use `--check-viewer` to check all 23 animations without opening a browser.
 
 ### Recorded camera frames
 

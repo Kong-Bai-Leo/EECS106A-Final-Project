@@ -52,28 +52,30 @@ window.addEventListener('scroll', () => {
   scrollTimer = setTimeout(updateAddress, 160);
 }, { passive: true });
 
-const player = document.querySelector('#water-player');
-const chapters = Array.from(document.querySelectorAll('.chapters a'));
-const starts = chapters.map(link => Number(link.hash.slice(3)));
-chapters.forEach((link, i) => {
-  link.addEventListener('click', event => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    player.currentTime = starts[i];
-    player.play().catch(() => player.focus());
-    const bounds = player.getBoundingClientRect();
-    if (bounds.top < header.offsetHeight || bounds.bottom > window.innerHeight) {
-      player.scrollIntoView({ block: 'center' });
-    }
-  });
-});
-player.addEventListener('timeupdate', () => {
+document.querySelectorAll('.chapters[data-player]').forEach(list => {
+  const player = document.getElementById(list.dataset.player);
+  const chapters = Array.from(list.querySelectorAll('a'));
+  const starts = chapters.map(link => Number(link.hash.slice(3)));
   chapters.forEach((link, i) => {
-    if (player.currentTime >= starts[i] && player.currentTime < (starts[i + 1] ?? Infinity)) {
-      link.setAttribute('aria-current', 'time');
-    } else {
-      link.removeAttribute('aria-current');
-    }
+    link.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      player.currentTime = starts[i];
+      player.play().catch(() => player.focus());
+      const bounds = player.getBoundingClientRect();
+      if (bounds.top < header.offsetHeight || bounds.bottom > window.innerHeight) {
+        player.scrollIntoView({ block: 'center' });
+      }
+    });
+  });
+  player.addEventListener('timeupdate', () => {
+    chapters.forEach((link, i) => {
+      if (player.currentTime >= starts[i] && player.currentTime < (starts[i + 1] ?? Infinity)) {
+        link.setAttribute('aria-current', 'time');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
   });
 });
 videos.forEach(video => {

@@ -6,6 +6,7 @@
   magenta dot       SAM's point, when SAM finds the rag close up
   cyan              the spill (dim orange boxes: other things Grounding DINO thought might be one)
   cyan ring         where the spill is remembered, when it isn't seen right now
+  green ring        original grasp position during the return trip
 """
 import math
 import time
@@ -74,7 +75,7 @@ def draw_spill(out, spill, candidates, floor, label=True):
     return out
 
 
-def draw_window(picture, rag, candidates, found, picker, info, spill_finder=None):
+def draw_window(picture, rag, candidates, found, picker, info):
     """The whole window: the picture with everything on it, and the status panel."""
     pk, floor = picker, picker.floor
     out = draw_rag(picture, rag, candidates, info)
@@ -90,25 +91,27 @@ def draw_window(picture, rag, candidates, found, picker, info, spill_finder=None
         grasp_px = floor.to_pixel(found["grasp"])
         cv2.drawMarker(out, tuple(np.round(grasp_px).astype(int)), GREEN, cv2.MARKER_TILTED_CROSS, 16, 2)
 
-    check = pk.spill_check if spill_finder is not None else None
+    returning = not pk.spill_enabled and pk.rag_origin_odom is not None
+    check = pk.spill_check if pk.spill_enabled else None
     fresh = check is not None and time.time() - check[0] < CHECK_EVERY_S + 2.0 and not pk.drive_status.get("moving")
     if fresh:
         draw_spill(out, check[1], check[2], floor)
     odom = pk.drive_status.get("odom")
-    remembered = odom_to_camera(odom, pk.spill_odom) if pk.spill_odom is not None and odom else None
-    # the remembered spill is drawn only within the camera's view (+-25 deg): farther out the lens-distortion
+    target = pk.rag_origin_odom if returning else pk.spill_odom
+    remembered = odom_to_camera(odom, target) if target is not None and odom else None
+    # Draw the remembered point only within the camera's view (+-25 deg): farther out the lens-distortion
     # model folds points back into the picture
     if (remembered is not None and remembered[0] > 0.08
             and abs(math.degrees(math.atan2(remembered[1], remembered[0]))) < 25
             and not (fresh and check[1] is not None)):
         u, v = np.round(floor.to_pixel(remembered)).astype(int)
         if 0 <= u < WIDTH and 0 <= v < HEIGHT:
-            cv2.circle(out, (int(u), int(v)), 10, SPILL_BGR, 2)
-            put(out, "spill (remembered)", (int(u) + 13, int(v) + 5), 0.45)
-    return np.vstack([out, status_panel(pk, check, remembered, spill_finder is not None)])
+            cv2.circle(out, (int(u), int(v)), 10, GREEN if returning else SPILL_BGR, 2)
+            put(out, "rag origin" if returning else "spill (remembered)", (int(u) + 13, int(v) + 5), 0.45)
+    return np.vstack([out, status_panel(pk, check, remembered, returning)])
 
 
-def status_panel(pk, check, remembered, spill_on):
+def status_panel(pk, check, remembered, returning):
     lines = []
     if pk.next_step:
         lines.append(("NEXT: " + pk.next_step + "   [SPACE]", YELLOW))
@@ -120,7 +123,9 @@ def status_panel(pk, check, remembered, spill_on):
         lines.append((f"grasp point {g[0] * 100:.1f} cm ahead, {g[1] * 100:+.1f} cm left   (arm reaches "
                       f"{pk.spot[0] * 100:.1f}, {pk.spot[1] * 100:+.1f})   {m['found']}/{m['frames']} frames{top}",
                       (200, 255, 200)))
-    if spill_on:
+    if returning and remembered is not None:
+        lines.append((f"rag origin (odom) {remembered[0] * 100:.1f} cm ahead, {remembered[1] * 100:+.1f} cm left", GREEN))
+    elif pk.spill_enabled:
         mem = "" if remembered is None else f"   remembered: {remembered[0] * 100:.0f} cm ahead, {remembered[1] * 100:+.0f} left"
         if check is None:
             lines.append(("spill: not looked yet" + mem, (150, 150, 150)))

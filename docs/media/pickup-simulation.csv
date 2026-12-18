@@ -1,0 +1,14 @@
+suppressed_detections_after_first_miss,d7359af_decision,d7359af_grasps,d7359af_wipe_commands,revised_decision,revised_grasps,revised_wipe_commands
+0,retry then wipe,2,4,retry then wipe,2,4
+1,retry then wipe,2,4,retry then wipe,2,4
+2,retry then wipe,2,4,retry then wipe,2,4
+3,retry then wipe,2,4,retry then wipe,2,4
+4,retry then wipe,2,4,retry then wipe,2,4
+5,retry then wipe,2,4,retry then wipe,2,4
+6,premature departure,1,4,retry then wipe,2,4
+7,premature departure,1,4,retry then wipe,2,4
+8,premature departure,1,4,retry then wipe,2,4
+9,premature departure,1,4,retry then wipe,2,4
+10,premature departure,1,4,stop in place,1,0
+11,premature departure,1,4,stop in place,1,0
+12,premature departure,1,4,stop in place,1,0
