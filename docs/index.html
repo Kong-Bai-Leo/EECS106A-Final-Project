@@ -48,7 +48,7 @@
         <div id="intro-content" class="report">
           <p>Ember Robotics lent us a TurtleBot3 Burger with an SO-101 arm. We wanted it to clean a spill the way a person would: pick up a rag, carry it over and wipe.</p>
           <p>The hard part is that the robot has one webcam, 5.5 cm off the floor. Once it turns toward the rag, the spill is out of view, so it has to remember where it was. Picking up soft objects and getting back to things out of sight are skills most home robots need.</p>
-          <p>In 7 of our 9 runs on December 9, the robot wiped the spill and let go of the rag, though the rag didn't always cover the whole puddle.</p>
+          <p>In 7 of our last 9 runs, the robot wiped the spill and let go of the rag, though the rag didn't always cover the whole puddle.</p>
           <div class="intro-links">
             <a class="watch-link" href="#water-trial">Watch the water trial</a>
           </div>
@@ -66,8 +66,8 @@
       </header>
       <div class="content video-report">
         <div class="section-links" role="navigation" aria-label="Recordings">
-          <a href="#water-trial">Water trial</a>
-          <a href="#project-video">Original demo</a>
+          <a href="#water-trial">Water spill</a>
+          <a href="#project-video">Brown spill</a>
         </div>
         <section id="water-trial" class="video-story" aria-labelledby="water-title">
           <div class="report">
@@ -80,7 +80,7 @@
               <li><a href="./media/water-trial.mp4#t=114"><time datetime="PT1M54S">1:54</time> Lower the cloth over the water</a></li>
               <li><a href="./media/water-trial.mp4#t=143"><time datetime="PT2M23S">2:23</time> Release the rag and fold the arm</a></li>
             </ol>
-            <p class="recording-note">Full run, 2:35, no sound. <a href="https://drive.google.com/file/d/1A1NUelRN43KuAPz_vkdSUwSBuF1rb3GP/view?usp=drivesdk">Original on Google Drive</a></p>
+            <p class="recording-note">Full run, 2:35, no sound. <a href="https://drive.google.com/file/d/1A1NUelRN43KuAPz_vkdSUwSBuF1rb3GP/view?usp=drivesdk">Also on Google Drive</a></p>
           </div>
           <video id="water-player" controls playsinline preload="metadata" width="720" height="1280" poster="./media/water-poster.jpg" aria-labelledby="water-title">
             <source src="./media/water-trial.mp4" type="video/mp4">
@@ -89,13 +89,13 @@
         </section>
 
         <figure id="project-video" class="project-video report">
-          <h3>Original demonstration</h3>
+          <h3>Picking up the rag and wiping a brown spill</h3>
           <video controls playsinline preload="none" width="1920" height="1080"
-                 poster="./media/cleaning-demo-poster.jpg?v=2" aria-label="Cleaning Turtle Bot project video">
+                 poster="./media/cleaning-demo-poster.jpg?v=2" aria-label="The robot wiping a brown spill, seen from above">
             <source src="./media/cleaning-demo.mp4?v=2" type="video/mp4">
-            <a href="./media/cleaning-demo.mp4?v=2">Open the project video</a>
+            <a href="./media/cleaning-demo.mp4?v=2">Open the video</a>
           </video>
-          <figcaption>Our December 7 demo. <a href="https://drive.google.com/file/d/1rZ-AJMsYtjkdKYXTJFttKI7imX7z9eep/view?usp=drive_link">Original on Google Drive</a></figcaption>
+          <figcaption>Full run seen from above, 2:39. <a href="https://drive.google.com/file/d/1rZ-AJMsYtjkdKYXTJFttKI7imX7z9eep/view?usp=drive_link">Also on Google Drive</a></figcaption>
         </figure>
       </div>
     </section>
@@ -215,7 +215,7 @@
           </figure>
 
           <h3 id="perception">Vision</h3>
-          <p>Frames from our last December 9 run. The robot grasps the rag at its near edge and wipes at the center of the spill.</p>
+          <p>Frames from one of our runs. The robot grasps the rag at its near edge and wipes at the center of the spill.</p>
           <div class="vision-example">
             <input type="checkbox" id="show-masks" aria-controls="detector-views" checked>
             <label for="show-masks">Show outlines and targets</label>
@@ -280,7 +280,7 @@
             <li>Wipe four times, let go and fold.</li>
           </ol>
 
-          <h3 id="simulation">After the presentation (simulation only)</h3>
+          <h3 id="simulation">Added in simulation</h3>
           <p>We no longer had the robot, so we built a Swift simulator that runs our controller on recorded images and scripted detections (<a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project#offline-controller-simulation">how to run it</a>). With it we added:</p>
           <ul>
             <li id="rag-return">taking the rag back to where it started after wiping (<a href="#rag-return-results">results</a>)</li>
@@ -370,20 +370,19 @@
           <div class="report">
             <h3 id="trial-results">How far the robot got</h3>
             <table class="trial-table" aria-labelledby="trial-results">
-              <thead><tr><th scope="col">Recorded sessions</th><th scope="col">Dec 8</th><th scope="col">Dec 9</th></tr></thead>
+              <thead><tr><th scope="col">Our last 9 runs</th><th scope="col">Runs</th></tr></thead>
               <tbody>
-                <tr><th scope="row">Sessions recorded</th><td>7</td><td>9</td></tr>
-                <tr><th scope="row">Attempted a grasp</th><td>0</td><td>8</td></tr>
-                <tr><th scope="row">Lifted the rag on the first try</th><td>0</td><td>5</td></tr>
-                <tr><th scope="row">Lifted the rag within two tries</th><td>0</td><td>8</td></tr>
-                <tr><th scope="row">Finished four sweeps and released the rag</th><td>0</td><td>7</td></tr>
-                <tr><th scope="row">Folded the arm at the end</th><td>0</td><td>5</td></tr>
+                <tr><th scope="row">Attempted a grasp</th><td>8</td></tr>
+                <tr><th scope="row">Lifted the rag on the first try</th><td>5</td></tr>
+                <tr><th scope="row">Lifted the rag within two tries</th><td>8</td></tr>
+                <tr><th scope="row">Finished four sweeps and released the rag</th><td>7</td></tr>
+                <tr><th scope="row">Folded the arm at the end</th><td>5</td></tr>
               </tbody>
             </table>
             <p>Complete runs took 2 to 4 minutes.</p>
 
             <h3 id="pickup-check">Two recoveries in one run</h3>
-            <p>In the first December 9 run, the robot lost the rag on the way in and then missed its first grasp. It recovered from both.</p>
+            <p>The robot lost the rag on the way in and then missed its first grasp. It recovered from both.</p>
             <div class="run-gallery">
               <figure>
                 <a href="./media/rag-lost.jpg"><img loading="lazy" src="./media/rag-lost.jpg" width="640" height="480" alt="A crumpled towel fills the upper part of the frame and extends beyond its top edge."></a>
@@ -524,7 +523,7 @@
               </tr>
               <tr>
                 <th scope="row">Wi-Fi</th>
-                <td>On December 8, requests to the Pi timed out, and a clock mismatch made new reports look old.</td>
+                <td>Requests to the Pi timed out, and a clock mismatch made new reports look old, so our first 7 runs never reached a grasp.</td>
                 <td>The laptop waits for the Pi's report to change and retries lost requests.</td>
               </tr>
               <tr>
@@ -606,7 +605,7 @@
             <dt>Code</dt>
             <dd id="source-files">
               <ul>
-                <li><a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/tree/d65246fdc930cb7d846665e671057aef4e080afd">Code as run on December 9</a>: <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/picker.py">controller</a>, <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/rag_finder.py">rag</a> and <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/spill_finder.py">spill</a> detectors, <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/robot/drive_server.py">wheel controller</a>, <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/robot/tag_follow.py">camera and arm service</a></li>
+                <li><a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/tree/d65246fdc930cb7d846665e671057aef4e080afd">Code used in these runs</a>: <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/picker.py">controller</a>, <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/rag_finder.py">rag</a> and <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/spill_finder.py">spill</a> detectors, <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/robot/drive_server.py">wheel controller</a>, <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/robot/tag_follow.py">camera and arm service</a></li>
                 <li><a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project">Latest code</a>, including the simulator</li>
               </ul>
             </dd>
