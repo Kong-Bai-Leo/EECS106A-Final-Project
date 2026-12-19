@@ -266,7 +266,7 @@ footer { margin-top: auto; border-top: 1px solid var(--line); }
   .controller-history tbody tr > :is(th, td) { padding: 0; border: none; }
   .controller-history tbody th { font-size: 1.1em; }
   .controller-history td::before { content: "What went wrong"; display: block; color: var(--muted); font-size: .9em; font-weight: 600; }
-  .controller-history td:last-child::before { content: "What we changed"; color: #9b3917; }
+  .controller-history td:last-child::before { content: "What we did"; color: #9b3917; }
   .hardware-layout, .simulation-example { grid-template-columns: 1fr; max-width: 72ch; }
   .intro-layout, .video-story, #dark-spill { grid-template-columns: 1fr; }
   .intro-photo { grid-column: auto; grid-row: auto; justify-self: center; max-width: 360px; }
