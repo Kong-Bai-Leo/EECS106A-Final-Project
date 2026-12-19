@@ -236,7 +236,6 @@ main { flex: 1; }
 .video-report { max-width: 1040px; }
 .video-story { display: grid; gap: 2em clamp(30px, 6vw, 80px); grid-template-columns: minmax(0, 1.58fr) minmax(0, 1fr); align-items: center; }
 .video-story + .video-story, .project-video { margin: clamp(36px, 5vw, 72px) 0 0; padding-top: clamp(32px, 4vw, 56px); border-top: 1px solid var(--line); }
-#dark-spill { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
 .video-report video { display: block; width: 100%; height: auto; border-radius: 4px; background: var(--ink); }
 #water-player { max-width: 345px; justify-self: center; }
 .video-report .chapters { padding: 0; margin: 1em 0 1.3em; list-style: none; border-top: 1px solid var(--line); }
@@ -268,7 +267,7 @@ footer { margin-top: auto; border-top: 1px solid var(--line); }
   .controller-history td::before { content: "What went wrong"; display: block; color: var(--muted); font-size: .9em; font-weight: 600; }
   .controller-history td:last-child::before { content: "What we did"; color: #9b3917; }
   .hardware-layout, .simulation-example { grid-template-columns: 1fr; max-width: 72ch; }
-  .intro-layout, .video-story, #dark-spill { grid-template-columns: 1fr; }
+  .intro-layout, .video-story { grid-template-columns: 1fr; }
   .intro-photo { grid-column: auto; grid-row: auto; justify-self: center; max-width: 360px; }
   .video-story { gap: 1.4em; }
   #water-player { max-width: min(100%, 345px, 46svh); }
