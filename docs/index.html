@@ -9,7 +9,6 @@
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
   <script src="./report.js" defer></script>
-  <script src="./trajectory.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -180,7 +179,6 @@
           <a href="#perception">Vision</a>
           <a href="#grasp-calibration">Calibration and grasping</a>
           <a href="#cleaning-sequence">Full run</a>
-          <a href="#simulation">Simulation</a>
         </div>
         <div id="implementation-content" class="report">
           <h3 id="hardware">Hardware</h3>
@@ -279,60 +277,6 @@
             <li>Drive back to the spill and line the rag up.</li>
             <li>Wipe four times, let go and fold.</li>
           </ol>
-
-          <h3 id="simulation">Added in simulation</h3>
-          <p>We no longer had the robot, so we built a Swift simulator that runs our controller on recorded images and scripted detections (<a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project#offline-controller-simulation">how to run it</a>). With it we added:</p>
-          <ul>
-            <li id="rag-return">taking the rag back to where it started after wiping (<a href="#rag-return-results">results</a>)</li>
-            <li id="missed-detections">a stricter pickup check: the old one drove off without the rag in 7 of 13 test cases, the new one in none</li>
-            <li id="trajectory-smoothing">smoother arm motion: joints no longer stop at every taught pose, which cut peak acceleration from 600 to 200°/s²</li>
-          </ul>
-          <figure class="motion-demo" aria-labelledby="trajectory-smoothing">
-            <div class="motion-toolbar">
-              <div class="motion-picker" role="group" aria-label="Compare an arm movement" hidden>
-                <button type="button" data-motion="reach" aria-pressed="false">Reach</button>
-                <button type="button" data-motion="wipe" aria-pressed="true">Wipe</button>
-                <button type="button" data-motion="fold" aria-pressed="false">Fold</button>
-              </div>
-              <span id="motion-note" aria-live="polite">Watch the arm slow down and reverse at the ends of each 36° stroke.</span>
-            </div>
-            <div class="motion-pair">
-              <div class="motion-label before"><strong>Before</strong> Stop at each pose</div>
-              <div class="motion-label after"><strong>After</strong> Continuous motion</div>
-              <div class="motion-screen">
-                <video id="motion-video" controls muted playsinline preload="none" width="2400" height="800"
-                       poster="./media/trajectory/wipe.jpg" src="./media/trajectory/wipe.mp4"
-                       aria-label="Swift comparison of original and smoothed arm motion" aria-describedby="motion-note motion-caption">
-                  <a href="./media/trajectory/wipe.mp4">Watch the wiping comparison</a>
-                </video>
-              </div>
-              <div class="motion-second" aria-hidden="true">
-                <img src="./media/trajectory/wipe.jpg" width="2400" height="800" loading="lazy" alt="">
-                <canvas width="1200" height="800" hidden></canvas>
-              </div>
-            </div>
-            <div class="motion-controls" hidden>
-              <button type="button" id="motion-play" aria-controls="motion-video">Play</button>
-              <input id="motion-seek" type="range" min="0" max="9.65" step="0.05" value="0" aria-label="Clip time in seconds">
-              <span id="motion-clock">0.00 / 9.65 s</span>
-              <select id="motion-rate" aria-label="Playback speed">
-                <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option>
-              </select>
-              <a id="motion-open" href="./media/trajectory/wipe.mp4">Full size</a>
-            </div>
-            <noscript><a href="./media/trajectory/reach.mp4">Compare the reach</a> · <a href="./media/trajectory/fold.mp4">Compare the fold</a></noscript>
-            <div class="motion-chart">
-              <strong id="motion-joint">Pan velocity (°/s)</strong>
-              <div class="motion-plot">
-                <div class="motion-scale" aria-hidden="true"><span>25</span><span>0</span><span>−25</span></div>
-                <div class="motion-traces">
-                  <img src="./media/trajectory/wipe.svg" alt="The original pan velocity drops abruptly to zero at each edge. The smoothed velocity curves through zero before the next sweep.">
-                  <div class="motion-ticks" aria-hidden="true"><span>0 s</span><span>2 s</span><span>4 s</span><span>6 s</span><span>8 s</span></div>
-                </div>
-              </div>
-            </div>
-            <figcaption id="motion-caption">Before and after, in Swift. Dashed orange: original velocity. Solid green: smoothed.</figcaption>
-          </figure>
         </div>
       </div>
     </section>
@@ -351,7 +295,6 @@
             <a href="#floor-comparison">Wipe coverage</a>
             <a href="#trial-results">Trial counts</a>
             <a href="#pickup-check">Recoveries</a>
-            <a href="#rag-return-results">Rag return</a>
           </div>
           <div class="report">
             <h3 id="floor-comparison">Where the cloth landed</h3>
@@ -402,46 +345,6 @@
               </figure>
             </div>
           </div>
-
-          <section class="report return-report" aria-labelledby="rag-return-results">
-            <h3 id="rag-return-results">Rag return (simulation)</h3>
-            <div class="simulation-example">
-              <figure>
-                <video id="return-player" class="sim-crop" controls playsinline preload="metadata" width="1200" height="800"
-                       poster="./media/rag-return.jpg" aria-label="Swift simulation of the full cleaning and rag return sequence" aria-describedby="return-caption">
-                  <source src="./media/rag-return.mp4" type="video/mp4">
-                  <a href="./media/rag-return.mp4">Open the Swift recording</a>
-                </video>
-                <ol class="chapters return-chapters" data-player="return-player" aria-label="Jump to a step in the Swift simulation">
-                  <li><a href="./media/rag-return.mp4#t=0"><time datetime="PT0S">0:00</time> First pickup</a></li>
-                  <li><a href="./media/rag-return.mp4#t=14"><time datetime="PT14S">0:14</time> Wipe</a></li>
-                  <li><a href="./media/rag-return.mp4#t=18"><time datetime="PT18S">0:18</time> Pick up again</a></li>
-                  <li><a href="./media/rag-return.mp4#t=25"><time datetime="PT25S">0:25</time> Return</a></li>
-                </ol>
-                <figcaption id="return-caption">At 6× speed. Green square: first grasp point. Blue circle: spill.</figcaption>
-              </figure>
-              <div>
-                <h4 id="drop-error">Drop error</h4>
-                <p>How far the rag landed from the first grasp point. The limit is 15 mm.</p>
-                <dl class="drop-errors" aria-labelledby="drop-error">
-                  <div>
-                    <dt>Standard return</dt>
-                    <dd>9.6 mm<meter min="0" max="15" value="9.6" aria-label="Standard return, millimeters"></meter></dd>
-                  </div>
-                  <div>
-                    <dt>Longer return</dt>
-                    <dd>2.7 mm<meter min="0" max="15" value="2.7" aria-label="Longer return, millimeters"></meter></dd>
-                  </div>
-                  <div>
-                    <dt>Rag shifted after wiping</dt>
-                    <dd>11.8 mm<meter min="0" max="15" value="11.8" aria-label="Shifted rag, millimeters"></meter></dd>
-                  </div>
-                </dl>
-              </div>
-            </div>
-            <p>The controller also made the expected decision in all 23 simulated scenarios, including the ones where it should stop.</p>
-          </section>
-
         </div>
       </div>
     </section>
@@ -541,7 +444,6 @@
             <li>There's no force feedback. We'd set the wiping pressure from the servos' load readings.</li>
             <li>We'd add a grip check during the drive, and weigh the rag to measure how much liquid it picks up.</li>
             <li>The glue bead under the camera and the <code>blanket</code> prompt are hacks that happened to work.</li>
-            <li>The simulation-only features still need testing on the real robot.</li>
           </ul>
         </div>
       </div>
@@ -606,7 +508,7 @@
             <dd id="source-files">
               <ul>
                 <li><a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/tree/d65246fdc930cb7d846665e671057aef4e080afd">Code used in these runs</a>: <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/picker.py">controller</a>, <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/rag_finder.py">rag</a> and <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/spill_finder.py">spill</a> detectors, <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/robot/drive_server.py">wheel controller</a>, <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/robot/tag_follow.py">camera and arm service</a></li>
-                <li><a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project">Latest code</a>, including the simulator</li>
+                <li><a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project">Latest code</a></li>
               </ul>
             </dd>
             <dt>CAD</dt>
