@@ -308,6 +308,7 @@
             <li id="missed-detections">a stricter pickup check: the old one drove off without the rag in 7 of 13 test cases, the new one in none</li>
             <li id="trajectory-smoothing">smoother arm motion: joints no longer stop at every taught pose, which cut peak acceleration from 600 to 200°/s²</li>
           </ul>
+          <p>Cloth is hard to simulate, so the rag is only a green marker and the simulated arm can't actually pick it up. The simulator checks what the controller decides, not whether a grasp holds or how much liquid the rag soaks up.</p>
           <figure class="motion-demo" aria-labelledby="trajectory-smoothing">
             <div class="motion-toolbar">
               <div class="motion-picker" role="group" aria-label="Compare an arm movement" hidden>
@@ -443,7 +444,7 @@
               </figure>
               <div>
                 <h4 id="drop-error">Drop error</h4>
-                <p>How far the rag landed from the first grasp point. The limit is 15 mm.</p>
+                <p>How far from the first grasp point the gripper opened. The limit is 15 mm.</p>
                 <dl class="drop-errors" aria-labelledby="drop-error">
                   <div>
                     <dt>Standard return</dt>
