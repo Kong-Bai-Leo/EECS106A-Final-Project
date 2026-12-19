@@ -46,7 +46,8 @@
         </figure>
         <div id="intro-content" class="report">
           <p>Ember Robotics lent us a TurtleBot3 Burger with an SO-101 arm. We wanted it to clean a spill the way a person would: pick up a rag, carry it over and wipe.</p>
-          <p>The hard part is that the robot has one webcam, 5.5 cm off the floor. Once it turns toward the rag, the spill is out of view, so it has to remember where it was. Picking up soft objects and getting back to things out of sight are skills most home robots need.</p>
+          <p>The hard part is that the robot has one webcam, 5.5 cm off the floor. From there a puddle is a thin strip, and the rag has no fixed shape to grab. Once the robot turns toward the rag, the spill is out of view, so it has to remember where it was. And with the arm stretched out, the small base tips forward.</p>
+          <p>Grasping soft objects and getting back to things out of view are skills that home cleaning robots, laundry robots and mobile robots in hospitals or kitchens all need.</p>
           <p>In 7 of our last 9 runs, the robot wiped the spill and let go of the rag, though the rag didn't always cover the whole puddle.</p>
           <div class="intro-links">
             <a class="watch-link" href="#water-trial">Watch the water trial</a>
@@ -118,6 +119,9 @@
           </ul>
           <p>We also aimed for 99% reliability per arm motion, but we only logged whole task steps, so we can't report that number.</p>
 
+          <h3 id="our-design">Our design</h3>
+          <p>A TurtleBot3 Burger carries the SO-101 arm and one webcam. The Pi on the robot runs the camera, arm and wheels, and a laptop with a GPU runs the vision models and decides each move. The robot saves where the spill is, drives to the rag in short steps, picks it up with one taught reach, carries it back and wipes.</p>
+
           <h3 id="design-choices">Design choices</h3>
           <h4 id="vision-design">Three vision models</h4>
           <p>YOLOE finds the rag from a text prompt, with no training. It misses puddles seen from 5.5 cm up and loses the rag when one fold fills the image, so Grounding DINO and SAM 2.1 handle those cases.</p>
@@ -160,6 +164,11 @@
 
           <h4 id="offboard-vision">Laptop and Pi talk over HTTP</h4>
           <p id="http-design">The vision models need the laptop's GPU. We connected it to the Pi with plain HTTP instead of ROS 2 because ROS 2 only ran in Docker on the Pi and the laptop ran Windows. That was quick to set up, but it puts Wi-Fi in the control loop.</p>
+
+          <h3 id="design-impact">Robustness, durability and efficiency</h3>
+          <p>Short moves, the median of six frames and a lower second grasp let the robot recover from bad detections and missed grasps. But the reach has to be taught again if the camera or a servo moves, and every move depends on Wi-Fi.</p>
+          <p>We didn't test durability. Apart from stock parts, the robot relies on one 3D-printed mount and a bead of glue under the webcam.</p>
+          <p>It isn't efficient: stopping to look again makes a run take 2 to 4 minutes, and the vision models need a laptop GPU, so the robot can't work on its own.</p>
         </div>
       </div>
     </section>
@@ -201,6 +210,18 @@
 
           <h3 id="package-communication">Software</h3>
           <p id="wheel-feedback">The laptop runs the vision models and the <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/picker.py">controller</a>. It pulls frames from the Pi and sends back arm poses and wheel moves. On the Pi, a proportional controller on <code>/odom</code> drives each move through <code>/cmd_vel</code> until the base is within 3 mm or 0.7° of the target.</p>
+          <table class="parts-table" aria-label="Programs we wrote">
+            <thead><tr><th scope="col">Program</th><th scope="col">What it does</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/picker.py">picker.py</a></th><td>The controller on the laptop: drive to the rag, grasp, carry, wipe.</td></tr>
+              <tr><th scope="row"><a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/rag_finder.py">rag_finder.py</a>, <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/spill_finder.py">spill_finder.py</a></th><td>Find the rag (YOLOE + SAM) and the spill (Grounding DINO + SAM) and place them on the floor.</td></tr>
+              <tr><th scope="row"><a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/floor.py">floor.py</a>, <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/arm_path.py">arm_path.py</a></th><td>Turn pixels into floor positions, and give the jaw height along the taught reach.</td></tr>
+              <tr><th scope="row"><a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/robot/tag_follow.py">tag_follow.py</a></th><td>On the Pi: sends camera frames and moves the arm. It also hosts the camera-to-arm calibration page.</td></tr>
+              <tr><th scope="row"><a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/robot/drive_server.py">drive_server.py</a></th><td>On the Pi, inside ROS 2: drives the wheels and reports odometry and battery.</td></tr>
+              <tr><th scope="row"><a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/robot/so101_kinematics.py">so101_kinematics.py</a></th><td>Forward and inverse kinematics for the arm.</td></tr>
+            </tbody>
+          </table>
+          <p id="launch-files">Our <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/robot/drive_start.sh">start script</a> runs TurtleBot3's <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/turtlebot/src/turtlebot3_bringup/launch/robot.launch.py">robot.launch.py</a> inside Docker. It starts the OpenCR driver and publishes the Burger's URDF. <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/cameras/src/usb_cam/launch/usb_cam.launch.py">usb_cam.launch.py</a> and <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/arm/src/so101_ros2_bridge/launch/so101_ros2_bridge.launch.py">so101_ros2_bridge.launch.py</a> put the webcam and the arm on ROS 2 topics.</p>
           <figure class="package-map">
             <div class="map-viewport" id="communication-view" role="region" tabindex="0" aria-label="Package communication diagram">
               <img loading="lazy" src="./media/package-communication.svg" width="1040" height="846" alt="One Logitech C922 feeds both laptop detectors through the Raspberry Pi. The laptop commands the arm and wheels and receives joint angles and wheel odometry. The lower panel shows ROS 2 access to the same webcam and arm.">
@@ -298,7 +319,7 @@
           </div>
           <div class="report">
             <h3 id="floor-comparison">Where the cloth landed</h3>
-            <p>Finishing the wipe doesn't mean the spill got wiped. In this overhead video, the rag trailed back toward the robot and only its front edge reached the spill.</p>
+            <p>Finishing the wipe doesn't mean the spill got wiped. In <a href="#project-video">the overhead video</a>, the rag trailed back toward the robot and only its front edge reached the spill.</p>
           </div>
           <div class="photo-grid">
             <figure>
@@ -508,6 +529,7 @@
             <dd id="source-files">
               <ul>
                 <li><a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/tree/d65246fdc930cb7d846665e671057aef4e080afd">Code used in these runs</a>: <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/picker.py">controller</a>, <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/rag_finder.py">rag</a> and <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/laptop/spill_finder.py">spill</a> detectors, <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/robot/drive_server.py">wheel controller</a>, <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/robot/tag_follow.py">camera and arm service</a></li>
+                <li>Launch files: <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/turtlebot/src/turtlebot3_bringup/launch/robot.launch.py">robot.launch.py</a> (base), <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/cameras/src/usb_cam/launch/usb_cam.launch.py">usb_cam.launch.py</a> (webcam), <a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project/blob/d65246fdc930cb7d846665e671057aef4e080afd/arm/src/so101_ros2_bridge/launch/so101_ros2_bridge.launch.py">so101_ros2_bridge.launch.py</a> (arm)</li>
                 <li><a href="https://github.com/Kong-Bai-Leo/EECS106A-Final-Project">Latest code</a></li>
               </ul>
             </dd>

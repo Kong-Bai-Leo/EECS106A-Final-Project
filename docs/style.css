@@ -116,6 +116,7 @@ main { flex: 1; }
 :is(.parts-table, .trial-table, .controller-history) th { font-weight: 600; }
 :is(.parts-table, .trial-table, .controller-history) thead th { padding-top: 0; color: var(--muted); }
 .parts-table th:first-child { width: 34%; padding-inline-end: 1em; }
+.parts-table + p { margin-top: 1.2em; }
 .trial-table { max-width: 34rem; margin: 0 0 1.3em; font-variant-numeric: tabular-nums; }
 .trial-table :is(th, td):not(:first-child) { text-align: right; padding-inline-start: 1em; white-space: nowrap; }
 .controller-history { table-layout: fixed; margin-top: 1.4em; }
