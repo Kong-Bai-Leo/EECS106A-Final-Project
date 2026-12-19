@@ -1,6 +1,8 @@
-# A TurtleBot that wipes up spills
+# Cleaning TurtleBot: a TurtleBot that wipes up spills
 
-EECS 106A final project. A TurtleBot3 with an SO-101 arm and a webcam finds a rag and a spill on the floor.
+**Project website: <https://kong-bai-leo.github.io/EECS106A-Final-Project/>** (videos, design, results and the team)
+
+EECS 106A final project, Team 30, Fall 2026. A TurtleBot3 with an SO-101 arm and a webcam finds a rag and a spill on the floor.
 It picks up the rag, drives to the spill, wipes it four times and releases the rag. The full controller then
 picks the rag up again and takes it back to its original position. We tested this last part in simulation only.
 The vision models use text prompts ("blanket", "a puddle.").

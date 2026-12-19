@@ -25,7 +25,9 @@ function highlightSection() {
   current.link.removeAttribute('aria-current');
   current = next;
   current.link.setAttribute('aria-current', 'location');
-  document.title = current.link.textContent + ' · cleaning turtle bot';
+  document.title = current === pages[0]
+    ? 'Cleaning TurtleBot · EECS 106A Team 30'
+    : current.link.textContent + ' · Cleaning TurtleBot';
 }
 
 // Preserve deep links and avoid adding history entries as the reader scrolls.
