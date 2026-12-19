@@ -229,6 +229,7 @@ main { flex: 1; }
 .team-roster > div { border-top: 1px solid var(--line); display: grid; grid-template-columns: minmax(180px, 1fr) minmax(0, 2.5fr); gap: .25em 1em; padding-block: 1.1em; }
 .team-roster dt { font-weight: 650; }
 .team-roster dd { margin: 0; }
+.team-roster .bio { display: block; margin-top: .2em; font-weight: 400; font-size: .9em; color: var(--muted); }
 .material-files { margin: 0 0 1.4em; }
 .material-files dt { font-weight: 650; }
 .material-files dt:not(:first-child) { margin-top: 1em; }
